@@ -210,10 +210,32 @@ window.CTEC = (() => {
     });
   }
 
+  /* ================= NÚT QUAY LẠI TRANG TRƯỚC ================= */
+  // <a data-ctec-back href="..."> : nếu người dùng vừa đi từ một trang CTEC khác sang
+  // thì quay lại đúng trang đó; còn mở trực tiếp (không có lịch sử) thì đi theo href dự phòng.
+  function initBackButtons() {
+    document.querySelectorAll('[data-ctec-back]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        let sameSite = false;
+        try {
+          sameSite = !!document.referrer && new URL(document.referrer).origin === window.location.origin;
+        } catch (_) {
+          sameSite = false;
+        }
+        if (sameSite && window.history.length > 1) {
+          e.preventDefault();
+          window.history.back();
+        }
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     syncLangButtons(getSavedLang());
     syncThemeButtons(getSavedTheme());
     initBrandTabInteraction();
+    initBackButtons();
   });
 
   // 6 ban chuẩn của CTEC (Nguồn dữ liệu duy nhất cho toàn hệ thống)
@@ -618,8 +640,13 @@ window.CTEC = (() => {
   }
 
   // Đọc JSON công khai (không cần token)
-  async function fetchWorkerJson(endpoint) {
-    return workerRequest(endpoint, { method: 'GET' });
+  //   options.fresh = true → thêm ?fresh=<timestamp> để Worker bỏ qua cache edge 60s
+  //   (dùng cho nút "Làm mới dữ liệu"; lần tải đầu vẫn dùng cache cho nhanh)
+  async function fetchWorkerJson(endpoint, options = {}) {
+    const target = options.fresh
+      ? `${endpoint}${endpoint.includes('?') ? '&' : '?'}fresh=${Date.now()}`
+      : endpoint;
+    return workerRequest(target, { method: 'GET' });
   }
 
   // Gọi endpoint quản trị (GET hoặc POST) có token
