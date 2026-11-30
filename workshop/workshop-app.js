@@ -2,7 +2,7 @@
  * CTEC Workshop — trang danh sách booth
  * ----------------------------------------------------------------------------
  * CÁCH MỞ MỘT BOOTH: điền đường dẫn vào trường `url` của booth tương ứng trong BOOTHS
- * (ví dụ url: './booth-01/index.html' hoặc một link ngoài https://...). Booth có `url`
+ * (ví dụ url: './wish-tree/index.html' hoặc một link ngoài https://...). Booth có `url`
  * sẽ thành thẻ bấm được; booth để trống là thẻ "đang cập nhật liên kết".
  * Muốn đặt tên/mô tả riêng cho booth, thêm title / desc dạng { vi: '...', en: '...' }.
  * Muốn thêm booth mới: thêm một dòng vào BOOTHS (color: indigo|emerald|amber|sky|violet|slate).
@@ -11,7 +11,20 @@
   'use strict';
 
   const BOOTHS = [
-    { id: 1, color: 'amber',   icon: 'fa-lightbulb',        url: '', title: null, desc: null },
+    {
+      id: 1,
+      color: 'emerald',
+      icon: 'fa-tree',
+      url: './wish-tree/index.html',
+      title: {
+        vi: 'Booth 01 · Cây Thông Lời Chúc',
+        en: 'Booth 01 · Christmas Wish Tree'
+      },
+      desc: {
+        vi: 'Tương tác với cây thông 3D 360° và treo những lời chúc Giáng Sinh, Năm Mới gửi tới đại gia đình CTEC.',
+        en: 'Explore the 360° 3D pine tree and hang your Christmas & New Year wishes for the CTEC family.'
+      }
+    },
     { id: 2, color: 'sky',     icon: 'fa-comments',         url: '', title: null, desc: null },
     { id: 3, color: 'violet',  icon: 'fa-pen-nib',          url: '', title: null, desc: null },
     { id: 4, color: 'emerald', icon: 'fa-gamepad',          url: '', title: null, desc: null },
