@@ -60,7 +60,7 @@
           <div class="max-w-2xl">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3">
               <i class="fa-solid fa-tree text-emerald-600"></i>
-              <span data-i18n="heroBadge">Booth 01 · Không gian Tương tác Lễ Hội</span>
+              <span data-i18n="heroBadge">Không gian Tương tác Mùa Lễ Hội</span>
             </span>
             <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900" data-i18n="heroTitle">
               Cây Thông Lời Chúc CTEC
@@ -75,13 +75,7 @@
             <div class="wt-stat-pill" id="ornamentCountPill">
               <i class="fa-solid fa-bahai text-amber-500"></i>
               <span id="ornamentCountText">0 / 1.000 ornaments</span>
-              <span id="syncStatusDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500" title="Cloudflare D1"></span>
             </div>
-
-            <button type="button" id="refreshTreeBtn" class="wt-action-btn" title="Đồng bộ lời chúc mới nhất từ D1">
-              <i id="refreshTreeIcon" class="fa-solid fa-rotate text-emerald-600"></i>
-              <span data-i18n="btnRefresh">Làm mới</span>
-            </button>
 
             <button type="button" id="toggleGuidesBtn" class="wt-action-btn" aria-pressed="false">
               <i class="fa-solid fa-crosshairs text-indigo-500"></i>
@@ -132,8 +126,6 @@
           </div>
 
           <div class="flex items-center gap-3 text-xs font-semibold text-slate-500 shrink-0">
-            <span id="syncStatusText" class="text-[11px] font-medium text-emerald-600">D1 Online</span>
-            <span class="opacity-40">•</span>
             <span id="telemetryAngle">0°</span>
             <span class="opacity-40">•</span>
             <span id="telemetryHeight">50%</span>
@@ -295,7 +287,7 @@
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" id="cancelComposeBtn" class="wt-action-btn" data-i18n="btnCancel">Hủy</button>
-          <button type="submit" id="submitOrnamentBtn" class="wt-primary-btn">
+          <button type="submit" class="wt-primary-btn">
             <i class="fa-solid fa-check"></i>
             <span id="submitOrnamentLabel" data-i18n="btnHangOrnament">Treo lên cây</span>
           </button>
