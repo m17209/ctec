@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   /* ================= CẤU HÌNH ================= */
   // Khi đã thêm trang workshop (./workshop/index.html), đổi thành true là thẻ Workshop sẽ mở được.
-  const WORKSHOP_READY = false;
+  const WORKSHOP_READY = true;
   const WORKSHOP_URL = './workshop/index.html';
   const ENTER_DELAY_MS = 460; // thời gian chạy hiệu ứng trước khi chuyển trang
 
