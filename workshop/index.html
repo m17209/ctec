@@ -1,107 +1,142 @@
-<!DOCTYPE html>
-<html lang="vi" class="scroll-smooth">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Workshop - Chau Thanh High School English Club (CTEC)</title>
-  <script>
-    tailwind = window.tailwind || {};
-    tailwind.config = { darkMode: 'class' };
-    (function () {
-      const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if ((m && m[1] === 'dark') || (!m && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      }
-      const l = document.cookie.match(/(?:^|;\s*)ctec_lang=(vi|en)(?:;|$)/);
-      document.documentElement.lang = l ? l[1] : 'vi';
-    })();
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../workspace/assets/ctec-core.css">
-</head>
-<body class="ctec-skin min-h-screen flex flex-col">
-  <header class="ctec-header shadow-md">
-    <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <div class="ctec-header-left">
-        <a href="../index.html" class="ctec-back-btn" data-ctec-back title="Quay lại trang trước" aria-label="Quay lại trang trước">
-          <i class="fa-solid fa-arrow-left"></i>
-        </a>
-        <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Portal CTEC" aria-label="CTEC Workshop">
-          <span class="ctec-brand-logo">
-            <img src="../workspace/assets/logoctec-192.png" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
-          </span>
-          <span class="ctec-brand-text-wrap">
-            <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Workshop</span>
-          </span>
-        </a>
-      </div>
+/* ============================================================================
+ * CTEC Workshop — trang danh sách booth
+ * ----------------------------------------------------------------------------
+ * CÁCH MỞ MỘT BOOTH: điền đường dẫn vào trường `url` của booth tương ứng trong BOOTHS
+ * (ví dụ url: './booth-01/index.html' hoặc một link ngoài https://...). Booth có `url`
+ * sẽ thành thẻ bấm được; booth để trống là thẻ "đang cập nhật liên kết".
+ * Muốn đặt tên/mô tả riêng cho booth, thêm title / desc dạng { vi: '...', en: '...' }.
+ * Muốn thêm booth mới: thêm một dòng vào BOOTHS (color: indigo|emerald|amber|sky|violet|slate).
+ * ========================================================================== */
+(() => {
+  'use strict';
 
-      <nav aria-label="Liên kết nhanh chính" class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="../setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
-          <i class="fa-solid fa-gear"></i>
-        </a>
-      </nav>
-    </div>
-  </header>
+  const BOOTHS = [
+    { id: 1, color: 'amber',   icon: 'fa-lightbulb',        url: '', title: null, desc: null },
+    { id: 2, color: 'sky',     icon: 'fa-comments',         url: '', title: null, desc: null },
+    { id: 3, color: 'violet',  icon: 'fa-pen-nib',          url: '', title: null, desc: null },
+    { id: 4, color: 'emerald', icon: 'fa-gamepad',          url: '', title: null, desc: null },
+    { id: 5, color: 'indigo',  icon: 'fa-microphone-lines', url: '', title: null, desc: null },
+    { id: 6, color: 'slate',   icon: 'fa-gift',             url: '', title: null, desc: null }
+  ];
 
-  <div class="ctec-page-shell flex-grow flex flex-col">
-    <main id="booths" class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
-      <!-- Giới thiệu (cùng phong cách trang Workspace / Portal) -->
-      <section class="ctec-intro is-center">
-        <h1 class="ctec-intro-title" data-i18n="heroTitle">Workshop CLB Tiếng Anh THPT Châu Thành</h1>
-        <p class="ctec-intro-sub" data-i18n="heroDesc">Không gian dành cho các buổi workshop của CTEC. Các booth đang được chuẩn bị — liên kết sẽ được mở ngay khi booth sẵn sàng.</p>
-        <p class="mt-4">
-          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/25 bg-white/15 text-xs sm:text-sm font-semibold text-white backdrop-blur-md">
-            <i class="fa-solid fa-hammer text-amber-300"></i>
-            <span id="boothStatus">Đã mở 0/6 booth</span>
-          </span>
-        </p>
-      </section>
+  const I18N = {
+    vi: {
+      pageTitle: 'Workshop - Chau Thanh High School English Club (CTEC)',
+      homeTitle: 'Về Portal CTEC',
+      brandTitle: 'CTEC Workshop',
+      heroTitle: 'Workshop CLB Tiếng Anh THPT Châu Thành',
+      heroDesc: 'Không gian dành cho các buổi workshop của CTEC. Các booth đang được chuẩn bị — liên kết sẽ được mở ngay khi booth sẵn sàng.',
+      dirTitle: 'Danh sách booth',
+      status: 'Đã mở {open}/{total} booth',
+      boothName: 'Booth {n}',
+      boothDesc: 'Vị trí dành cho hoạt động và trò chơi của booth {n}. Nội dung chi tiết sẽ được cập nhật khi booth sẵn sàng.',
+      badgeSoon: 'Sắp mở',
+      badgeOpen: 'Đang mở',
+      actionSoon: 'Đang cập nhật liên kết',
+      actionOpen: 'Vào booth',
+      boothAria: 'Booth {n} chưa mở liên kết',
+      fbBannerTitle: 'Kết nối với Chau Thanh English Club trên Facebook',
+      fbBannerDesc: 'Theo dõi thông báo, sự kiện và cập nhật mới nhất trên fanpage chính thức.',
+      fbBannerBtn: 'Ghé thăm Facebook CTEC',
+      footerText: 'Workshop chính thức CTEC | Thực hiện bởi Nhat Minh'
+    },
+    en: {
+      pageTitle: 'Workshop - Chau Thanh High School English Club (CTEC)',
+      homeTitle: 'Back to CTEC Portal',
+      brandTitle: 'CTEC Workshop',
+      heroTitle: 'Chau Thanh High School English Club Workshop',
+      heroDesc: 'A space for CTEC workshops. The booths are being prepared — each link opens as soon as its booth is ready.',
+      dirTitle: 'Booth directory',
+      status: '{open}/{total} booths open',
+      boothName: 'Booth {n}',
+      boothDesc: 'Reserved for the activities and games of booth {n}. Details will be added when the booth is ready.',
+      badgeSoon: 'Coming soon',
+      badgeOpen: 'Open',
+      actionSoon: 'Link pending',
+      actionOpen: 'Enter booth',
+      boothAria: 'Booth {n} link is not open yet',
+      fbBannerTitle: 'Connect with Chau Thanh English Club on Facebook',
+      fbBannerDesc: 'Follow announcements, events, and updates on our official fanpage.',
+      fbBannerBtn: 'Visit CTEC Facebook',
+      footerText: 'Official CTEC Workshop | Crafted by Nhat Minh'
+    }
+  };
 
-      <div class="mt-8 sm:mt-10 mb-4 sm:mb-5 text-center">
-        <h2 class="ctec-on-bg text-xl sm:text-2xl font-extrabold tracking-tight" data-i18n="dirTitle">Danh sách booth</h2>
-      </div>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => CTEC.escapeHtml(s);
+  const fill = (str, vars) => String(str).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : ''));
+  const pad = (n) => String(n).padStart(2, '0');
 
-      <!-- Các thẻ booth được tạo từ danh sách BOOTHS trong workshop-app.js -->
-      <div id="boothGrid" class="ctec-module-grid"></div>
+  let lang = CTEC.getSavedLang();
 
-      <!-- Khu vực nút Facebook phía dưới -->
-      <div class="ctec-banner mt-8 sm:mt-10">
-        <div class="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
-          <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#1877F2] border border-blue-100 flex items-center justify-center text-xl shrink-0">
-            <i class="fa-brands fa-facebook-f"></i>
-          </div>
-          <div>
-            <p class="text-sm font-bold text-slate-900" data-i18n="fbBannerTitle">Kết nối với Chau Thanh English Club trên Facebook</p>
-            <p class="text-xs text-slate-500 mt-0.5" data-i18n="fbBannerDesc">Theo dõi thông báo, sự kiện và cập nhật mới nhất trên fanpage chính thức.</p>
-          </div>
+  function pick(value, fallback) {
+    if (value && typeof value === 'object') return value[lang] || value.vi || fallback;
+    return value || fallback;
+  }
+
+  function renderBooths() {
+    const t = I18N[lang] || I18N.vi;
+    const grid = $('boothGrid');
+    if (!grid) return;
+
+    let open = 0;
+    grid.innerHTML = BOOTHS.map((b) => {
+      const n = pad(b.id);
+      const isOpen = !!String(b.url || '').trim();
+      if (isOpen) open++;
+
+      const title = pick(b.title, fill(t.boothName, { n }));
+      const desc = pick(b.desc, fill(t.boothDesc, { n }));
+      const color = `is-${esc(b.color || 'slate')}`;
+      const icon = esc(b.icon || 'fa-plus');
+      const external = /^https?:\/\//i.test(b.url || '');
+
+      const inner = `
+        <i class="ctec-module-mark fa-solid ${icon}" aria-hidden="true"></i>
+        <div class="ctec-module-top">
+          <span class="ctec-module-icon"><i class="fa-solid ${icon}"></i></span>
+          <span class="ctec-module-pill">${esc(isOpen ? t.badgeOpen : t.badgeSoon)}</span>
         </div>
-        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer"
-           class="px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto">
-          <i class="fa-brands fa-facebook"></i>
-          <span data-i18n="fbBannerBtn">Ghé thăm Facebook CTEC</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-        </a>
-      </div>
-    </main>
+        <div class="ctec-module-body">
+          <h3 class="ctec-module-title">${esc(title)}</h3>
+          <p class="ctec-module-desc">${esc(desc)}</p>
+        </div>
+        <div class="ctec-module-action">
+          <span>${esc(isOpen ? t.actionOpen : t.actionSoon)}</span>
+          <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </div>`;
 
-    <footer class="ctec-footer">
-      <p data-i18n="footerText">Workshop chính thức CTEC | Thực hiện bởi Nhat Minh</p>
-      <p>
-        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5">
-          <i class="fa-brands fa-facebook"></i>
-          <span>facebook.com/CTEC.CTEnglishclub</span>
-        </a>
-      </p>
-    </footer>
-  </div>
+      return isOpen
+        ? `<a href="${esc(b.url)}" class="ctec-module-card ${color}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`
+        : `<a href="#booths" data-pending class="ctec-module-card is-soon ${color}" role="link" aria-disabled="true" aria-label="${esc(fill(t.boothAria, { n }))}">${inner}</a>`;
+    }).join('');
 
-  <script src="../workspace/assets/ctec-core.js"></script>
-  <script src="./workshop-app.js"></script>
-</body>
-</html>
+    const status = $('boothStatus');
+    if (status) status.textContent = fill(t.status, { open, total: BOOTHS.length });
+  }
+
+  function applyLanguage(nextLang) {
+    lang = nextLang === 'en' ? 'en' : 'vi';
+    const t = I18N[lang];
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+    const home = $('homeLink');
+    if (home) home.title = t.homeTitle;
+    const brand = $('brandTitle');
+    if (brand) brand.textContent = t.brandTitle;
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const v = t[el.getAttribute('data-i18n')];
+      if (v !== undefined) el.textContent = v;
+    });
+    renderBooths();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Thẻ booth chưa có liên kết: không cuộn/nhảy trang khi bấm
+    $('boothGrid')?.addEventListener('click', (e) => {
+      if (e.target.closest('[data-pending]')) e.preventDefault();
+    });
+    window.addEventListener('ctec:langchange', (e) => applyLanguage(e.detail.lang));
+    applyLanguage(CTEC.getSavedLang());
+  });
+})();
