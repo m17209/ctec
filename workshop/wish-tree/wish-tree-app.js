@@ -1,20 +1,22 @@
 /* ============================================================================
- * CTEC Wish Tree — wish-tree-app.js
+ * CTEC Wish Tree — wish-tree-app.js (Cloudflare D1 Edition)
  * ----------------------------------------------------------------------------
- * Cây thông Giáng Sinh 3D tương tác cho phân hệ Workshop (/ctec/workshop/wish-tree/):
+ * Cây thông Giáng Sinh 3D tương tác đồng bộ thời gian thực qua Cloudflare Worker + D1:
  *  - Xoay 3D 360° thuận & ngược chiều kim đồng hồ (kéo ngang + quán tính, phím ← →)
  *  - Cuộn con lăn chuột để di chuyển góc nhìn lên cao / xuống thấp (đỉnh sao ↔ gốc cây)
  *  - Chạm/click trực tiếp lên tán lá 3D để chọn vị trí treo ornaments
  *  - Mỗi ornament chứa 1 lời chúc dạng text tối đa 500 ký tự; tối đa 1.000 ornaments
- *  - Tương thích hoàn toàn với ../../workspace/assets/ctec-core.js (Light/Dark, VI/EN)
+ *  - Đồng bộ trực tiếp với Cloudflare D1 qua CTEC.API_BASE_URL (/api/wish-tree)
+ *    để mọi người dùng đều xem được lời chúc của nhau; kèm bộ nhớ đệm offline dự phòng.
  * ========================================================================== */
 (() => {
   'use strict';
 
   /* --------------------------------------------------------------------------
-   * 0. TƯƠNG THÍCH CTEC CORE (Kèm fallback an toàn nếu mở độc lập)
+   * 0. TƯƠNG THÍCH CTEC CORE
    * ------------------------------------------------------------------------ */
   const CTEC = window.CTEC || (() => {
+    const API_BASE_URL = 'https://nameless-mud-298a.minhlesynhat.workers.dev';
     const DEPTS = [
       { value: 'EXCUTIVE BOARD', vi: 'Ban Chủ nhiệm', en: 'Executive Board', color: '#6366f1' },
       { value: 'DESIGN', vi: 'Ban Thiết kế', en: 'Design', color: '#ef4444' },
@@ -34,7 +36,25 @@
     };
     const renderDeptBadge = (key, text) =>
       `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700">${escapeHtml(text || getDeptLabel(key))}</span>`;
-    return { DEPARTMENTS: DEPTS, escapeHtml, normText, getSavedLang, getDeptLabel, renderDeptBadge };
+    async function fetchWorkerJson(endpoint) {
+      const sep = endpoint.includes('?') ? '&' : '?';
+      const res = await fetch(`${API_BASE_URL}${endpoint}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      return data;
+    }
+    async function adminWorkerJson(endpoint, options = {}) {
+      const token = window.prompt('Nhập ADMIN_TOKEN:', '') || '';
+      const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: options.method || 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      return data;
+    }
+    return { API_BASE_URL, DEPARTMENTS: DEPTS, escapeHtml, normText, getSavedLang, getDeptLabel, renderDeptBadge, fetchWorkerJson, adminWorkerJson };
   })();
 
   /* --------------------------------------------------------------------------
@@ -42,7 +62,9 @@
    * ------------------------------------------------------------------------ */
   const MAX_WISH_CHARS = 500;
   const MAX_ORNAMENTS = 1000;
-  const STORAGE_KEY = 'ctec_wish_tree_ornaments_v2';
+  const CACHE_KEY = 'ctec_wish_tree_d1_cache_v1';
+  const EDIT_TOKENS_KEY = 'ctec_wish_tree_edit_tokens_v1';
+  const AUTO_POLL_MS = 20000;
   const TWO_PI = Math.PI * 2;
 
   const ORNAMENT_STYLES = [
@@ -63,6 +85,7 @@
       heroBadge: 'Booth 01 · Không gian Tương tác Lễ Hội',
       heroTitle: 'Cây Thông Lời Chúc CTEC',
       heroDesc: 'Kéo ngang để xoay cây thông 3D 360°, lăn con lăn chuột để di chuyển góc nhìn lên cao hoặc xuống thấp, và chạm trực tiếp lên tán lá để treo lời chúc của bạn.',
+      btnRefresh: 'Làm mới',
       btnGuides: 'Gợi ý vị trí treo',
       btnAddOrnament: 'Treo lời chúc mới',
       hintDrag: 'Kéo ngang / phím ← → để xoay 360°',
@@ -89,6 +112,7 @@
       btnCancel: 'Hủy',
       btnHangOrnament: 'Treo lên cây',
       btnSaveChanges: 'Lưu thay đổi',
+      btnSaving: 'Đang lưu lên D1...',
       btnEdit: 'Sửa',
       btnRemove: 'Gỡ xuống',
       anonymous: 'Thành viên ẩn danh',
@@ -97,16 +121,20 @@
       tierMid: 'Tầng giữa',
       tierLow: 'Tầng thấp',
       posFmt: 'Vị trí: {tier} • {deg}°',
+      statusSyncing: 'Đang đồng bộ D1...',
+      statusOnline: 'D1 Online',
+      statusOffline: 'Đang dùng bản lưu đệm',
       errEmptyWish: 'Vui lòng nhập nội dung lời chúc trước khi treo lên cây.',
       errTooLong: 'Nội dung lời chúc không được vượt quá 500 ký tự.',
       errMaxReached: 'Cây thông đã đạt giới hạn tối đa 1.000 ornaments!',
-      toastAdded: 'Đã treo ornament lời chúc lên cây thông!',
-      toastUpdated: 'Đã cập nhật nội dung lời chúc.',
+      toastSynced: 'Đã cập nhật dữ liệu mới nhất từ D1.',
+      toastAdded: 'Đã treo ornament lời chúc lên cây thông D1!',
+      toastUpdated: 'Đã cập nhật nội dung lời chúc trên D1.',
       toastRemoved: 'Đã gỡ ornament khỏi cây thông.',
-      toastCleared: 'Đã xóa toàn bộ ornaments trên cây.',
-      toastImported: 'Đã nhập {n} ornaments từ tệp JSON.',
-      toastImportErr: 'Tệp JSON không hợp lệ.',
-      confirmClearAll: 'Bạn có chắc muốn gỡ toàn bộ ornaments trên cây thông?',
+      toastCleared: 'Đã xóa toàn bộ ornaments trên D1.',
+      toastImported: 'Đã nhập {n} ornaments lên Cloudflare D1.',
+      toastImportErr: 'Tệp JSON không hợp lệ hoặc lỗi đồng bộ.',
+      confirmClearAll: 'Bạn có chắc muốn gỡ toàn bộ ornaments trên cây thông (yêu cầu mã quản trị)?',
       confirmRemoveOne: 'Gỡ ornament lời chúc này khỏi cây thông?',
       footerText: 'Cây Thông Lời Chúc CTEC | Chau Thanh High School English Club'
     },
@@ -118,6 +146,7 @@
       heroBadge: 'Booth 01 · Interactive Festive Space',
       heroTitle: 'CTEC Christmas Wish Tree',
       heroDesc: 'Drag horizontally to rotate the 3D tree 360°, scroll the mouse wheel to pan up or down, and click directly on the pine branches to hang your wish ornament.',
+      btnRefresh: 'Refresh',
       btnGuides: 'Suggested spots',
       btnAddOrnament: 'Hang new wish',
       hintDrag: 'Drag horizontally / ← → keys to rotate 360°',
@@ -144,6 +173,7 @@
       btnCancel: 'Cancel',
       btnHangOrnament: 'Hang on tree',
       btnSaveChanges: 'Save changes',
+      btnSaving: 'Saving to D1...',
       btnEdit: 'Edit',
       btnRemove: 'Remove',
       anonymous: 'Anonymous Member',
@@ -152,16 +182,20 @@
       tierMid: 'Middle tier',
       tierLow: 'Lower tier',
       posFmt: 'Spot: {tier} • {deg}°',
+      statusSyncing: 'Syncing D1...',
+      statusOnline: 'D1 Online',
+      statusOffline: 'Cached offline',
       errEmptyWish: 'Please enter a wish message before hanging the ornament.',
       errTooLong: 'Wish text cannot exceed 500 characters.',
       errMaxReached: 'The tree has reached its maximum capacity of 1,000 ornaments!',
-      toastAdded: 'Your wish ornament is now hanging on the tree!',
-      toastUpdated: 'Wish ornament updated.',
+      toastSynced: 'Synced latest wishes from Cloudflare D1.',
+      toastAdded: 'Your wish ornament is now live on the D1 tree!',
+      toastUpdated: 'Wish ornament updated on D1.',
       toastRemoved: 'Ornament removed from the tree.',
-      toastCleared: 'All ornaments cleared.',
-      toastImported: 'Imported {n} ornaments from JSON.',
-      toastImportErr: 'Invalid JSON file.',
-      confirmClearAll: 'Remove all ornaments from the Christmas tree?',
+      toastCleared: 'All ornaments cleared from D1.',
+      toastImported: 'Imported {n} ornaments to Cloudflare D1.',
+      toastImportErr: 'Invalid JSON file or sync error.',
+      confirmClearAll: 'Remove all ornaments from the D1 Christmas tree (requires admin token)?',
       confirmRemoveOne: 'Remove this wish ornament from the tree?',
       footerText: 'CTEC Christmas Wish Tree | Chau Thanh High School English Club'
     }
@@ -174,99 +208,186 @@
   };
 
   /* --------------------------------------------------------------------------
-   * 2. DỮ LIỆU MẪU & LƯU TRỮ LOCALSTORAGE
+   * 2. ĐỒNG BỘ DỮ LIỆU CLOUDFLARE D1 + BỘ NHỚ ĐỆM LOCALSTORAGE
    * ------------------------------------------------------------------------ */
-  const SEED_WISHES = [
-    {
-      id: 'seed-1',
-      sender: 'Ban Chủ nhiệm CTEC',
-      dept: 'EXCUTIVE BOARD',
-      style: 'gold',
-      y: 0.78,
-      theta: 0.15,
-      text: 'Chúc đại gia đình CTEC một mùa Giáng Sinh ấm áp, rực rỡ và một năm mới bùng nổ thật nhiều dự án tiếng Anh ý nghĩa cùng nhau!',
-      createdAt: Date.now() - 86400000 * 3
-    },
-    {
-      id: 'seed-2',
-      sender: 'Ban Thiết kế',
-      dept: 'DESIGN',
-      style: 'ruby',
-      y: 0.56,
-      theta: 1.45,
-      text: 'Wishing every CTEC member endless creativity, sharp pixels, and joyful moments this holiday season!',
-      createdAt: Date.now() - 86400000 * 2
-    },
-    {
-      id: 'seed-3',
-      sender: 'Ban Nội dung',
-      dept: 'CONTENT',
-      style: 'emerald',
-      y: 0.42,
-      theta: 2.95,
-      text: 'Mong từng bài viết, từng workshop của CTEC sẽ luôn chạm tới trái tim các bạn học sinh THPT Châu Thành.',
-      createdAt: Date.now() - 86400000
-    },
-    {
-      id: 'seed-4',
-      sender: 'Ban Truyền thông & Đối ngoại',
-      dept: 'PUBLIC RELATIONS',
-      style: 'star',
-      y: 0.25,
-      theta: 4.55,
-      text: 'Merry Christmas! Chúc CLB ngày càng lan tỏa năng lượng tích cực và gắn kết bền chặt hơn nữa.',
-      createdAt: Date.now() - 43200000
-    }
-  ];
-
   let ornaments = [];
   let selectedStyleId = 'ruby';
   let pendingSpot = { y: 0.52, theta: 0 };
   let activeOrnamentId = null;
   let hoveredOrnamentId = null;
   let showSpotGuides = false;
+  let isSyncing = false;
 
-  function loadOrnaments() {
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const normalizeAngle = (a) => ((a % TWO_PI) + TWO_PI) % TWO_PI;
+
+  function normalizeOrnamentList(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((item) => item && typeof item.text === 'string' && item.text.trim())
+      .slice(0, MAX_ORNAMENTS)
+      .map((item, idx) => ({
+        id: String(item.id || `orn-${Date.now()}-${idx}`),
+        sender: String(item.sender || '').trim().slice(0, 60),
+        dept: String(item.dept || 'GUEST'),
+        style: ORNAMENT_STYLES.some((s) => s.id === item.style) ? item.style : 'ruby',
+        y: clamp(Number(item.y) || 0.5, 0.06, 0.94),
+        theta: normalizeAngle(Number(item.theta) || 0),
+        text: String(item.text).trim().slice(0, MAX_WISH_CHARS),
+        createdAt: Number(item.createdAt || item.created_at) || Date.now()
+      }));
+  }
+
+  function readCachedOrnaments() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        ornaments = SEED_WISHES.slice();
-        saveOrnaments();
-        return;
-      }
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        ornaments = parsed
-          .filter((item) => item && typeof item.text === 'string' && item.text.trim())
-          .slice(0, MAX_ORNAMENTS)
-          .map((item, idx) => ({
-            id: String(item.id || `orn-${Date.now()}-${idx}`),
-            sender: String(item.sender || '').trim().slice(0, 60),
-            dept: String(item.dept || 'GUEST'),
-            style: ORNAMENT_STYLES.some((s) => s.id === item.style) ? item.style : 'ruby',
-            y: clamp(Number(item.y) || 0.5, 0.08, 0.92),
-            theta: normalizeAngle(Number(item.theta) || 0),
-            text: String(item.text).trim().slice(0, MAX_WISH_CHARS),
-            createdAt: Number(item.createdAt) || Date.now()
-          }));
-      }
+      const raw = localStorage.getItem(CACHE_KEY);
+      return raw ? normalizeOrnamentList(JSON.parse(raw)) : [];
     } catch (_) {
-      ornaments = SEED_WISHES.slice();
+      return [];
     }
   }
 
-  function saveOrnaments() {
+  function writeCachedOrnaments(list) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ornaments));
-    } catch (_) { /* bỏ qua nếu storage đầy */ }
+      localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+    } catch (_) { /* bỏ qua */ }
+  }
+
+  function getSavedEditTokens() {
+    try {
+      const raw = localStorage.getItem(EDIT_TOKENS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveEditToken(id, token) {
+    if (!id || !token) return;
+    try {
+      const map = getSavedEditTokens();
+      map[id] = token;
+      localStorage.setItem(EDIT_TOKENS_KEY, JSON.stringify(map));
+    } catch (_) { /* bỏ qua */ }
+  }
+
+  function removeEditToken(id) {
+    try {
+      const map = getSavedEditTokens();
+      delete map[id];
+      localStorage.setItem(EDIT_TOKENS_KEY, JSON.stringify(map));
+    } catch (_) { /* bỏ qua */ }
+  }
+
+  function setSyncIndicator(state) {
+    const dot = document.getElementById('syncStatusDot');
+    const label = document.getElementById('syncStatusText');
+    const icon = document.getElementById('refreshTreeIcon');
+    if (!dot || !label) return;
+
+    if (state === 'syncing') {
+      dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      label.className = 'text-[11px] font-medium text-amber-600';
+      label.textContent = t('statusSyncing');
+      icon?.classList.add('fa-spin');
+    } else if (state === 'online') {
+      dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+      label.className = 'text-[11px] font-medium text-emerald-600';
+      label.textContent = t('statusOnline');
+      icon?.classList.remove('fa-spin');
+    } else {
+      dot.className = 'inline-block w-2 h-2 rounded-full bg-slate-400';
+      label.className = 'text-[11px] font-medium text-slate-500';
+      label.textContent = t('statusOffline');
+      icon?.classList.remove('fa-spin');
+    }
+  }
+
+  async function syncFromD1({ manual = false } = {}) {
+    if (isSyncing) return;
+    isSyncing = true;
+    setSyncIndicator('syncing');
+
+    try {
+      const data = await CTEC.fetchWorkerJson('/api/wish-tree', { fresh: true });
+      ornaments = normalizeOrnamentList(data.ornaments);
+      writeCachedOrnaments(ornaments);
+      renderWishList();
+      setSyncIndicator('online');
+      if (manual) showToast(t('toastSynced'));
+    } catch (_) {
+      if (!ornaments.length) {
+        ornaments = readCachedOrnaments();
+        renderWishList();
+      }
+      setSyncIndicator('offline');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function createOrnamentOnD1(payload) {
+    const res = await fetch(`${CTEC.API_BASE_URL}/api/wish-tree`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      cache: 'no-store'
+    });
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok || !data?.ok) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+    if (data.editToken && data.ornament?.id) {
+      saveEditToken(data.ornament.id, data.editToken);
+    }
+    return normalizeOrnamentList([data.ornament])[0];
+  }
+
+  async function mutateOrnamentOnD1(id, method, body = undefined) {
+    const tokens = getSavedEditTokens();
+    const editToken = tokens[id] || '';
+    const adminToken = typeof CTEC.getAdminToken === 'function' ? CTEC.getAdminToken() : '';
+
+    // Ưu tiên dùng editToken của chính người tạo; nếu không có thì dùng luồng adminWorkerJson (hỏi ADMIN_TOKEN)
+    if (editToken || adminToken) {
+      const headers = {};
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (editToken) headers['X-Edit-Token'] = editToken;
+      if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+
+      const res = await fetch(`${CTEC.API_BASE_URL}/api/wish-tree/${encodeURIComponent(id)}`, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        cache: 'no-store'
+      });
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (res.ok && data?.ok) return data;
+      if (res.status !== 401) {
+        throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+    }
+
+    // Không phải chủ note -> xác thực bằng ADMIN_TOKEN
+    return CTEC.adminWorkerJson(`/api/wish-tree/${encodeURIComponent(id)}`, {
+      method,
+      body
+    });
+  }
+
+  async function replaceAllOrnamentsOnD1(nextList) {
+    return CTEC.adminWorkerJson('/api/admin/wish-tree/replace', {
+      method: 'POST',
+      body: { ornaments: nextList }
+    });
   }
 
   /* --------------------------------------------------------------------------
    * 3. TOÁN HỌC 3D & HÌNH HỌC CÂY THÔNG VOLUMETRIC
    * ------------------------------------------------------------------------ */
-  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-  const normalizeAngle = (a) => ((a % TWO_PI) + TWO_PI) % TWO_PI;
-
   function getTreeRadiusAt(y) {
     const baseCone = Math.pow(1 - y, 0.86) * 1.08 + 0.035;
     const tierWave = Math.sin(y * Math.PI * 11) * 0.055 * (1 - y * 0.7);
@@ -948,7 +1069,7 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 6. TOOLTIP, MODAL & QUẢN LÝ LỜI CHÚC (TỐI ĐA 500 KÝ TỰ, 1.000 ORNAMENTS)
+   * 6. TOOLTIP, MODAL & QUẢN LÝ LỜI CHÚC TRÊN D1
    * ------------------------------------------------------------------------ */
   const tooltipEl = document.getElementById('hoverTooltip');
 
@@ -1032,6 +1153,18 @@
     counter.classList.toggle('text-red-600', len >= MAX_WISH_CHARS);
   }
 
+  function setComposeBusy(busy, isEdit = false) {
+    const btn = document.getElementById('submitOrnamentBtn');
+    const lbl = document.getElementById('submitOrnamentLabel');
+    btn.disabled = busy;
+    btn.classList.toggle('opacity-60', busy);
+    if (busy) {
+      lbl.textContent = t('btnSaving');
+    } else {
+      lbl.textContent = isEdit ? t('btnSaveChanges') : t('btnHangOrnament');
+    }
+  }
+
   function openComposeModal(spot = null, existingOrn = null) {
     if (!existingOrn && ornaments.length >= MAX_ORNAMENTS) {
       showToast(t('errMaxReached'));
@@ -1040,11 +1173,11 @@
 
     const errEl = document.getElementById('formErrorMsg');
     errEl.classList.add('hidden');
+    setComposeBusy(false, !!existingOrn);
 
     if (existingOrn) {
       document.getElementById('editingOrnamentId').value = existingOrn.id;
       document.getElementById('composeModalTitle').textContent = t('modalEditTitle');
-      document.getElementById('submitOrnamentLabel').textContent = t('btnSaveChanges');
       document.getElementById('senderNameInput').value = existingOrn.sender;
       document.getElementById('senderDeptSelect').value = existingOrn.dept;
       document.getElementById('wishTextInput').value = existingOrn.text;
@@ -1053,7 +1186,6 @@
     } else {
       document.getElementById('editingOrnamentId').value = '';
       document.getElementById('composeModalTitle').textContent = t('modalComposeTitle');
-      document.getElementById('submitOrnamentLabel').textContent = t('btnHangOrnament');
       document.getElementById('senderNameInput').value = '';
       document.getElementById('wishTextInput').value = '';
       pendingSpot = spot || {
@@ -1197,6 +1329,10 @@
   }
 
   function bindEvents() {
+    document.getElementById('refreshTreeBtn').addEventListener('click', () => {
+      syncFromD1({ manual: true });
+    });
+
     document.getElementById('toggleGuidesBtn').addEventListener('click', (e) => {
       showSpotGuides = !showSpotGuides;
       e.currentTarget.setAttribute('aria-pressed', String(showSpotGuides));
@@ -1219,9 +1355,11 @@
 
     document.getElementById('wishTextInput').addEventListener('input', updateCharCounter);
 
-    document.getElementById('ornamentForm').addEventListener('submit', (e) => {
+    document.getElementById('ornamentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('formErrorMsg');
+      errEl.classList.add('hidden');
+
       const editId = document.getElementById('editingOrnamentId').value;
       const sender = document.getElementById('senderNameInput').value.trim().slice(0, 60);
       const dept = document.getElementById('senderDeptSelect').value || 'GUEST';
@@ -1238,45 +1376,55 @@
         return;
       }
 
-      if (editId) {
-        const target = ornaments.find((o) => o.id === editId);
-        if (target) {
-          target.sender = sender;
-          target.dept = dept;
-          target.style = selectedStyleId;
-          target.text = rawText;
-          saveOrnaments();
+      setComposeBusy(true, !!editId);
+
+      try {
+        if (editId) {
+          const res = await mutateOrnamentOnD1(editId, 'PUT', {
+            sender,
+            dept,
+            style: selectedStyleId,
+            text: rawText
+          });
+          const updated = normalizeOrnamentList([res.ornament])[0];
+          const idx = ornaments.findIndex((o) => o.id === editId);
+          if (idx !== -1 && updated) ornaments[idx] = updated;
+          writeCachedOrnaments(ornaments);
           renderWishList();
-          focusOrnamentOnTree(target);
+          if (updated) focusOrnamentOnTree(updated);
           closeComposeModal();
           showToast(t('toastUpdated'));
+          return;
         }
-        return;
-      }
 
-      if (ornaments.length >= MAX_ORNAMENTS) {
-        errEl.textContent = t('errMaxReached');
+        if (ornaments.length >= MAX_ORNAMENTS) {
+          errEl.textContent = t('errMaxReached');
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const created = await createOrnamentOnD1({
+          sender,
+          dept,
+          style: selectedStyleId,
+          y: pendingSpot.y,
+          theta: pendingSpot.theta,
+          text: rawText
+        });
+
+        ornaments.push(created);
+        writeCachedOrnaments(ornaments);
+        setSyncIndicator('online');
+        renderWishList();
+        focusOrnamentOnTree(created);
+        closeComposeModal();
+        showToast(t('toastAdded'));
+      } catch (err) {
+        errEl.textContent = err?.message || 'Error saving to D1';
         errEl.classList.remove('hidden');
-        return;
+      } finally {
+        setComposeBusy(false, !!editId);
       }
-
-      const created = {
-        id: `orn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        sender,
-        dept,
-        style: selectedStyleId,
-        y: pendingSpot.y,
-        theta: pendingSpot.theta,
-        text: rawText,
-        createdAt: Date.now()
-      };
-
-      ornaments.push(created);
-      saveOrnaments();
-      renderWishList();
-      focusOrnamentOnTree(created);
-      closeComposeModal();
-      showToast(t('toastAdded'));
     });
 
     document.getElementById('closeViewModalBtn').addEventListener('click', closeViewModal);
@@ -1290,16 +1438,24 @@
       if (orn) openComposeModal(null, orn);
     });
 
-    document.getElementById('deleteViewedBtn').addEventListener('click', () => {
+    document.getElementById('deleteViewedBtn').addEventListener('click', async () => {
       if (!viewedOrnamentId) return;
       if (!window.confirm(t('confirmRemoveOne'))) return;
-      ornaments = ornaments.filter((o) => o.id !== viewedOrnamentId);
-      if (activeOrnamentId === viewedOrnamentId) activeOrnamentId = null;
-      viewedOrnamentId = null;
-      saveOrnaments();
-      renderWishList();
-      closeViewModal();
-      showToast(t('toastRemoved'));
+
+      const targetId = viewedOrnamentId;
+      try {
+        await mutateOrnamentOnD1(targetId, 'DELETE');
+        removeEditToken(targetId);
+        ornaments = ornaments.filter((o) => o.id !== targetId);
+        if (activeOrnamentId === targetId) activeOrnamentId = null;
+        viewedOrnamentId = null;
+        writeCachedOrnaments(ornaments);
+        renderWishList();
+        closeViewModal();
+        showToast(t('toastRemoved'));
+      } catch (err) {
+        showToast(err?.message || 'Delete failed');
+      }
     });
 
     document.getElementById('wishesGrid').addEventListener('click', (e) => {
@@ -1331,43 +1487,35 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(String(reader.result || ''));
           if (!Array.isArray(parsed)) throw new Error('Invalid array');
-          const valid = parsed
-            .filter((item) => item && typeof item.text === 'string' && item.text.trim())
-            .slice(0, MAX_ORNAMENTS)
-            .map((item, idx) => ({
-              id: String(item.id || `imp-${Date.now()}-${idx}`),
-              sender: String(item.sender || '').trim().slice(0, 60),
-              dept: String(item.dept || 'GUEST'),
-              style: ORNAMENT_STYLES.some((s) => s.id === item.style) ? item.style : 'ruby',
-              y: clamp(Number(item.y) || 0.5, 0.08, 0.92),
-              theta: normalizeAngle(Number(item.theta) || 0),
-              text: String(item.text).trim().slice(0, MAX_WISH_CHARS),
-              createdAt: Number(item.createdAt) || Date.now()
-            }));
-          ornaments = valid;
-          saveOrnaments();
-          renderWishList();
+          const valid = normalizeOrnamentList(parsed);
+          await replaceAllOrnamentsOnD1(valid);
+          await syncFromD1();
           showToast(t('toastImported', { n: valid.length }));
-        } catch (_) {
-          showToast(t('toastImportErr'));
+        } catch (err) {
+          showToast(err?.message || t('toastImportErr'));
         }
         e.target.value = '';
       };
       reader.readAsText(file);
     });
 
-    document.getElementById('clearAllBtn').addEventListener('click', () => {
+    document.getElementById('clearAllBtn').addEventListener('click', async () => {
       if (!ornaments.length) return;
       if (!window.confirm(t('confirmClearAll'))) return;
-      ornaments = [];
-      activeOrnamentId = null;
-      saveOrnaments();
-      renderWishList();
-      showToast(t('toastCleared'));
+      try {
+        await replaceAllOrnamentsOnD1([]);
+        ornaments = [];
+        activeOrnamentId = null;
+        writeCachedOrnaments(ornaments);
+        renderWishList();
+        showToast(t('toastCleared'));
+      } catch (err) {
+        showToast(err?.message || 'Clear failed');
+      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -1379,16 +1527,27 @@
 
     window.addEventListener('ctec:langchange', (e) => applyLanguage(e.detail.lang));
     window.addEventListener('resize', resizeCanvas);
+
+    // Tự động đồng bộ lời chúc mới từ người khác mỗi 20 giây khi tab đang mở
+    setInterval(() => {
+      const modalOpen =
+        !document.getElementById('composeModal').classList.contains('hidden') ||
+        !document.getElementById('viewModal').classList.contains('hidden');
+      if (!document.hidden && !modalOpen) {
+        syncFromD1();
+      }
+    }, AUTO_POLL_MS);
   }
 
   /* --------------------------------------------------------------------------
    * 8. KHỞI TẠO
    * ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
-    loadOrnaments();
+    ornaments = readCachedOrnaments();
     bindEvents();
     applyLanguage(CTEC.getSavedLang());
     resizeCanvas();
     requestAnimationFrame(renderScene);
+    syncFromD1();
   });
 })();
