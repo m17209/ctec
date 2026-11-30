@@ -1,14 +1,139 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CTEC</title>
-  <meta http-equiv="refresh" content="0; url=./workspace/index.html">
-  <link rel="canonical" href="./workspace/index.html">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTEC — Chọn không gian truy cập</title>
+  <meta name="description" content="Cổng vào CTEC: truy cập Workspace hoặc Workshop của CLB Tiếng Anh THPT Châu Thành." />
+  <script>
+    tailwind = window.tailwind || {};
+    tailwind.config = { darkMode: 'class' };
+    (function () {
+      const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if ((m && m[1] === 'dark') || (!m && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+      const l = document.cookie.match(/(?:^|;\s*)ctec_lang=(vi|en)(?:;|$)/);
+      document.documentElement.lang = l ? l[1] : 'vi';
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS & JS dùng chung toàn web -->
+  <link rel="stylesheet" href="./workspace/assets/ctec-core.css" />
+  <!-- CSS riêng của trang Portal -->
+  <link rel="stylesheet" href="./portal-app.css" />
 </head>
-<body>
-  <p><a href="./workspace/index.html">Vào cổng thông tin CTEC / Open the CTEC portal</a></p>
-  <script>location.replace('./workspace/index.html');</script>
+<body class="min-h-screen flex flex-col">
+  <header class="ctec-header shadow-md">
+    <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <a id="homeLink" href="./index.html" class="ctec-brand-tab" title="Trang chủ CTEC" aria-label="CTEC">
+        <span class="ctec-brand-logo">
+          <img src="./workspace/assets/logoctec.png" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
+        </span>
+        <span class="ctec-brand-text-wrap">
+          <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC</span>
+          <span id="brandSub" class="text-[10px] font-medium text-amber-300 tracking-wide leading-tight">Portal</span>
+        </span>
+      </a>
+
+      <nav aria-label="Liên kết nhanh chính" class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="./setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
+          <i class="fa-solid fa-gear"></i>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="ctec-page-shell flex-grow flex flex-col">
+    <main id="portalMain" class="portal-main">
+      <div class="portal-bg" aria-hidden="true">
+        <img src="./workspace/assets/DSC00013.JPG" alt="" class="portal-bg-img" fetchpriority="high" decoding="async">
+        <div class="portal-bg-shade"></div>
+      </div>
+
+      <section class="portal-intro">
+        <p class="portal-eyebrow"><i id="portalGreetingIcon" class="fa-solid fa-sun"></i><span id="portalGreeting">Xin chào</span></p>
+        <h1 class="portal-title" data-i18n="title">Bạn muốn vào đâu hôm nay?</h1>
+        <p class="portal-sub" data-i18n="subtitle">Chọn một không gian bên dưới để tiếp tục vào hệ thống CTEC.</p>
+      </section>
+
+      <section id="portalStage" class="portal-stage" role="group" data-i18n-aria="stageAria" aria-label="Chọn không gian truy cập">
+        <!-- 1. Workspace -->
+        <a id="cardWorkspace" class="portal-card" data-portal="workspace" href="./workspace/index.html">
+          <span class="portal-card-glow" aria-hidden="true"></span>
+          <i class="portal-card-mark fa-solid fa-table-columns" aria-hidden="true"></i>
+          <div class="portal-card-top">
+            <span class="portal-card-icon"><i class="fa-solid fa-briefcase"></i></span>
+            <span class="portal-card-meta">
+              <kbd class="portal-shortcut" aria-hidden="true">1</kbd>
+              <span class="portal-pill" data-i18n="wsBadge">Nội bộ</span>
+            </span>
+          </div>
+          <div class="portal-card-body">
+            <h2 class="portal-card-title" data-i18n="wsTitle">Workspace</h2>
+            <p class="portal-card-desc" data-i18n="wsDesc">Cổng thông tin quản lý của CLB: tra cứu nhân sự, theo dõi quỹ và xem lịch trình sự kiện.</p>
+            <ul class="portal-chips">
+              <li><i class="fa-solid fa-users"></i><span data-i18n="wsChip1">Nhân sự</span></li>
+              <li><i class="fa-solid fa-wallet"></i><span data-i18n="wsChip2">Quỹ CLB</span></li>
+              <li><i class="fa-solid fa-calendar-days"></i><span data-i18n="wsChip3">Lịch trình</span></li>
+            </ul>
+          </div>
+          <div class="portal-card-action">
+            <span data-i18n="wsAction">Vào Workspace</span>
+            <span class="portal-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
+
+        <!-- 2. Workshop (href được gắn bằng JS khi WORKSHOP_READY = true trong portal-app.js) -->
+        <a id="cardWorkshop" class="portal-card" data-portal="workshop" role="link" tabindex="0" aria-disabled="true">
+          <span class="portal-card-glow" aria-hidden="true"></span>
+          <i class="portal-card-mark fa-solid fa-lightbulb" aria-hidden="true"></i>
+          <div class="portal-card-top">
+            <span class="portal-card-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+            <span class="portal-card-meta">
+              <kbd class="portal-shortcut" aria-hidden="true">2</kbd>
+              <span class="portal-pill" data-i18n="wkBadge">Sắp ra mắt</span>
+            </span>
+          </div>
+          <div class="portal-card-body">
+            <h2 class="portal-card-title" data-i18n="wkTitle">Workshop</h2>
+            <p class="portal-card-desc" data-i18n="wkDesc">Không gian dành cho các buổi workshop của CLB. Nội dung chi tiết sẽ được cập nhật khi trang ra mắt.</p>
+            <div id="portalBuilding" class="portal-building">
+              <i class="fa-solid fa-hammer"></i>
+              <span data-i18n="wkBuilding">Đang xây dựng</span>
+              <span class="portal-building-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="portal-card-action">
+            <span data-i18n="wkAction">Sắp ra mắt</span>
+            <span class="portal-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
+      </section>
+
+      <p class="portal-hint">
+        <kbd>←</kbd><kbd>→</kbd><span data-i18n="hintMove">để chọn</span>
+        <span class="portal-hint-dot" aria-hidden="true">•</span>
+        <kbd>Enter</kbd><span data-i18n="hintOpen">để vào</span>
+      </p>
+    </main>
+
+    <footer class="portal-footer">
+      <p data-i18n="footerText">Cổng thông tin chính thức CTEC | Thực hiện bởi Nhat Minh</p>
+    </footer>
+  </div>
+
+  <div id="portalToast" class="portal-toast" role="status" aria-live="polite">
+    <i class="fa-solid fa-hammer"></i><span id="portalToastText"></span>
+  </div>
+
+  <script src="./workspace/assets/ctec-core.js"></script>
+  <script src="./portal-app.js"></script>
 </body>
 </html>
