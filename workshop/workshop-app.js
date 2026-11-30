@@ -1,0 +1,142 @@
+/* ============================================================================
+ * CTEC Workshop — trang danh sách booth
+ * ----------------------------------------------------------------------------
+ * CÁCH MỞ MỘT BOOTH: điền đường dẫn vào trường `url` của booth tương ứng trong BOOTHS
+ * (ví dụ url: './booth-01/index.html' hoặc một link ngoài https://...). Booth có `url`
+ * sẽ thành thẻ bấm được; booth để trống là thẻ "đang cập nhật liên kết".
+ * Muốn đặt tên/mô tả riêng cho booth, thêm title / desc dạng { vi: '...', en: '...' }.
+ * Muốn thêm booth mới: thêm một dòng vào BOOTHS (color: indigo|emerald|amber|sky|violet|slate).
+ * ========================================================================== */
+(() => {
+  'use strict';
+
+  const BOOTHS = [
+    { id: 1, color: 'amber',   icon: 'fa-lightbulb',        url: '', title: null, desc: null },
+    { id: 2, color: 'sky',     icon: 'fa-comments',         url: '', title: null, desc: null },
+    { id: 3, color: 'violet',  icon: 'fa-pen-nib',          url: '', title: null, desc: null },
+    { id: 4, color: 'emerald', icon: 'fa-gamepad',          url: '', title: null, desc: null },
+    { id: 5, color: 'indigo',  icon: 'fa-microphone-lines', url: '', title: null, desc: null },
+    { id: 6, color: 'slate',   icon: 'fa-gift',             url: '', title: null, desc: null }
+  ];
+
+  const I18N = {
+    vi: {
+      pageTitle: 'Workshop - Chau Thanh High School English Club (CTEC)',
+      homeTitle: 'Về Portal CTEC',
+      brandTitle: 'CTEC Workshop',
+      heroTitle: 'Workshop CLB Tiếng Anh THPT Châu Thành',
+      heroDesc: 'Không gian dành cho các buổi workshop của CTEC. Các booth đang được chuẩn bị — liên kết sẽ được mở ngay khi booth sẵn sàng.',
+      dirTitle: 'Danh sách booth',
+      status: 'Đã mở {open}/{total} booth',
+      boothName: 'Booth {n}',
+      boothDesc: 'Vị trí dành cho hoạt động và trò chơi của booth {n}. Nội dung chi tiết sẽ được cập nhật khi booth sẵn sàng.',
+      badgeSoon: 'Sắp mở',
+      badgeOpen: 'Đang mở',
+      actionSoon: 'Đang cập nhật liên kết',
+      actionOpen: 'Vào booth',
+      boothAria: 'Booth {n} chưa mở liên kết',
+      fbBannerTitle: 'Kết nối với Chau Thanh English Club trên Facebook',
+      fbBannerDesc: 'Theo dõi thông báo, sự kiện và cập nhật mới nhất trên fanpage chính thức.',
+      fbBannerBtn: 'Ghé thăm Facebook CTEC',
+      footerText: 'Workshop chính thức CTEC | Thực hiện bởi Nhat Minh'
+    },
+    en: {
+      pageTitle: 'Workshop - Chau Thanh High School English Club (CTEC)',
+      homeTitle: 'Back to CTEC Portal',
+      brandTitle: 'CTEC Workshop',
+      heroTitle: 'Chau Thanh High School English Club Workshop',
+      heroDesc: 'A space for CTEC workshops. The booths are being prepared — each link opens as soon as its booth is ready.',
+      dirTitle: 'Booth directory',
+      status: '{open}/{total} booths open',
+      boothName: 'Booth {n}',
+      boothDesc: 'Reserved for the activities and games of booth {n}. Details will be added when the booth is ready.',
+      badgeSoon: 'Coming soon',
+      badgeOpen: 'Open',
+      actionSoon: 'Link pending',
+      actionOpen: 'Enter booth',
+      boothAria: 'Booth {n} link is not open yet',
+      fbBannerTitle: 'Connect with Chau Thanh English Club on Facebook',
+      fbBannerDesc: 'Follow announcements, events, and updates on our official fanpage.',
+      fbBannerBtn: 'Visit CTEC Facebook',
+      footerText: 'Official CTEC Workshop | Crafted by Nhat Minh'
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => CTEC.escapeHtml(s);
+  const fill = (str, vars) => String(str).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : ''));
+  const pad = (n) => String(n).padStart(2, '0');
+
+  let lang = CTEC.getSavedLang();
+
+  function pick(value, fallback) {
+    if (value && typeof value === 'object') return value[lang] || value.vi || fallback;
+    return value || fallback;
+  }
+
+  function renderBooths() {
+    const t = I18N[lang] || I18N.vi;
+    const grid = $('boothGrid');
+    if (!grid) return;
+
+    let open = 0;
+    grid.innerHTML = BOOTHS.map((b) => {
+      const n = pad(b.id);
+      const isOpen = !!String(b.url || '').trim();
+      if (isOpen) open++;
+
+      const title = pick(b.title, fill(t.boothName, { n }));
+      const desc = pick(b.desc, fill(t.boothDesc, { n }));
+      const color = `is-${esc(b.color || 'slate')}`;
+      const icon = esc(b.icon || 'fa-plus');
+      const external = /^https?:\/\//i.test(b.url || '');
+
+      const inner = `
+        <i class="ctec-module-mark fa-solid ${icon}" aria-hidden="true"></i>
+        <div class="ctec-module-top">
+          <span class="ctec-module-icon"><i class="fa-solid ${icon}"></i></span>
+          <span class="ctec-module-pill">${esc(isOpen ? t.badgeOpen : t.badgeSoon)}</span>
+        </div>
+        <div class="ctec-module-body">
+          <h3 class="ctec-module-title">${esc(title)}</h3>
+          <p class="ctec-module-desc">${esc(desc)}</p>
+        </div>
+        <div class="ctec-module-action">
+          <span>${esc(isOpen ? t.actionOpen : t.actionSoon)}</span>
+          <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </div>`;
+
+      return isOpen
+        ? `<a href="${esc(b.url)}" class="ctec-module-card ${color}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`
+        : `<a href="#booths" data-pending class="ctec-module-card is-soon ${color}" role="link" aria-disabled="true" aria-label="${esc(fill(t.boothAria, { n }))}">${inner}</a>`;
+    }).join('');
+
+    const status = $('boothStatus');
+    if (status) status.textContent = fill(t.status, { open, total: BOOTHS.length });
+  }
+
+  function applyLanguage(nextLang) {
+    lang = nextLang === 'en' ? 'en' : 'vi';
+    const t = I18N[lang];
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+    const home = $('homeLink');
+    if (home) home.title = t.homeTitle;
+    const brand = $('brandTitle');
+    if (brand) brand.textContent = t.brandTitle;
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const v = t[el.getAttribute('data-i18n')];
+      if (v !== undefined) el.textContent = v;
+    });
+    renderBooths();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Thẻ booth chưa có liên kết: không cuộn/nhảy trang khi bấm
+    $('boothGrid')?.addEventListener('click', (e) => {
+      if (e.target.closest('[data-pending]')) e.preventDefault();
+    });
+    window.addEventListener('ctec:langchange', (e) => applyLanguage(e.detail.lang));
+    applyLanguage(CTEC.getSavedLang());
+  });
+})();
