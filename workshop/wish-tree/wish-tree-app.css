@@ -1,0 +1,353 @@
+/* ============================================================================
+ * CTEC Wish Tree — wish-tree-app.css
+ * Kế thừa hệ thống biến CSS từ ../../workspace/assets/ctec-core.css (Light & Dark mode)
+ * ========================================================================== */
+
+:root {
+  --wt-sky-top: #dceeff;
+  --wt-sky-mid: #eef6ff;
+  --wt-sky-bottom: #e2e8f0;
+  --wt-ground: #cbd5e1;
+  --wt-stage-border: #cbd5e1;
+}
+
+html.dark {
+  --wt-sky-top: #060b19;
+  --wt-sky-mid: #0c1730;
+  --wt-sky-bottom: #132240;
+  --wt-ground: #1e293b;
+  --wt-stage-border: #334155;
+}
+
+/* Nút & Badge điều khiển trên Hero / Toolbar */
+.wt-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--ctec-surface);
+  border: 1px solid var(--ctec-border);
+  color: var(--ctec-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: var(--ctec-shadow);
+}
+
+.wt-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--ctec-surface);
+  border: 1px solid var(--ctec-border);
+  color: var(--ctec-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.wt-action-btn:hover {
+  background: var(--ctec-surface-subtle);
+  border-color: var(--ctec-accent);
+}
+
+.wt-action-btn:active {
+  transform: scale(0.98);
+}
+
+.wt-action-btn[aria-pressed="true"] {
+  background: var(--ctec-accent-soft);
+  border-color: var(--ctec-accent);
+  color: var(--ctec-accent);
+}
+
+.wt-danger-btn:hover {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+html.dark .wt-danger-btn:hover {
+  color: #fca5a5;
+}
+
+.wt-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.75rem;
+  background: #4f46e5;
+  border: 1px solid #4338ca;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.55);
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.wt-primary-btn:hover {
+  background: #4338ca;
+}
+
+.wt-primary-btn:active {
+  transform: scale(0.98);
+}
+
+/* Khung sân khấu Cây Thông 3D (Hoàn toàn thông thoáng, không nút bấm đè lên) */
+.wt-stage-card {
+  border-radius: 1.25rem;
+  border: 1px solid var(--wt-stage-border);
+  background: var(--ctec-surface);
+  box-shadow: var(--ctec-shadow);
+  overflow: hidden;
+}
+
+.wt-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(460px, 68vh, 680px);
+  background: linear-gradient(180deg, var(--wt-sky-top) 0%, var(--wt-sky-mid) 62%, var(--wt-sky-bottom) 100%);
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  outline: none;
+  overflow: hidden;
+}
+
+.wt-viewport:active {
+  cursor: grabbing;
+}
+
+.wt-viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ctec-accent);
+}
+
+.wt-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tooltip nổi khi rê chuột qua ornament trên cây */
+.wt-hover-tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  max-width: 260px;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--ctec-surface);
+  border: 1px solid var(--ctec-border);
+  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.35);
+  color: var(--ctec-text);
+  font-size: 0.75rem;
+  transform: translate(12px, -50%);
+}
+
+.wt-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.wt-tooltip-dept {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--ctec-accent);
+}
+
+.wt-tooltip-body {
+  margin: 0;
+  color: var(--ctec-text-secondary);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Thanh chú thích cử chỉ phía dưới khung cây thông */
+.wt-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.125rem;
+  background: var(--ctec-surface);
+  border-top: 1px solid var(--ctec-border);
+}
+
+/* Khu vực danh sách lời chúc */
+.wt-toolbar-card,
+.wt-empty-card {
+  padding: 1.125rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--ctec-surface);
+  border: 1px solid var(--ctec-border);
+  box-shadow: var(--ctec-shadow);
+}
+
+.wt-empty-card {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+}
+
+.wt-input,
+.wt-select,
+.wt-textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--ctec-border);
+  background: var(--ctec-surface-muted);
+  color: var(--ctec-text);
+  font-size: 0.8125rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wt-input:focus,
+.wt-select:focus,
+.wt-textarea:focus {
+  outline: none;
+  border-color: var(--ctec-accent);
+  box-shadow: 0 0 0 3px var(--ctec-accent-soft);
+}
+
+/* Thẻ lời chúc trong danh sách */
+.wt-wish-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1rem;
+  background: var(--ctec-surface);
+  border: 1px solid var(--ctec-border);
+  box-shadow: var(--ctec-shadow);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.wt-wish-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ctec-accent);
+}
+
+.wt-wish-card.is-highlighted {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22), var(--ctec-shadow);
+}
+
+/* Modal */
+.wt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.wt-modal-backdrop.hidden {
+  display: none;
+}
+
+.wt-modal-panel {
+  width: 100%;
+  max-width: 34rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.25rem 1.375rem;
+  border-radius: 1.125rem;
+  background: var(--ctec-surface);
+  border: 1px solid var(--ctec-border);
+  box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.45);
+}
+
+.wt-icon-close {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: var(--ctec-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.wt-icon-close:hover {
+  background: var(--ctec-surface-subtle);
+  color: var(--ctec-text);
+}
+
+/* Ô chọn kiểu dáng ornament */
+.wt-style-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.35rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid var(--ctec-border);
+  background: var(--ctec-surface-muted);
+  color: var(--ctec-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.wt-style-option:hover {
+  transform: translateY(-1px);
+}
+
+.wt-style-option.is-selected {
+  border-color: var(--ctec-accent);
+  background: var(--ctec-accent-soft);
+}
+
+.wt-style-dot {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 0.75rem;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Toast thông báo */
+.wt-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  max-width: 22rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: 0 14px 30px -8px rgba(2, 6, 23, 0.5);
+}
+
+.wt-toast.hidden {
+  display: none;
+}
