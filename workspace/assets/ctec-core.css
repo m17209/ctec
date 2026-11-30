@@ -565,7 +565,8 @@ html.dark #badgeRosterCount {
 }
 
 /* Nút bánh răng → trang Cài đặt (thay cho nút Sáng/Tối & VI/EN trên các trang) */
-.ctec-settings-link {
+.ctec-settings-link,
+.ctec-back-btn {
   width: 2.25rem;
   height: 2.25rem;
   display: inline-flex;
@@ -583,7 +584,9 @@ html.dark #badgeRosterCount {
 
 .ctec-settings-link:hover,
 .ctec-settings-link:focus-visible,
-.ctec-settings-link[aria-current="page"] {
+.ctec-settings-link[aria-current="page"],
+.ctec-back-btn:hover,
+.ctec-back-btn:focus-visible {
   background: #334155;
   color: #fcd34d;
 }
@@ -595,4 +598,362 @@ html.dark #badgeRosterCount {
 .ctec-settings-link:hover i,
 .ctec-settings-link:focus-visible i {
   transform: rotate(60deg);
+}
+
+/* Nút quay lại trang trước (đặt cạnh tab thương hiệu trong header) */
+.ctec-header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  align-self: flex-start;
+  height: 100%;
+  min-width: 0;
+}
+
+.ctec-header-left > .ctec-back-btn {
+  align-self: center;
+}
+
+.ctec-back-btn i {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctec-back-btn:hover i,
+.ctec-back-btn:focus-visible i {
+  transform: translateX(-3px);
+}
+
+/* ===================================================================
+ * Giao diện "skin" của trang Workspace (cùng ngôn ngữ thiết kế với Portal)
+ * Ảnh nền cố định + lớp phủ tối; thẻ dạng kính mờ; chân trang liền màu nền.
+ * Dùng: <body class="ctec-skin">
+ * ================================================================= */
+:root {
+  --skin-card-bg: rgba(255, 255, 255, 0.92);
+  --skin-shade-top: rgba(2, 6, 23, 0.55);
+  --skin-shade-bottom: rgba(2, 6, 23, 0.82);
+}
+
+html.dark {
+  --skin-card-bg: rgba(15, 23, 42, 0.84);
+  --skin-shade-top: rgba(2, 6, 23, 0.68);
+  --skin-shade-bottom: rgba(2, 6, 23, 0.9);
+}
+
+body.ctec-skin {
+  position: relative;
+  isolation: isolate;
+}
+
+body.ctec-skin::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.35) 100%),
+    linear-gradient(180deg, var(--skin-shade-top) 0%, var(--skin-shade-bottom) 100%),
+    #0b1324 url("./DSC00205-1600.jpg") center 55% / cover no-repeat;
+}
+
+/* Chữ nằm trực tiếp trên ảnh nền */
+.ctec-on-bg {
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(2, 6, 23, 0.6);
+}
+
+.ctec-intro {
+  max-width: 44rem;
+  padding: clamp(2rem, 6vw, 3.75rem) 0 0;
+  animation: ctec-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.ctec-intro.is-center {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.ctec-intro-title {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.8rem, 5vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(2, 6, 23, 0.55);
+}
+
+.ctec-intro-sub {
+  margin: 0;
+  font-size: clamp(0.92rem, 2vw, 1.02rem);
+  line-height: 1.6;
+  color: rgba(226, 232, 240, 0.92);
+  text-shadow: 0 1px 12px rgba(2, 6, 23, 0.6);
+}
+
+/* ----- Lưới & thẻ phân hệ ----- */
+.ctec-module-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .ctec-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .ctec-module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.ctec-module-card {
+  --c: #4f46e5;
+  --c-ink: #4f46e5;
+  --c-on: #ffffff;
+  --c-soft: rgba(79, 70, 229, 0.12);
+  --c-shadow: rgba(79, 70, 229, 0.45);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border-radius: 22px;
+  border: 1.5px solid var(--ctec-border);
+  background: var(--skin-card-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: var(--ctec-shadow);
+  color: var(--ctec-text);
+  text-decoration: none;
+  overflow: hidden;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.ctec-module-card.is-emerald { --c: #059669; --c-ink: #047857; --c-soft: rgba(16, 185, 129, 0.14); --c-shadow: rgba(5, 150, 105, 0.45); }
+.ctec-module-card.is-amber   { --c: #d97706; --c-ink: #b45309; --c-soft: rgba(245, 158, 11, 0.16); --c-shadow: rgba(217, 119, 6, 0.45); }
+.ctec-module-card.is-sky     { --c: #0284c7; --c-ink: #0369a1; --c-soft: rgba(14, 165, 233, 0.14); --c-shadow: rgba(2, 132, 199, 0.45); }
+.ctec-module-card.is-violet  { --c: #7c3aed; --c-ink: #6d28d9; --c-soft: rgba(139, 92, 246, 0.14); --c-shadow: rgba(124, 58, 237, 0.45); }
+.ctec-module-card.is-slate   { --c: #475569; --c-ink: #334155; --c-soft: rgba(100, 116, 139, 0.16); --c-shadow: rgba(71, 85, 105, 0.4); }
+
+html.dark .ctec-module-card { --c-on: #0b1120; }
+html.dark .ctec-module-card.is-indigo { --c: #818cf8; --c-ink: #a5b4fc; --c-soft: rgba(129, 140, 248, 0.18); --c-shadow: rgba(129, 140, 248, 0.5); }
+html.dark .ctec-module-card.is-emerald { --c: #34d399; --c-ink: #6ee7b7; --c-soft: rgba(52, 211, 153, 0.16); --c-shadow: rgba(52, 211, 153, 0.4); }
+html.dark .ctec-module-card.is-amber { --c: #fbbf24; --c-ink: #fcd34d; --c-soft: rgba(251, 191, 36, 0.16); --c-shadow: rgba(251, 191, 36, 0.4); }
+html.dark .ctec-module-card.is-sky { --c: #38bdf8; --c-ink: #7dd3fc; --c-soft: rgba(56, 189, 248, 0.16); --c-shadow: rgba(56, 189, 248, 0.4); }
+html.dark .ctec-module-card.is-violet { --c: #a78bfa; --c-ink: #c4b5fd; --c-soft: rgba(167, 139, 250, 0.18); --c-shadow: rgba(167, 139, 250, 0.45); }
+html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft: rgba(148, 163, 184, 0.16); --c-shadow: rgba(148, 163, 184, 0.35); }
+
+.ctec-module-card:hover,
+.ctec-module-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--c);
+  box-shadow: 0 22px 44px -24px var(--c-shadow), var(--ctec-shadow);
+}
+
+.ctec-module-card:active { transform: scale(0.985); }
+.ctec-module-card:focus-visible { box-shadow: 0 0 0 3px var(--c-soft), 0 0 0 5px var(--c); }
+
+.ctec-module-mark {
+  position: absolute;
+  right: -0.75rem;
+  bottom: -1.1rem;
+  font-size: 7.5rem;
+  color: var(--c);
+  opacity: 0.07;
+  transform: rotate(-12deg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.ctec-module-card:hover .ctec-module-mark,
+.ctec-module-card:focus-visible .ctec-module-mark {
+  transform: rotate(-4deg) scale(1.1);
+  opacity: 0.13;
+}
+
+.ctec-module-top,
+.ctec-module-body,
+.ctec-module-action {
+  position: relative;
+  z-index: 1;
+}
+
+.ctec-module-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ctec-module-icon {
+  width: 3rem;
+  height: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  font-size: 1.2rem;
+  color: var(--c);
+  background: var(--c-soft);
+  border: 1px solid var(--c-soft);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctec-module-card:hover .ctec-module-icon,
+.ctec-module-card:focus-visible .ctec-module-icon {
+  background: var(--c);
+  color: var(--c-on);
+  transform: scale(1.06) rotate(-4deg);
+}
+
+.ctec-module-pill {
+  padding: 0.28rem 0.65rem;
+  border-radius: 8px;
+  background: var(--c-soft);
+  color: var(--c-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ctec-module-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--ctec-text);
+}
+
+.ctec-module-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ctec-text-secondary);
+}
+
+.ctec-module-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ctec-border);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.ctec-module-arrow {
+  width: 2.1rem;
+  height: 2.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--c-soft);
+  font-size: 0.8rem;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
+}
+
+.ctec-module-card:hover .ctec-module-arrow,
+.ctec-module-card:focus-visible .ctec-module-arrow {
+  transform: translateX(4px);
+  background: var(--c);
+  color: var(--c-on);
+}
+
+/* Thẻ "sắp ra mắt": viền nét đứt, chữ mờ hơn cho tới khi rê chuột */
+.ctec-module-card.is-soon {
+  border-style: dashed;
+  cursor: default;
+}
+
+.ctec-module-card.is-soon .ctec-module-title,
+.ctec-module-card.is-soon .ctec-module-desc,
+.ctec-module-card.is-soon .ctec-module-action {
+  color: var(--ctec-text-muted);
+  transition: color 0.25s ease;
+}
+
+.ctec-module-card.is-soon:hover .ctec-module-title,
+.ctec-module-card.is-soon:focus-visible .ctec-module-title {
+  color: var(--ctec-text);
+}
+
+.ctec-module-card.is-soon:hover .ctec-module-action,
+.ctec-module-card.is-soon:focus-visible .ctec-module-action {
+  color: var(--c-ink);
+}
+
+/* Khung Facebook + chân trang */
+.ctec-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 22px;
+  border: 1.5px solid var(--ctec-border);
+  background: var(--skin-card-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: var(--ctec-shadow);
+}
+
+@media (min-width: 640px) {
+  .ctec-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+.ctec-footer {
+  margin-top: auto;
+  padding: 1.25rem 1rem;
+  border-top: 1px solid var(--ctec-border);
+  background: var(--ctec-surface);
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ctec-text-secondary);
+}
+
+.ctec-footer p { margin: 0; }
+.ctec-footer p + p { margin-top: 0.25rem; }
+
+.ctec-footer a {
+  color: #1877f2;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ctec-footer a:hover,
+.ctec-footer a:focus-visible {
+  text-decoration: underline;
+}
+
+@keyframes ctec-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctec-intro,
+  .ctec-module-card,
+  .ctec-module-card *,
+  .ctec-back-btn i {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
