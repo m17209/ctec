@@ -118,6 +118,7 @@ html.dark .wt-danger-btn:hover {
   touch-action: pan-y;
   outline: none;
   overflow: hidden;
+  contain: layout paint;
 }
 
 .wt-viewport:active {
@@ -235,6 +236,9 @@ html.dark .wt-danger-btn:hover {
   box-shadow: var(--ctec-shadow);
   cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  /* Bỏ qua layout/paint của thẻ nằm ngoài màn hình (danh sách dài vẫn cuộn mượt) */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 176px;
 }
 
 .wt-wish-card:hover {
@@ -256,8 +260,15 @@ html.dark .wt-danger-btn:hover {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(2, 6, 23, 0.62);
-  backdrop-filter: blur(4px);
+  background: rgba(2, 6, 23, 0.66);
+}
+
+/* Làm mờ nền modal rất tốn GPU trên điện thoại yếu → chỉ bật trên máy tính có chuột */
+@media (hover: hover) and (min-width: 900px) {
+  .wt-modal-backdrop {
+    background: rgba(2, 6, 23, 0.62);
+    backdrop-filter: blur(4px);
+  }
 }
 
 .wt-modal-backdrop.hidden {
@@ -350,4 +361,36 @@ html.dark .wt-danger-btn:hover {
 
 .wt-toast.hidden {
   display: none;
+}
+
+/* Nhãn "Của bạn": lời chúc do chính máy này đăng (được sửa / gỡ không cần mã quản trị) */
+.wt-owner-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.4rem;
+  border-radius: 0.375rem;
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+html.dark .wt-owner-pill {
+  border-color: #065f46;
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+
+.wt-more-btn {
+  min-width: 14rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-wish-card,
+  .wt-action-btn,
+  .wt-primary-btn,
+  .wt-style-option {
+    transition: none;
+  }
 }
