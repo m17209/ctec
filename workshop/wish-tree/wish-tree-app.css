@@ -7,7 +7,6 @@
   --wt-sky-top: #dceeff;
   --wt-sky-mid: #eef6ff;
   --wt-sky-bottom: #e2e8f0;
-  --wt-ground: #cbd5e1;
   --wt-stage-border: #cbd5e1;
 }
 
@@ -15,7 +14,6 @@ html.dark {
   --wt-sky-top: #060b19;
   --wt-sky-mid: #0c1730;
   --wt-sky-bottom: #132240;
-  --wt-ground: #1e293b;
   --wt-stage-border: #334155;
 }
 
@@ -99,7 +97,7 @@ html.dark .wt-danger-btn:hover {
   transform: scale(0.98);
 }
 
-/* Khung sân khấu Cây Thông 3D (Hoàn toàn thông thoáng, không nút bấm đè lên) */
+/* Khung sân khấu Cây Thông 3D */
 .wt-stage-card {
   border-radius: 1.25rem;
   border: 1px solid var(--wt-stage-border);
@@ -236,7 +234,6 @@ html.dark .wt-danger-btn:hover {
   box-shadow: var(--ctec-shadow);
   cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-  /* Bỏ qua layout/paint của thẻ nằm ngoài màn hình (danh sách dài vẫn cuộn mượt) */
   content-visibility: auto;
   contain-intrinsic-size: auto 176px;
 }
@@ -263,7 +260,6 @@ html.dark .wt-danger-btn:hover {
   background: rgba(2, 6, 23, 0.66);
 }
 
-/* Làm mờ nền modal rất tốn GPU trên điện thoại yếu → chỉ bật trên máy tính có chuột */
 @media (hover: hover) and (min-width: 900px) {
   .wt-modal-backdrop {
     background: rgba(2, 6, 23, 0.62);
