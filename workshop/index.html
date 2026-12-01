@@ -23,7 +23,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../workspace/assets/ctec-core.css">
-  <link rel="stylesheet" href="../workspace/assets/ctec-hero.css">
 </head>
 <body class="ctec-skin min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
@@ -34,7 +33,7 @@
         </a>
         <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Portal CTEC" aria-label="CTEC Workshop">
           <span class="ctec-brand-logo">
-            <img src="../workspace/assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
+            <img src="../workspace/assets/logoctec-192.png" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
           </span>
           <span class="ctec-brand-text-wrap">
             <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Workshop</span>
@@ -51,28 +50,18 @@
   </header>
 
   <div class="ctec-page-shell flex-grow flex flex-col">
-    <!-- Hero: ảnh nền bám mép trên + dải gradient hòa vào màu nền (xem ctec-hero.css) -->
-    <div class="ctec-hero">
-      <div class="ctec-hero-media" aria-hidden="true">
-        <img src="../workspace/assets/bg-workshop-1280.jpg"
-             srcset="../workspace/assets/bg-workshop-1280.jpg 1280w, ../workspace/assets/bg-workshop.jpg 2560w"
-             sizes="100vw" width="2560" height="1280" alt="" fetchpriority="high" decoding="async">
-      </div>
-      <div class="ctec-hero-inner max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <section class="ctec-intro is-center">
-          <h1 class="ctec-intro-title" data-i18n="heroTitle">Workshop CLB Tiếng Anh THPT Châu Thành</h1>
-          <p class="ctec-intro-sub" data-i18n="heroDesc">Không gian dành cho các buổi workshop của CTEC. Các booth đang được chuẩn bị — liên kết sẽ được mở ngay khi booth sẵn sàng.</p>
-          <p class="mt-4">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/25 bg-white/15 text-xs sm:text-sm font-semibold text-white backdrop-blur-md">
-              <i class="fa-solid fa-hammer text-amber-300"></i>
-              <span id="boothStatus">Đã mở 0/6 booth</span>
-            </span>
-          </p>
-        </section>
-      </div>
-    </div>
-
     <main id="booths" class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
+      <!-- Giới thiệu (cùng phong cách trang Workspace / Portal) -->
+      <section class="ctec-intro is-center">
+        <h1 class="ctec-intro-title" data-i18n="heroTitle">Workshop CLB Tiếng Anh THPT Châu Thành</h1>
+        <p class="ctec-intro-sub" data-i18n="heroDesc">Không gian dành cho các buổi workshop của CTEC. Các booth đang được chuẩn bị — liên kết sẽ được mở ngay khi booth sẵn sàng.</p>
+        <p class="mt-4">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/25 bg-white/15 text-xs sm:text-sm font-semibold text-white backdrop-blur-md">
+            <i class="fa-solid fa-hammer text-amber-300"></i>
+            <span id="boothStatus">Đã mở 0/6 booth</span>
+          </span>
+        </p>
+      </section>
 
       <div class="mt-8 sm:mt-10 mb-4 sm:mb-5 text-center">
         <h2 class="ctec-on-bg text-xl sm:text-2xl font-extrabold tracking-tight" data-i18n="dirTitle">Danh sách booth</h2>
