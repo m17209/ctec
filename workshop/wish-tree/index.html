@@ -20,6 +20,7 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://nameless-mud-298a.minhlesynhat.workers.dev" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -202,6 +203,14 @@
           <p class="text-xs text-slate-500 mt-1" data-i18n="emptyDesc">
             Hãy bấm trực tiếp lên tán cây thông phía trên để treo ornament đầu tiên!
           </p>
+        </div>
+
+        <!-- Phân trang danh sách: mỗi lần hiển thị thêm 24 lời chúc -->
+        <div id="wishesMoreWrap" class="hidden text-center pt-1">
+          <button type="button" id="loadMoreBtn" class="wt-action-btn wt-more-btn">
+            <i class="fa-solid fa-angles-down text-indigo-500"></i>
+            <span id="loadMoreLabel"></span>
+          </button>
         </div>
       </section>
     </main>
