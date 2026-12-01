@@ -2,18 +2,11 @@
  * CTEC Wish Tree — wish-tree-app.js (Cloudflare D1 Edition · Performance build)
  * ----------------------------------------------------------------------------
  * Cây thông Giáng Sinh 3D tương tác đồng bộ qua Cloudflare Worker + D1:
- *  - Xoay 3D 360° (kéo ngang + quán tính, phím ← →), cuộn / phím ↑ ↓ để lên cao – xuống thấp
+ *  - Xoay 3D 360° (kéo / vuốt ngang + quán tính, phím ← →)
+ *  - Chỉnh độ cao góc nhìn (kéo / vuốt dọc, phím ↑ ↓)
+ *  - Thu phóng bề mặt ngoài cây (lăn con lăn chuột / chụm – kéo dãn 2 ngón tay)
  *  - Chạm / click lên tán lá để chọn vị trí treo ornament (tối đa 1.000, mỗi cái ≤ 500 ký tự)
  *  - Quyền sửa / gỡ: máy đã đăng (cookie `ctec_wt_device`) hoặc ADMIN_TOKEN
- *
- * Tối ưu hiệu năng (giữ nguyên hình dáng cây & mọi chức năng):
- *  - Ornament / hạt dây / đèn / quầng sáng vẽ bằng sprite dựng sẵn (không tạo gradient mỗi khung)
- *  - Sắp xếp độ sâu bằng counting-sort trên typed array (không cấp phát, không sort() mỗi khung)
- *  - Tán lá + dây + ornament vẽ vào bitmap đệm; khi cây đứng yên chỉ vẽ lại lớp đèn nhấp nháy
- *  - Vòng lặp dừng khi tab ẩn / cây ra khỏi màn hình; chuyển động tính theo thời gian thực (dt)
- *  - Tự chọn & tự hạ / nâng chất lượng (4 mức) theo cấu hình máy và FPS thực tế
- *  - Danh sách lời chúc phân trang + chống giật khi gõ tìm; đồng bộ bằng ETag (304)
- *  - Thử nhanh: thêm ?quality=0..3 vào URL để ép mức chất lượng
  * ========================================================================== */
 (() => {
   'use strict';
@@ -69,7 +62,7 @@
   const MAX_WISH_CHARS = 500;
   const MAX_ORNAMENTS = 1000;
   const CACHE_KEY = 'ctec_wish_tree_d1_cache_v1';
-  const EDIT_TOKENS_KEY = 'ctec_wish_tree_edit_tokens_v1';   // cũ: chỉ đọc để tương thích ornament đã đăng trước đây
+  const EDIT_TOKENS_KEY = 'ctec_wish_tree_edit_tokens_v1';
   const DEVICE_COOKIE = 'ctec_wt_device';
   const DEVICE_LS_KEY = 'ctec_wt_device_v1';
   const QUALITY_LS_KEY = 'ctec_wt_quality';
@@ -77,6 +70,7 @@
   const POLL_MAX_MS = 90000;
   const PAGE_SIZE = 24;
   const TWO_PI = Math.PI * 2;
+  const MIN_ZOOM = 0.75;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const normalizeAngle = (a) => ((a % TWO_PI) + TWO_PI) % TWO_PI;
@@ -98,18 +92,16 @@
       brandTitle: 'CTEC Wish Tree',
       heroBadge: 'Booth 01 · Không gian Tương tác Lễ Hội',
       heroTitle: 'Cây Thông Lời Chúc CTEC',
-      heroDesc: 'Kéo ngang để xoay cây thông 3D 360°, lăn con lăn chuột để di chuyển góc nhìn lên cao hoặc xuống thấp, và chạm trực tiếp lên tán lá để treo lời chúc của bạn.',
+      heroDesc: 'Kéo hoặc vuốt ngang để xoay cây thông 3D 360°, kéo hoặc vuốt dọc để di chuyển góc nhìn lên cao hoặc xuống thấp, lăn con lăn hoặc chụm – kéo dãn để phóng to bề mặt cây, và chạm lên tán lá để treo lời chúc của bạn.',
       btnRefresh: 'Làm mới',
       btnGuides: 'Gợi ý vị trí treo',
       btnAddOrnament: 'Treo lời chúc mới',
-      hintDrag: 'Kéo ngang / phím ← → để xoay 360°',
-      hintWheel: 'Cuộn con lăn chuột / phím ↑ ↓ để lên cao · xuống thấp',
+      hintDrag: 'Kéo / vuốt ngang · phím ← → để xoay 360°',
+      hintHeight: 'Kéo / vuốt dọc · phím ↑ ↓ để lên cao · xuống thấp',
+      hintZoom: 'Con lăn / chụm – kéo dãn để zoom bề mặt cây',
       hintClick: 'Bấm lên tán thông để chọn vị trí treo ornament',
       dirTitle: 'Danh sách Lời chúc trên Cây',
       dirSubtitle: 'Bấm vào một thẻ lời chúc để xoay cây thông tới đúng vị trí ornament đó.',
-      btnExport: 'Xuất JSON',
-      btnImport: 'Nhập JSON',
-      btnClearAll: 'Xóa tất cả',
       searchPlaceholder: 'Tìm theo tên người gửi hoặc nội dung lời chúc...',
       filterAllDepts: 'Tất cả các ban & khách mời',
       guestDept: 'Khách mời / Cựu thành viên',
@@ -145,10 +137,6 @@
       toastAdded: 'Đã treo ornament lời chúc lên cây thông D1!',
       toastUpdated: 'Đã cập nhật nội dung lời chúc trên D1.',
       toastRemoved: 'Đã gỡ ornament khỏi cây thông.',
-      toastCleared: 'Đã xóa toàn bộ ornaments trên D1.',
-      toastImported: 'Đã nhập {n} ornaments lên Cloudflare D1.',
-      toastImportErr: 'Tệp JSON không hợp lệ hoặc lỗi đồng bộ.',
-      confirmClearAll: 'Bạn có chắc muốn gỡ toàn bộ ornaments trên cây thông (yêu cầu mã quản trị)?',
       confirmRemoveOne: 'Gỡ ornament lời chúc này khỏi cây thông?',
       footerText: 'Cây Thông Lời Chúc CTEC | Chau Thanh High School English Club',
       ownerBadge: 'Của bạn',
@@ -163,18 +151,16 @@
       brandTitle: 'CTEC Wish Tree',
       heroBadge: 'Booth 01 · Interactive Festive Space',
       heroTitle: 'CTEC Christmas Wish Tree',
-      heroDesc: 'Drag horizontally to rotate the 3D tree 360°, scroll the mouse wheel to pan up or down, and click directly on the pine branches to hang your wish ornament.',
+      heroDesc: 'Drag or swipe horizontally to rotate the 3D tree 360°, drag or swipe vertically to pan up or down, scroll or pinch to zoom along the outer surface, and click on the branches to hang your wish.',
       btnRefresh: 'Refresh',
       btnGuides: 'Suggested spots',
       btnAddOrnament: 'Hang new wish',
-      hintDrag: 'Drag horizontally / ← → keys to rotate 360°',
-      hintWheel: 'Mouse wheel / ↑ ↓ keys to pan up · down',
+      hintDrag: 'Drag / swipe horizontally · ← → keys to rotate 360°',
+      hintHeight: 'Drag / swipe vertically · ↑ ↓ keys to pan up · down',
+      hintZoom: 'Scroll / pinch to zoom outer surface',
       hintClick: 'Click anywhere on the foliage to place an ornament',
       dirTitle: 'Wishes Hanging on the Tree',
       dirSubtitle: 'Click any wish card to rotate the 3D tree directly to that ornament.',
-      btnExport: 'Export JSON',
-      btnImport: 'Import JSON',
-      btnClearAll: 'Clear all',
       searchPlaceholder: 'Search by sender name or wish message...',
       filterAllDepts: 'All departments & guests',
       guestDept: 'Guest / Alumni',
@@ -210,10 +196,6 @@
       toastAdded: 'Your wish ornament is now live on the D1 tree!',
       toastUpdated: 'Wish ornament updated on D1.',
       toastRemoved: 'Ornament removed from the tree.',
-      toastCleared: 'All ornaments cleared from D1.',
-      toastImported: 'Imported {n} ornaments to Cloudflare D1.',
-      toastImportErr: 'Invalid JSON file or sync error.',
-      confirmClearAll: 'Remove all ornaments from the D1 Christmas tree (requires admin token)?',
       confirmRemoveOne: 'Remove this wish ornament from the tree?',
       footerText: 'CTEC Christmas Wish Tree | Chau Thanh High School English Club',
       ownerBadge: 'Yours',
@@ -241,8 +223,8 @@
   let isSyncing = false;
   let lastEtag = '';
   let lastSyncAt = 0;
-  let mineIds = new Set();            // id ornament do chính máy này đăng (Worker xác nhận)
-  const searchIndex = new Map();      // id -> chuỗi đã bỏ dấu để tìm kiếm nhanh
+  let mineIds = new Set();
+  const searchIndex = new Map();
 
   const STYLE_INDEX = {};
   ORNAMENT_STYLES.forEach((s, i) => { STYLE_INDEX[s.id] = i; });
@@ -264,10 +246,6 @@
       }));
   }
 
-  /* ---- Cookie first-party: mã thiết bị ngẫu nhiên 128-bit ----------------
-   * Cookie do chính trang web (github.io) đặt nên không bị trình duyệt chặn như cookie
-   * của bên thứ ba (workers.dev). Mỗi lần mở trang cookie được ghi lại để gia hạn
-   * (Safari giới hạn cookie đặt bằng JS ở 7 ngày kể từ lần ghi gần nhất). */
   const DEVICE_ID_RE = /^[a-f0-9]{32}$/;
 
   function readCookie(name) {
@@ -313,7 +291,6 @@
 
   const deviceId = initDeviceId();
 
-  /* ---- editToken cũ (localStorage) — chỉ để ornament đăng trước đây vẫn sửa được ---- */
   function readLegacyTokens() {
     try {
       const raw = localStorage.getItem(EDIT_TOKENS_KEY);
@@ -333,7 +310,6 @@
 
   const isMine = (id) => mineIds.has(id) || Object.prototype.hasOwnProperty.call(legacyTokens, id);
 
-  /* ---- Bộ nhớ đệm offline (ghi trễ, không chặn luồng chính) ---- */
   function readCachedOrnaments() {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
@@ -379,7 +355,6 @@
     }
   }
 
-  /* Mọi thay đổi dữ liệu đi qua đây: dựng lại chỉ mục tìm kiếm, bộ đệm 3D và danh sách */
   function setOrnaments(list) {
     ornaments = list;
     searchIndex.clear();
@@ -397,7 +372,7 @@
     if (lastEtag && ornaments.length) headers['If-None-Match'] = lastEtag;
     const url = `${CTEC.API_BASE_URL}/api/wish-tree${fresh ? `?fresh=${Date.now()}` : ''}`;
     const res = await fetch(url, { headers, cache: 'no-store' });
-    if (res.status === 304) return null;               // dữ liệu không đổi → không phải làm gì thêm
+    if (res.status === 304) return null;
     let data = null;
     try { data = await res.json(); } catch (_) { /* bỏ qua */ }
     if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
@@ -406,8 +381,6 @@
     return data;
   }
 
-  /* Trả về true nếu có dữ liệu mới. Tự động đồng bộ dùng cache edge + ETag (304) nên rất nhẹ;
-   * chỉ nút "Làm mới" mới buộc Worker đọc lại D1 (fresh). */
   async function syncFromD1({ manual = false, fresh = manual } = {}) {
     if (isSyncing) return false;
     isSyncing = true;
@@ -433,7 +406,6 @@
     return changed;
   }
 
-  /* Hỏi Worker máy này đã đăng những ornament nào (dựa trên cookie mã thiết bị) */
   async function loadMineIds() {
     try {
       const res = await fetch(`${CTEC.API_BASE_URL}/api/wish-tree/mine`, {
@@ -465,7 +437,6 @@
     return normalizeOrnamentList([data.ornament])[0];
   }
 
-  /* Sửa / gỡ: máy đã đăng dùng mã thiết bị; máy khác phải nhập ADMIN_TOKEN */
   async function mutateOrnamentOnD1(id, method, body) {
     const path = `/api/wish-tree/${encodeURIComponent(id)}`;
 
@@ -483,18 +454,17 @@
       let data = null;
       try { data = await res.json(); } catch (_) { /* bỏ qua */ }
       if (res.ok && data && data.ok) {
-        mineIds.add(id);          // đã được Worker công nhận (kể cả ornament cũ vừa chuyển sang cookie)
+        mineIds.add(id);
         return data;
       }
       if (res.status !== 401) throw new Error((data && data.error) || `HTTP ${res.status}`);
-      mineIds.delete(id);         // không còn là chủ (cookie bị xóa / ornament đổi chủ) → hỏi mã quản trị
+      mineIds.delete(id);
       removeLegacyToken(id);
     }
 
     return CTEC.adminWorkerJson(path, { method, body });
   }
 
-  /* Mở khóa thao tác cho ornament của máy khác: hỏi ADMIN_TOKEN (1 lần / phiên tab) */
   async function ensureCanModify(id) {
     if (isMine(id)) return true;
     try {
@@ -507,35 +477,22 @@
     }
   }
 
-  async function replaceAllOrnamentsOnD1(nextList) {
-    return CTEC.adminWorkerJson('/api/admin/wish-tree/replace', {
-      method: 'POST',
-      body: { ornaments: nextList }
-    });
-  }
-
-
   /* --------------------------------------------------------------------------
    * 3. TOÁN HỌC 3D & HÌNH HỌC CÂY THÔNG GIÁNG SINH (NHIỀU TẦNG CÀNH RỦ)
-   * ------------------------------------------------------------------------
-   * Cây gồm TREE_TIERS tầng cành. Mỗi tầng là một "váy" lá: rộng nhất ở mép dưới (hem),
-   * thu dần vào phía trên rồi bị tầng kế tiếp phủ lên, tạo dáng nón nhiều lớp như cây thông thật.
-   * getTreeRadiusAt(y) trả về bán kính bề mặt ngoài của tán lá và được dùng chung cho:
-   * vẽ cành, treo ornament, hit-test... nên các lời chúc đã lưu vẫn bám đúng lên tán cây.
-   * Chỉ cần chỉnh 5 hằng số dưới đây để đổi dáng cây (số tầng, độ bè, độ rủ của mép tầng).
    * ------------------------------------------------------------------------ */
   const TREE_TIERS = 8;          // số tầng cành
   const TREE_BASE_Y = 0.04;      // cao độ mép dưới của tầng thấp nhất
   const TREE_APEX_Y = 1.0;       // cao độ ngọn cây
   const TREE_BASE_R = 0.56;      // bán kính mép tầng thấp nhất (độ bè của cây)
   const TREE_HEM_INSET = 0.42;   // tầng thu vào bao nhiêu % bán kính khi đi từ mép dưới lên mép trên
+  const STAND_TOP_Y = 0.035;     // cao độ đỉnh gốc cây
+  const STAND_BOT_Y = -0.14;     // cao độ đáy gốc cây
+  const STAND_HEIGHT = STAND_TOP_Y - STAND_BOT_Y; // chiều cao gốc cây hiện tại (0.175)
 
-  // Mép dưới từng tầng: các tầng thấp dần về phía ngọn. TIER_Y[TREE_TIERS] = ngọn cây
   const TIER_Y = Array.from({ length: TREE_TIERS + 1 }, (_, k) =>
     TREE_BASE_Y + (TREE_APEX_Y - TREE_BASE_Y) * (1 - Math.pow(1 - k / TREE_TIERS, 1.18))
   );
 
-  // Đường chóp nón trơn đi qua các mép tầng
   const treeCone = (y) => {
     const f = clamp((y - TREE_BASE_Y) / (TREE_APEX_Y - TREE_BASE_Y), 0, 1);
     return TREE_BASE_R * Math.pow(1 - f, 0.92) + 0.008;
@@ -546,7 +503,6 @@
     return 0;
   }
 
-  // Bán kính bề mặt ngoài tại cao độ y (răng cưa: rộng ở mép dưới mỗi tầng, hẹp lại ở phía trên)
   function getTreeRadiusAt(y) {
     const k = tierIndexAt(y);
     const y0 = TIER_Y[k];
@@ -566,7 +522,6 @@
     };
   }
 
-  // Một cành thông: đường cong rủ từ thân ra mép tầng + mảng lá + các sợi kim lá
   function buildFrond(theta, tipR, tipY, rootY, halfW, rand, sortBias) {
     const SAMPLES = 8;
     const T0 = 0.3;
@@ -585,8 +540,8 @@
       const a = theta + sway * s;
       C.push({
         x: Math.sin(a) * r, y, z: Math.cos(a) * r,
-        rx: Math.sin(a), rz: Math.cos(a),      // hướng xuyên tâm
-        tx: Math.cos(a), tz: -Math.sin(a),     // hướng tiếp tuyến
+        rx: Math.sin(a), rz: Math.cos(a),
+        tx: Math.cos(a), tz: -Math.sin(a),
         w: halfW * (0.4 + 0.6 * s)
       });
     }
@@ -653,7 +608,6 @@
       const R = treeCone(y0);
       const count = clamp(Math.round((TWO_PI * R) / 0.082), 5, 40);
 
-      // 2 lớp cành mỗi tầng: lớp ngoài tạo mép tầng, lớp trong (so le) lấp khoảng hở
       for (let layer = 0; layer < 2; layer++) {
         const rScale = layer === 0 ? 1 : 0.88;
         const yTip = y0 + (layer === 0 ? 0 : span * 0.32);
@@ -678,7 +632,6 @@
       }
     }
 
-    // Dây trang trí quấn quanh cây: chuỗi hạt vàng + chuỗi quả mọng đỏ
     const garland = [];
     const strands = [
       { count: 170, turns: 4.6, phase: 0, kind: 'bead', color: '#f5c542', hi: '#fff3b0', size: 2.9, rScale: 0.95, cluster: 1 },
@@ -703,7 +656,6 @@
       }
     }
 
-    // Đèn đom đóm ánh sáng ấm rải trên tán lá
     const lights = [];
     for (let i = 0; i < 360; i++) {
       const y = 0.07 + rand() * 0.88;
@@ -721,14 +673,6 @@
       lights.push(l);
     }
 
-    // Hộp quà đặt quanh gốc (nằm ngoài mép tầng thấp nhất)
-    const gifts = [
-      { angle: 0.45, dist: 0.70, w: 0.24, h: 0.18, d: 0.24, box: '#dc2626', ribbon: '#facc15' },
-      { angle: 1.95, dist: 0.74, w: 0.28, h: 0.15, d: 0.22, box: '#059669', ribbon: '#f8fafc' },
-      { angle: 3.55, dist: 0.68, w: 0.22, h: 0.21, d: 0.22, box: '#2563eb', ribbon: '#fde047' },
-      { angle: 5.05, dist: 0.73, w: 0.25, h: 0.16, d: 0.25, box: '#d97706', ribbon: '#ffffff' }
-    ];
-
     const snowflakes = Array.from({ length: 55 }, (_, i) => ({
       x: (((i * 73) % 100) / 50 - 1) * 1.85,
       y: ((i * 29) % 100) / 100 * 1.55 - 0.25,
@@ -738,7 +682,7 @@
       drift: i * 0.7
     }));
 
-    return { fronds, garland, lights, gifts, guideSpots, snowflakes };
+    return { fronds, garland, lights, guideSpots, snowflakes };
   }
 
   const TREE_GEO = buildTreeGeometry();
@@ -760,35 +704,40 @@
 
   /* --------------------------------------------------------------------------
    * 4. ENGINE KẾT XUẤT 3D (CANVAS 2D · TỐI ƯU CHO MÁY YẾU)
-   * ------------------------------------------------------------------------
-   * Hình học (cành, dây, đèn, quà, tuyết) được đóng gói 1 lần vào typed array; mỗi khung hình
-   * chỉ có phép chiếu + vẽ. Cảnh chia 3 lớp:
-   *   [nền: tuyết + bóng đổ] → [BODY: chân đế, lõi, cành, dây, ornament — đệm bitmap]
-   *   → [OVERLAY: đèn phía trước nhấp nháy, quầng sáng ornament, ô gợi ý, ngôi sao]
-   * Khi cây chuyển động BODY vẽ thẳng lên canvas; khi cây đứng yên BODY được đệm vào bitmap và
-   * chỉ vẽ lại nền + OVERLAY (đèn nhấp nháy, tuyết, ngôi sao) nên gần như không tốn CPU.
    * ------------------------------------------------------------------------ */
-
-  // Mức chất lượng 0 (yếu nhất) → 3 (đầy đủ, giống bản gốc)
   const QUALITY_LEVELS = [
     { dprMax: 1,    fps: 24, idleFps: 8,  layer2: false, needles: 0, garland: 0.35, lights: 0.25, cullBack: 0.30, ornCull: -0.15, snow: 18 },
     { dprMax: 1.25, fps: 30, idleFps: 10, layer2: true,  needles: 1, garland: 0.55, lights: 0.45, cullBack: 0.45, ornCull: -0.30, snow: 28 },
     { dprMax: 1.5,  fps: 45, idleFps: 12, layer2: true,  needles: 2, garland: 0.80, lights: 0.75, cullBack: 0.80, ornCull: -0.50, snow: 40 },
     { dprMax: 2,    fps: 60, idleFps: 15, layer2: true,  needles: 3, garland: 1.00, lights: 1.00, cullBack: 2.00, ornCull: -9, snow: 55 }
   ];
-  const PIXEL_CAPS = [0.5e6, 0.9e6, 1.5e6, 2.6e6];   // trần số điểm ảnh canvas theo mức
+  const PIXEL_CAPS = [0.5e6, 0.9e6, 1.5e6, 2.6e6];
 
   const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const camera = {
     yaw: 0.35,
-    yawVelocity: reducedMotion ? 0 : 0.0022,   // rad / khung 16,7ms (tự quy đổi theo thời gian thực)
+    yawVelocity: reducedMotion ? 0 : 0.0022,
     userInteracted: false,
-    panY: 0.50,
-    targetPanY: 0.50,
+    panY: 0.46,
+    targetPanY: 0.46,
     targetYaw: null,
+    zoom: 1.0,
+    targetZoom: 1.0,
     focal: 3.2
   };
+
+  // Khoảng cách camera tối thiểu so với trục cây để luôn nằm bên ngoài bề mặt tán lá & ornament
+  function getMinCameraDistAt(camY) {
+    const yLow = clamp(camY - 0.16, TREE_BASE_Y, TREE_APEX_Y);
+    const rSurface = getTreeRadiusAt(yLow) * 1.10;
+    return Math.max(0.58, rSurface + 0.18);
+  }
+
+  function getMaxZoomAt(panY) {
+    const camY = 0.16 + clamp(panY, 0, 1) * 0.68;
+    return camera.focal / getMinCameraDistAt(camY);
+  }
 
   const canvas = document.getElementById('wishTreeCanvas');
   const viewport = document.getElementById('treeViewport');
@@ -830,7 +779,7 @@
   const garZ = new Float32Array(GAR_N);
   const garBias = new Float32Array(GAR_N);
   const garSize = new Float32Array(GAR_N);
-  const garKind = new Uint8Array(GAR_N);           // 0 = hạt vàng, 1 = quả mọng đỏ
+  const garKind = new Uint8Array(GAR_N);
   for (let i = 0; i < GAR_N; i++) {
     const g = TREE_GEO.garland[i];
     garX[i] = g.x; garY[i] = g.y; garZ[i] = g.z;
@@ -845,7 +794,7 @@
   const ltBias = new Float32Array(LT_N);
   const ltSize = new Float32Array(LT_N);
   const ltPhase = new Float32Array(LT_N);
-  const ltVar = new Uint8Array(LT_N);              // 0 = trắng ấm, 1 = vàng cam
+  const ltVar = new Uint8Array(LT_N);
   for (let i = 0; i < LT_N; i++) {
     const l = TREE_GEO.lights[i];
     ltX[i] = l.x; ltY[i] = l.y; ltZ[i] = l.z;
@@ -853,7 +802,6 @@
     ltVar[i] = l.color === '#fff1b8' ? 0 : 1;
   }
 
-  const GIFTS = TREE_GEO.gifts;
   const SNOW_N = TREE_GEO.snowflakes.length;
   const snX = new Float32Array(SNOW_N);
   const snY = new Float32Array(SNOW_N);
@@ -878,7 +826,7 @@
     gdBias[i] = 0.06 * (tierIndexAt(sp.y) + 1) + 0.025;
   }
 
-  /* ---- Bộ đệm ornament (vị trí 3D cố định, chỉ tính lại khi danh sách đổi) ---- */
+  /* ---- Bộ đệm ornament ---- */
   let ornCount = 0;
   let ornRendered = 0;
   const ornX = new Float32Array(MAX_ORNAMENTS);
@@ -947,7 +895,7 @@
     return n;
   }
 
-  const NEEDLE_SLOTS = 17;                          // 7 điểm × 2 phía + 3 kim đầu cành
+  const NEEDLE_SLOTS = 17;
   const needleMain = new Uint8Array(NEEDLE_SLOTS);
   const needleTip = new Uint8Array(NEEDLE_SLOTS);
 
@@ -966,21 +914,22 @@
 
   /* ---- Phép chiếu ---- */
   const proj = { sx: 0, sy: 0, rz: 0, persp: 1 };
-  let _cosY = 1, _sinY = 0, _scale = 1, _cx = 0, _cy = 0, _camY = 0;
+  let _cosY = 1, _sinY = 0, _scale = 1, _cx = 0, _cy = 0, _camY = 0, _camDist = 3.2;
 
-  function setProjection(yaw, scalePx, centerX, centerY, camY) {
+  function setProjection(yaw, scalePx, centerX, centerY, camY, camDist) {
     _cosY = Math.cos(yaw);
     _sinY = Math.sin(yaw);
     _scale = scalePx;
     _cx = centerX;
     _cy = centerY;
     _camY = camY;
+    _camDist = camDist;
   }
 
   function projectInto(x, y, z) {
     const rx = x * _cosY + z * _sinY;
     const rz = -x * _sinY + z * _cosY;
-    const persp = camera.focal / Math.max(0.8, camera.focal - rz);
+    const persp = camera.focal / Math.max(0.12, _camDist - rz);
     proj.sx = _cx + rx * _scale * persp;
     proj.sy = _cy - (y - _camY) * _scale * persp;
     proj.rz = rz;
@@ -990,11 +939,13 @@
 
   function updateViewParams() {
     const scalePx = Math.min(viewW * 0.42, viewH * 0.68);
-    setProjection(camera.yaw, scalePx, viewW * 0.5, viewH * 0.54, 0.16 + camera.panY * 0.68);
+    const camY = 0.16 + camera.panY * 0.68;
+    const camDist = camera.focal / camera.zoom;
+    setProjection(camera.yaw, scalePx, viewW * 0.5, viewH * 0.54, camY, camDist);
   }
 
   /* ---- Sprite dựng sẵn ---- */
-  const ORN_BOX = 40, ORN_AX = 20, ORN_AY = 21, ORN_R0 = 12;       // sprite ornament (đơn vị logic)
+  const ORN_BOX = 40, ORN_AX = 20, ORN_AY = 21, ORN_R0 = 12;
   const GLOW_MULT_ACTIVE = 2.1, GLOW_MULT_HOVER = 1.75;
   const BEAD_BOX = 16, BEAD_C = 8, BEAD_R0 = 6;
   const LIGHT_BOX = 24, LIGHT_C = 12, LIGHT_R0 = 3;
@@ -1018,7 +969,6 @@
     c.closePath();
   }
 
-  // Một ornament (móc treo + thân + nắp) — giống hệt bản vẽ gốc, nhưng chỉ vẽ 1 lần vào sprite
   function drawOrnamentShape(c, sx, sy, r, styleObj) {
     c.save();
     c.strokeStyle = '#cbd5e1';
@@ -1131,15 +1081,16 @@
     return c;
   }
 
-  // Bóng đổ mặt đất: vòng gradient tròn cắt bởi elip — đúng như bản gốc
+  // Bóng đổ tiếp xúc của gốc cây trên nền trắng
   function buildGroundSprite(isDark) {
     const W = 256;
     const H = Math.round(W * (0.22 / 0.85));
     const c = makeCanvas(W, H);
     const g = c.getContext('2d');
-    const grad = g.createRadialGradient(W / 2, H / 2, (W / 2) * 0.1, W / 2, H / 2, W / 2);
-    grad.addColorStop(0, isDark ? 'rgba(148, 163, 184, 0.26)' : 'rgba(255, 255, 255, 0.92)');
-    grad.addColorStop(1, isDark ? 'rgba(15, 23, 42, 0)' : 'rgba(203, 213, 225, 0)');
+    const grad = g.createRadialGradient(W / 2, H / 2, (W / 2) * 0.08, W / 2, H / 2, W / 2);
+    grad.addColorStop(0, isDark ? 'rgba(15, 23, 42, 0.34)' : 'rgba(15, 23, 42, 0.20)');
+    grad.addColorStop(0.55, isDark ? 'rgba(30, 41, 59, 0.14)' : 'rgba(100, 116, 139, 0.09)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     g.fillStyle = grad;
     g.beginPath();
     g.ellipse(W / 2, H / 2, W / 2, H / 2, 0, 0, TWO_PI);
@@ -1206,7 +1157,7 @@
       try { localStorage.setItem(QUALITY_LS_KEY, String(qIdx)); } catch (_) { /* bỏ qua */ }
     }
     viewport.dataset.quality = String(qIdx);
-    viewW = 0;               // buộc resizeCanvas dựng lại canvas theo DPR mới
+    viewW = 0;
     resizeCanvas();
     invalidateBody();
   }
@@ -1218,7 +1169,6 @@
   const CORE_R = new Float32Array(CORE_STEPS + 1);
   const CORE_Y = new Float32Array(CORE_STEPS + 1);
 
-  // Lõi tối bên trong tán lá: tạo chiều sâu, không để lộ khoảng trống giữa các cành
   function drawTreeCore(c, pal) {
     const yBot = TREE_BASE_Y + 0.01;
     const yTop = TREE_APEX_Y - 0.01;
@@ -1241,9 +1191,9 @@
 
   // Chân đế bọc vải nhung đỏ ở gốc cây
   function drawTreeStand(c, yaw) {
-    const top = projectInto(0, 0.035, 0);
+    const top = projectInto(0, STAND_TOP_Y, 0);
     const topSx = top.sx, topSy = top.sy, topP = top.persp;
-    const bot = projectInto(0, -0.14, 0);
+    const bot = projectInto(0, STAND_BOT_Y, 0);
     const botSx = bot.sx, botSy = bot.sy, botP = bot.persp;
 
     const rxT = 0.2 * _scale * topP;
@@ -1286,7 +1236,6 @@
     c.fill();
   }
 
-  // Một cành thông: mảng lá tối + kim lá sáng hơn, đổi sắc theo hướng ánh sáng
   function drawFrond(c, i, pal, yaw, persp) {
     const light = Math.cos(frTheta[i] + yaw + 0.45);
     const lvl = clamp(Math.floor((light + 1) * 0.5 * 3.999) + frTone[i] + 1, 0, 4);
@@ -1346,19 +1295,6 @@
     }
   }
 
-  function drawGiftBox(c, it) {
-    c.save();
-    c.translate(it.sx, it.sy);
-    c.fillStyle = it.box;
-    c.beginPath();
-    rrect(c, -it.w / 2, -it.h / 2, it.w, it.h, 4);
-    c.fill();
-    c.fillStyle = it.ribbon;
-    c.fillRect(-it.w * 0.1, -it.h / 2, it.w * 0.2, it.h);
-    c.fillRect(-it.w / 2, -it.h * 0.12, it.w, it.h * 0.22);
-    c.restore();
-  }
-
   function drawStar3D(c, cx, cy, outerR, innerR, yaw) {
     const points = 5;
     const rotWobble = Math.cos(yaw * 2) * 0.1;
@@ -1374,7 +1310,6 @@
     c.scale(scaleX, 1);
     c.rotate(rotWobble);
 
-    // 10 mặt phẳng ánh kim, xen kẽ sáng/tối tạo cảm giác ngôi sao vàng khối 3D
     for (let i = 0; i < points * 2; i++) {
       const a1 = (i * Math.PI) / points - Math.PI / 2;
       const a2 = ((i + 1) * Math.PI) / points - Math.PI / 2;
@@ -1407,7 +1342,6 @@
 
     c.restore();
 
-    // Cụm quả mọng đỏ ở chân ngôi sao
     for (let s = 0; s < 2; s++) {
       const dx = s === 0 ? -0.34 : 0.34;
       const bx = cx + dx * outerR;
@@ -1425,11 +1359,11 @@
   }
 
   /* ---- Hàng đợi vẽ theo độ sâu (counting-sort, không cấp phát) ---- */
-  const K_FROND = 0, K_GARLAND = 1, K_LIGHT = 2, K_GIFT = 3, K_ORN = 4;
+  const K_FROND = 0, K_GARLAND = 1, K_LIGHT = 2, K_ORN = 3;
   const KEY_BUCKETS = 512;
   const KEY_OFF = 1.5;
   const KEY_SCALE = 170;
-  const MAX_ITEMS = FR_N + GAR_N + LT_N + GIFTS.length + MAX_ORNAMENTS + 8;
+  const MAX_ITEMS = FR_N + GAR_N + LT_N + MAX_ORNAMENTS + 8;
   const itemPack = new Uint32Array(MAX_ITEMS);
   const itemBucket = new Uint16Array(MAX_ITEMS);
   const sortedPack = new Uint32Array(MAX_ITEMS);
@@ -1445,20 +1379,16 @@
   const ltP = new Float32Array(LT_N);
   const frRz = new Float32Array(FR_N);
 
-  // Đèn nằm phía trước tán lá: vẽ ở OVERLAY để nhấp nháy mà không phải vẽ lại cả cây
   const frontLights = new Uint16Array(LT_N);
   let frontLightN = 0;
   const frontLightSx = new Float32Array(LT_N);
   const frontLightSy = new Float32Array(LT_N);
   const frontLightRr = new Float32Array(LT_N);
 
-  // Lưới che phủ thô: ô nào đã có ornament nằm trên (rz lớn hơn) thì đèn ở ô đó vẽ dưới ornament như bản gốc
   const COV_CS = 8;
   let covW = 0;
   let covH = 0;
   let covGrid = new Float32Array(1);
-
-  const giftItems = GIFTS.map(() => ({ sx: 0, sy: 0, w: 0, h: 0, box: '', ribbon: '', rz: 0 }));
 
   function pushItem(kind, idx, key) {
     let b = ((key + KEY_OFF) * KEY_SCALE) | 0;
@@ -1476,17 +1406,17 @@
     for (let n = 0; n < nItems; n++) sortedPack[bucketCount[itemBucket[n]]++] = itemPack[n];
   }
 
-  /* ---- BODY: chân đế, lõi, cành, dây, quà, ornament → bitmap đệm ---- */
+  /* ---- BODY: chân đế, lõi, cành, dây, ornament → bitmap đệm ---- */
   let bodyDirty = true;
   let bodyYaw = -1;
   let bodyPan = -1;
+  let bodyZoom = -1;
   let themeDark = document.documentElement.classList.contains('dark');
 
-  // c = bctx → vẽ vào bitmap đệm (khi cây đứng yên); c = ctx → vẽ thẳng lên canvas chính (khi đang
-  // chuyển động, đỡ tốn một lần sao chép + chép bitmap toàn khung mỗi khung hình).
   function renderBody(c, pal) {
     const yaw = camera.yaw;
     const focal = camera.focal;
+    const camDist = _camDist;
     if (c === bctx) c.clearRect(0, 0, viewW, viewH);
 
     drawTreeStand(c, yaw);
@@ -1495,7 +1425,6 @@
     nItems = 0;
     frontLightN = 0;
 
-    // Cành thông (bỏ qua lớp trong / cành sâu phía sau trên máy yếu)
     const cullK = Q.cullBack;
     for (let i = 0; i < FR_N; i++) {
       if (!Q.layer2 && frLayer[i] === 1) continue;
@@ -1505,13 +1434,12 @@
       pushItem(K_FROND, i, rz + frBias[i]);
     }
 
-    // Dây hạt vàng + quả mọng đỏ
     for (let a = 0; a < activeGarN; a++) {
       const i = activeGar[a];
       const x = garX[i], z = garZ[i];
       const rx = x * _cosY + z * _sinY;
       const rz = -x * _sinY + z * _cosY;
-      const persp = focal / Math.max(0.8, focal - rz);
+      const persp = focal / Math.max(0.12, camDist - rz);
       garSx[i] = _cx + rx * _scale * persp;
       garSy[i] = _cy - (garY[i] - _camY) * _scale * persp;
       garP[i] = persp;
@@ -1519,13 +1447,12 @@
       pushItem(K_GARLAND, i, garRz[i]);
     }
 
-    // Chiếu ornament trước để biết ô nào bị ornament che
     covGrid.fill(-9);
     for (let i = 0; i < ornCount; i++) {
       const x = ornX[i], z = ornZ[i];
       const rx = x * _cosY + z * _sinY;
       const rz = -x * _sinY + z * _cosY;
-      const persp = focal / Math.max(0.8, focal - rz);
+      const persp = focal / Math.max(0.12, camDist - rz);
       const sx = _cx + rx * _scale * persp;
       const sy = _cy - (ornY[i] - _camY) * _scale * persp;
       ornSx[i] = sx;
@@ -1549,13 +1476,12 @@
       }
     }
 
-    // Đèn đom đóm: phía sau hoặc bị ornament che → vẽ trong BODY (mờ, cố định); còn lại → OVERLAY (nhấp nháy)
     for (let a = 0; a < activeLtN; a++) {
       const i = activeLt[a];
       const x = ltX[i], z = ltZ[i];
       const rx = x * _cosY + z * _sinY;
       const rz = -x * _sinY + z * _cosY;
-      const persp = focal / Math.max(0.8, focal - rz);
+      const persp = focal / Math.max(0.12, camDist - rz);
       const sx = _cx + rx * _scale * persp;
       const sy = _cy - (ltY[i] - _camY) * _scale * persp;
       const lrz = rz + ltBias[i];
@@ -1576,26 +1502,6 @@
       }
     }
 
-    // Hộp quà quanh gốc
-    for (let k = 0; k < GIFTS.length; k++) {
-      const g = GIFTS[k];
-      const gx = Math.sin(g.angle) * g.dist;
-      const gz = Math.cos(g.angle) * g.dist;
-      const rx = gx * _cosY + gz * _sinY;
-      const rz = -gx * _sinY + gz * _cosY;
-      const persp = focal / Math.max(0.8, focal - rz);
-      const it = giftItems[k];
-      it.sx = _cx + rx * _scale * persp;
-      it.sy = _cy - (-0.14 + g.h * 0.5 - _camY) * _scale * persp;
-      it.w = g.w * _scale * persp;
-      it.h = g.h * _scale * persp;
-      it.box = g.box;
-      it.ribbon = g.ribbon;
-      pushItem(K_GIFT, k, rz);
-    }
-
-    // Ornament lời chúc (đã chiếu ở trên)
-    // Máy yếu: bỏ ornament nằm sâu phía sau tán (đã bị cành phía trước che gần hết, cũng không bấm được)
     const ornCull = Q.ornCull;
     for (let i = 0; i < ornCount; i++) if (ornRz[i] >= ornCull) pushItem(K_ORN, i, ornRz[i]);
     ornRendered = ornCount;
@@ -1611,7 +1517,7 @@
       const i = pk & 0xffff;
 
       if (kind === K_FROND) {
-        drawFrond(c, i, pal, yaw, focal / Math.max(0.8, focal - frRz[i]));
+        drawFrond(c, i, pal, yaw, focal / Math.max(0.12, camDist - frRz[i]));
       } else if (kind === K_GARLAND) {
         const k = (garSize[i] * garP[i] * garBoost) / BEAD_R0;
         c.drawImage(sprBead[garKind[i]], garSx[i] - BEAD_C * k, garSy[i] - BEAD_C * k, BEAD_BOX * k, BEAD_BOX * k);
@@ -1620,8 +1526,6 @@
         c.globalAlpha = 0.33;
         c.drawImage(sprLight[ltVar[i]], ltSx[i] - LIGHT_C * k, ltSy[i] - LIGHT_C * k, LIGHT_BOX * k, LIGHT_BOX * k);
         c.globalAlpha = 1;
-      } else if (kind === K_GIFT) {
-        drawGiftBox(c, giftItems[i]);
       } else {
         const k = (10.5 * ornP[i]) / ORN_R0;
         c.drawImage(sprOrn[ornStyle[i]], ornSx[i] - ORN_AX * k, ornSy[i] - ORN_AY * k, ORN_BOX * k, ORN_BOX * k);
@@ -1632,8 +1536,9 @@
       bodyDirty = false;
       bodyYaw = camera.yaw;
       bodyPan = camera.panY;
+      bodyZoom = camera.zoom;
     } else {
-      bodyDirty = true;      // bản đệm chưa khớp → dựng lại khi cây đứng yên
+      bodyDirty = true;
     }
   }
 
@@ -1642,13 +1547,15 @@
     requestRedraw();
   }
 
-  /* ---- Nền (tuyết + bóng đổ) & OVERLAY ---- */
+  /* ---- Nền (tuyết + nền trắng cao nửa gốc cây + bóng đổ) & OVERLAY ---- */
   function drawBackground(timeSec, isDark) {
     const focal = camera.focal;
+    const camDist = _camDist;
     const yawS = camera.yaw * 0.25;
     const cosS = Math.cos(yawS);
     const sinS = Math.sin(yawS);
 
+    // Tuyết rơi
     ctx.fillStyle = isDark ? 'rgba(248, 250, 252, 0.55)' : 'rgba(255, 255, 255, 0.78)';
     ctx.beginPath();
     for (let i = 0; i < snowN; i++) {
@@ -1656,7 +1563,7 @@
       const fx = snX[i] + Math.sin(timeSec * 0.9 + snDrift[i]) * 0.04;
       const rx = fx * cosS + snZ[i] * sinS;
       const rz = -fx * sinS + snZ[i] * cosS;
-      const persp = focal / Math.max(0.8, focal - rz);
+      const persp = focal / Math.max(0.12, camDist - rz);
       const sx = _cx + rx * _scale * persp;
       const sy = _cy - (fy - _camY) * _scale * persp;
       const r = snR[i] * persp;
@@ -1665,10 +1572,37 @@
     }
     ctx.fill();
 
-    const gp = projectInto(0, -0.14, 0);
-    const gRx = 0.85 * _scale * gp.persp;
-    const gRy = 0.22 * _scale * gp.persp;
-    ctx.drawImage(SPR.ground[isDark ? 1 : 0], gp.sx - gRx, gp.sy - gRy, gRx * 2, gRy * 2);
+    // Nền trắng bên dưới gốc cây (chiều cao bằng nửa gốc cây hiện tại: 0.5 * STAND_HEIGHT)
+    const gp = projectInto(0, STAND_BOT_Y, 0);
+    const halfStandPx = 0.5 * STAND_HEIGHT * _scale * gp.persp;
+    const groundTopY = Math.min(viewH, Math.max(gp.sy - halfStandPx * 0.15, viewH - halfStandPx));
+
+    if (groundTopY < viewH) {
+      const curveDip = Math.min(10, halfStandPx * 0.16);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, groundTopY + curveDip);
+      ctx.quadraticCurveTo(viewW * 0.5, groundTopY - curveDip, viewW, groundTopY + curveDip);
+      ctx.lineTo(viewW, viewH);
+      ctx.lineTo(0, viewH);
+      ctx.closePath();
+
+      const floorGrad = ctx.createLinearGradient(0, groundTopY - curveDip, 0, viewH);
+      floorGrad.addColorStop(0, '#ffffff');
+      floorGrad.addColorStop(1, isDark ? '#f1f5f9' : '#f8fafc');
+      ctx.fillStyle = floorGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = isDark ? 'rgba(203, 213, 225, 0.55)' : 'rgba(203, 213, 225, 0.85)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Bóng đổ tiếp xúc dưới chân đế cây trên nền trắng
+    const gRx = 0.62 * _scale * gp.persp;
+    const gRy = 0.14 * _scale * gp.persp;
+    ctx.drawImage(SPR.ground[isDark ? 1 : 0], gp.sx - gRx, gp.sy - gRy * 0.7, gRx * 2, gRy * 2);
   }
 
   function drawOrnamentHalo(idx, mult) {
@@ -1677,13 +1611,11 @@
     const k = (10.5 * ornP[idx]) / ORN_R0;
     const s = side * k;
     ctx.drawImage(spr, ornSx[idx] - s / 2, ornSy[idx] - s / 2, s, s);
-    // vẽ lại chính ornament lên trên quầng sáng (quầng sáng nằm dưới ornament như bản gốc)
     const o = ORN_BOX * k;
     ctx.drawImage(SPR.orn[ornStyle[idx]], ornSx[idx] - ORN_AX * k, ornSy[idx] - ORN_AY * k, o, o);
   }
 
   function drawOverlay(timeSec) {
-    // Đèn nhấp nháy phía trước tán lá
     const sprLight = SPR.light;
     for (let n = 0; n < frontLightN; n++) {
       const i = frontLights[n];
@@ -1695,9 +1627,9 @@
     }
     ctx.globalAlpha = 1;
 
-    // Ô gợi ý vị trí treo (nhấp nháy)
     if (showSpotGuides) {
       const focal = camera.focal;
+      const camDist = _camDist;
       const pulse = 0.55 + 0.45 * Math.sin(timeSec * 4);
       ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
       ctx.fillStyle = `rgba(250, 204, 21, ${pulse * 0.25})`;
@@ -1707,7 +1639,7 @@
         const rz = -x * _sinY + z * _cosY;
         if (rz <= 0.05) continue;
         const rx = x * _cosY + z * _sinY;
-        const persp = focal / Math.max(0.8, focal - rz);
+        const persp = focal / Math.max(0.12, camDist - rz);
         ctx.beginPath();
         ctx.arc(_cx + rx * _scale * persp, _cy - (gdY[i] - _camY) * _scale * persp, 5.5 * persp, 0, TWO_PI);
         ctx.fill();
@@ -1715,7 +1647,6 @@
       }
     }
 
-    // Quầng sáng khi chọn / rê chuột
     if (activeOrnamentId !== null) {
       const idx = ornIndexById.get(activeOrnamentId);
       if (idx !== undefined && idx < ornRendered && ornRz[idx] > -0.1) drawOrnamentHalo(idx, GLOW_MULT_ACTIVE);
@@ -1725,7 +1656,6 @@
       if (idx !== undefined && idx < ornRendered && ornRz[idx] > -0.1) drawOrnamentHalo(idx, GLOW_MULT_HOVER);
     }
 
-    // Ngôi sao đỉnh cây (nằm trên trục xoay nên persp luôn = 1)
     const sp = projectInto(0, 1.05, 0);
     drawStar3D(ctx, sp.sx, sp.sy, STAR_OUTER * sp.persp, STAR_INNER * sp.persp, camera.yaw);
   }
@@ -1742,7 +1672,7 @@
         camera.yaw = normalizeAngle(camera.targetYaw);
         camera.targetYaw = null;
       }
-    } else if (!isDragging) {
+    } else if (!isDragging && !isPinching) {
       camera.yaw = normalizeAngle(camera.yaw + camera.yawVelocity * k);
       if (camera.userInteracted) {
         camera.yawVelocity *= Math.pow(0.94, k);
@@ -1752,23 +1682,35 @@
 
     const dPan = camera.targetPanY - camera.panY;
     camera.panY = Math.abs(dPan) < 0.0004 ? camera.targetPanY : camera.panY + dPan * (1 - Math.pow(0.86, k));
+
+    const maxTargetZoom = getMaxZoomAt(camera.targetPanY);
+    camera.targetZoom = clamp(camera.targetZoom, MIN_ZOOM, maxTargetZoom);
+    const dZoom = camera.targetZoom - camera.zoom;
+    camera.zoom = Math.abs(dZoom) < 0.0005 ? camera.targetZoom : camera.zoom + dZoom * (1 - Math.pow(0.86, k));
+    camera.zoom = clamp(camera.zoom, MIN_ZOOM, getMaxZoomAt(camera.panY));
   }
 
   function isMoving() {
-    return isDragging || camera.targetYaw !== null || camera.yawVelocity !== 0 || camera.panY !== camera.targetPanY;
+    return (
+      isDragging ||
+      isPinching ||
+      camera.targetYaw !== null ||
+      camera.yawVelocity !== 0 ||
+      camera.panY !== camera.targetPanY ||
+      camera.zoom !== camera.targetZoom
+    );
   }
 
-  // Người dùng đang điều khiển (kéo / cuộn / quán tính / bay tới ornament) → cần mượt tối đa;
-  // còn cây chỉ tự xoay chậm thì 30 khung/giây là đủ mượt và tiết kiệm một nửa công vẽ.
   function isUserDriven() {
-    return isDragging || camera.targetYaw !== null || camera.panY !== camera.targetPanY ||
-      (camera.userInteracted && camera.yawVelocity !== 0);
+    return (
+      isDragging ||
+      isPinching ||
+      camera.targetYaw !== null ||
+      camera.panY !== camera.targetPanY ||
+      camera.zoom !== camera.targetZoom ||
+      (camera.userInteracted && camera.yawVelocity !== 0)
+    );
   }
-
-  const telemetryAngleEl = document.getElementById('telemetryAngle');
-  const telemetryHeightEl = document.getElementById('telemetryHeight');
-  let lastDeg = -1;
-  let lastPct = -1;
 
   function renderFrame(now, dt, moving) {
     const isDark = document.documentElement.classList.contains('dark');
@@ -1788,17 +1730,14 @@
       drawBackground(timeSec, isDark);
       renderBody(ctx, pal);
     } else {
-      if (bodyDirty || camera.yaw !== bodyYaw || camera.panY !== bodyPan) renderBody(bctx, pal);
+      if (bodyDirty || camera.yaw !== bodyYaw || camera.panY !== bodyPan || camera.zoom !== bodyZoom) {
+        renderBody(bctx, pal);
+      }
       ctx.clearRect(0, 0, viewW, viewH);
       drawBackground(timeSec, isDark);
       ctx.drawImage(bodyCanvas, 0, 0, bodyCanvas.width / dpr, bodyCanvas.height / dpr);
     }
     drawOverlay(timeSec);
-
-    const deg = Math.round((normalizeAngle(camera.yaw) * 180) / Math.PI);
-    const pct = Math.round(camera.panY * 100);
-    if (deg !== lastDeg) { lastDeg = deg; telemetryAngleEl.textContent = `${deg}°`; }
-    if (pct !== lastPct) { lastPct = pct; telemetryHeightEl.textContent = `${pct}%`; }
   }
 
   /* ---- Vòng lặp: chỉ chạy khi cần ---- */
@@ -1829,7 +1768,6 @@
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 
-  // Bộ điều chỉnh chất lượng: hạ mức khi không theo kịp, nâng lại khi dư sức
   const gov = { n: 0, sumCost: 0, sumGap: 0, lastChangeAt: 0, lastUpAt: 0 };
 
   function governFrame(cost, gap, interval, nowMs) {
@@ -1843,7 +1781,7 @@
     gov.n = 0; gov.sumCost = 0; gov.sumGap = 0;
 
     if ((avgCost > interval * 0.85 || avgGap > interval * 1.45) && qIdx > 0) {
-      if (nowMs - gov.lastUpAt < 10000) qCeiling = Math.min(qCeiling, qIdx - 1);   // vừa nâng đã tụt → khóa mức
+      if (nowMs - gov.lastUpAt < 10000) qCeiling = Math.min(qCeiling, qIdx - 1);
       gov.lastChangeAt = nowMs;
       setQuality(qIdx - 1, true);
     } else if (avgCost < interval * 0.25 && avgGap < interval * 1.15 && qIdx < qCeiling && nowMs - gov.lastChangeAt > 6000) {
@@ -1855,10 +1793,10 @@
 
   function tick(now) {
     rafId = 0;
-    if (!isActive()) return;                         // tab ẩn / cây ngoài màn hình → ngủ, sẽ được đánh thức lại
+    if (!isActive()) return;
 
     const moving = isMoving();
-    if (!moving && reducedMotion && !forceRedraw) return;   // giảm chuyển động: chỉ vẽ khi có thay đổi
+    if (!moving && reducedMotion && !forceRedraw) return;
 
     const interval = 1000 / (moving ? (isUserDriven() ? Q.fps : Math.min(Q.fps, 30)) : Q.idleFps);
     const since = now - lastDrawT;
@@ -1915,29 +1853,47 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 5. ĐIỀU KHIỂN CỬ CHỈ: XOAY 360° · CON LĂN / PHÍM LÊN CAO – XUỐNG THẤP · CHẠM ĐỂ TREO
+   * 5. ĐIỀU KHIỂN CỬ CHỈ:
+   *  - Điện thoại: vuốt dọc chỉnh độ cao, vuốt ngang xoay 360°, chụm/kéo dãn zoom
+   *  - Máy tính: click giữ dọc chỉnh độ cao, click giữ ngang xoay 360°, con lăn zoom
    * ------------------------------------------------------------------------ */
+  const activePointers = new Map();
   let isDragging = false;
+  let isPinching = false;
   let dragStartX = 0;
+  let dragStartY = 0;
   let lastDragX = 0;
+  let lastDragY = 0;
   let dragMoved = false;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
   let pointerRect = null;
 
   const getPointerRect = () => pointerRect || (pointerRect = viewport.getBoundingClientRect());
   window.addEventListener('scroll', () => { pointerRect = null; }, { passive: true });
 
-  // Chạm vào tán lá: tìm điểm (y, theta) trên mặt nón gần con trỏ nhất (không cấp phát)
+  function getPinchDistance() {
+    const iter = activePointers.values();
+    const p1 = iter.next().value;
+    const p2 = iter.next().value;
+    if (!p1 || !p2) return 0;
+    return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+  }
+
+  // Chạm vào tán lá: tìm điểm (y, theta) trên mặt nón gần con trỏ nhất
   function hitTestTreeFoliage(px, py) {
     let best = null;
     let bestScore = Infinity;
+    const axisPersp = camera.zoom;
+    const yTol = 26 * Math.max(1, axisPersp * 0.75);
 
     for (let step = 0; step <= 90; step++) {
       const y = 0.06 + (step / 90) * 0.89;
       const r = getTreeRadiusAt(y) * 1.02;
-      const centerSy = _cy - (y - _camY) * _scale;     // điểm trên trục có persp = 1
-      if (Math.abs(py - centerSy) > 26) continue;
+      const centerSy = _cy - (y - _camY) * _scale * axisPersp;
+      if (Math.abs(py - centerSy) > yTol) continue;
 
-      const apparentHalfW = r * _scale;
+      const apparentHalfW = r * _scale * axisPersp;
       const dx = px - _cx;
       if (Math.abs(dx) <= apparentHalfW * 1.06) {
         const normX = clamp(dx / Math.max(12, apparentHalfW), -0.96, 0.96);
@@ -1953,7 +1909,6 @@
     return bestScore <= 38 ? best : null;
   }
 
-  // Ornament nằm trên cùng (rz lớn nhất) trong bán kính chạm
   function hitTestScreenOrnament(px, py) {
     let best = -1;
     let bestRz = -Infinity;
@@ -1980,10 +1935,9 @@
     viewport.style.cursor = mode;
   }
 
-  // Rê chuột: gộp mọi sự kiện thành tối đa 1 lần xử lý mỗi khung hình
   function runHover() {
     hoverRaf = 0;
-    if (isDragging) return;
+    if (isDragging || isPinching) return;
     const hitOrn = hitTestScreenOrnament(hoverX, hoverY);
     const nextId = hitOrn ? hitOrn.id : null;
     if (hitOrn) {
@@ -2001,43 +1955,99 @@
 
   viewport.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    isDragging = true;
-    dragMoved = false;
-    pointerRect = null;
-    dragStartX = lastDragX = e.clientX;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { viewport.setPointerCapture(e.pointerId); } catch (_) { /* bỏ qua */ }
+
     camera.userInteracted = true;
     camera.targetYaw = null;
     camera.yawVelocity = 0;
-    try { viewport.setPointerCapture(e.pointerId); } catch (_) { /* bỏ qua */ }
+    pointerRect = null;
+
+    if (activePointers.size === 1) {
+      isDragging = true;
+      isPinching = false;
+      dragMoved = false;
+      dragStartX = lastDragX = e.clientX;
+      dragStartY = lastDragY = e.clientY;
+    } else if (activePointers.size === 2) {
+      isDragging = false;
+      isPinching = true;
+      dragMoved = true;
+      pinchStartDist = getPinchDistance();
+      pinchStartZoom = camera.zoom;
+      hideTooltip();
+    }
     requestRedraw();
   });
 
   viewport.addEventListener('pointermove', (e) => {
-    if (isDragging) {
-      const dx = e.clientX - lastDragX;
-      if (Math.abs(e.clientX - dragStartX) > 5) dragMoved = true;
-      const deltaYaw = (dx / Math.max(260, viewW)) * Math.PI * 1.65;
-      camera.yaw = normalizeAngle(camera.yaw + deltaYaw);
-      camera.yawVelocity = deltaYaw * 0.45;
-      lastDragX = e.clientX;
-      hideTooltip();
-      requestRedraw();
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      // Chụm – kéo dãn 2 ngón trên điện thoại để chỉnh độ zoom (chỉ bên ngoài bề mặt cây)
+      if (isPinching && activePointers.size >= 2) {
+        const dist = getPinchDistance();
+        if (pinchStartDist > 8 && dist > 0) {
+          const nextZoom = clamp(pinchStartZoom * (dist / pinchStartDist), MIN_ZOOM, getMaxZoomAt(camera.panY));
+          camera.zoom = nextZoom;
+          camera.targetZoom = nextZoom;
+        }
+        hideTooltip();
+        requestRedraw();
+        return;
+      }
+
+      // Kéo / vuốt ngang để xoay 360°, kéo / vuốt dọc để chỉnh độ cao
+      if (isDragging && activePointers.size === 1) {
+        const dx = e.clientX - lastDragX;
+        const dy = e.clientY - lastDragY;
+        if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) dragMoved = true;
+
+        const zoomDamp = Math.max(0.85, camera.zoom * 0.78);
+        const deltaYaw = (dx / (Math.max(260, viewW) * zoomDamp)) * Math.PI * 1.65;
+        camera.yaw = normalizeAngle(camera.yaw + deltaYaw);
+        camera.yawVelocity = deltaYaw * 0.45;
+
+        const panStep = dy / Math.max(120, 0.68 * _scale * zoomDamp);
+        camera.panY = clamp(camera.panY + panStep, 0, 1);
+        camera.targetPanY = camera.panY;
+
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+        hideTooltip();
+        requestRedraw();
+        return;
+      }
       return;
     }
-    if (e.pointerType === 'touch') return;          // cảm ứng không có "rê chuột"
+
+    if (e.pointerType === 'touch') return;
     const rect = getPointerRect();
     hoverX = e.clientX - rect.left;
     hoverY = e.clientY - rect.top;
     if (!hoverRaf) hoverRaf = requestAnimationFrame(runHover);
   });
 
-  viewport.addEventListener('pointerup', (e) => {
-    if (!isDragging) return;
-    isDragging = false;
+  function handlePointerEnd(e, isCancel) {
+    activePointers.delete(e.pointerId);
     try { viewport.releasePointerCapture(e.pointerId); } catch (_) { /* bỏ qua */ }
+
+    if (activePointers.size === 1) {
+      const rem = activePointers.values().next().value;
+      isPinching = false;
+      isDragging = true;
+      lastDragX = rem.x;
+      lastDragY = rem.y;
+      requestRedraw();
+      return;
+    }
+
+    const wasTap = !isCancel && isDragging && !isPinching && !dragMoved;
+    isDragging = false;
+    isPinching = false;
     requestRedraw();
 
-    if (!dragMoved) {
+    if (wasTap) {
       pointerRect = null;
       const rect = getPointerRect();
       const px = e.clientX - rect.left;
@@ -2052,14 +2062,13 @@
       const spot = hitTestTreeFoliage(px, py);
       if (spot) openComposeModal(spot);
     }
-  });
+  }
 
-  viewport.addEventListener('pointercancel', () => {
-    isDragging = false;
-    requestRedraw();
-  });
+  viewport.addEventListener('pointerup', (e) => handlePointerEnd(e, false));
+  viewport.addEventListener('pointercancel', (e) => handlePointerEnd(e, true));
 
-  viewport.addEventListener('pointerleave', () => {
+  viewport.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'touch') return;
     if (hoveredOrnamentId !== null) {
       hoveredOrnamentId = null;
       requestRedraw();
@@ -2067,11 +2076,13 @@
     hideTooltip();
   });
 
+  // Lăn con lăn chuột trên máy tính để chỉnh độ zoom (chỉ bên ngoài bề mặt cây)
   viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
     camera.userInteracted = true;
-    const step = clamp(e.deltaY * -0.00085, -0.14, 0.14);
-    camera.targetPanY = clamp(camera.targetPanY + step, 0, 1);
+    const zoomFactor = Math.exp(clamp(-e.deltaY * 0.0014, -0.35, 0.35));
+    const maxZ = getMaxZoomAt(camera.targetPanY);
+    camera.targetZoom = clamp(camera.targetZoom * zoomFactor, MIN_ZOOM, maxZ);
     hideTooltip();
     requestRedraw();
   }, { passive: false });
@@ -2093,13 +2104,18 @@
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       camera.targetPanY = clamp(camera.targetPanY - 0.08, 0, 1);
+    } else if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      camera.targetZoom = clamp(camera.targetZoom * 1.15, MIN_ZOOM, getMaxZoomAt(camera.targetPanY));
+    } else if (e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      camera.targetZoom = clamp(camera.targetZoom / 1.15, MIN_ZOOM, getMaxZoomAt(camera.targetPanY));
     } else {
       return;
     }
     requestRedraw();
   });
 
-  /* Đánh dấu thẻ đang chọn bằng cách đổi class (không dựng lại cả danh sách) */
   function setActiveOrnament(id) {
     const prev = activeOrnamentId;
     activeOrnamentId = id;
@@ -2268,7 +2284,6 @@
   const ownerPillHtml = () =>
     `<span class="wt-owner-pill" title="${CTEC.escapeHtml(t('ownerHint'))}">${CTEC.escapeHtml(t('ownerBadge'))}</span>`;
 
-  // Nút Sửa / Gỡ hiện ổ khóa khi ornament do máy khác đăng (cần mã quản trị)
   function refreshViewOwnership() {
     if (!viewedOrnamentId) return;
     const mine = isMine(viewedOrnamentId);
@@ -2326,7 +2341,7 @@
     const q = CTEC.normText(document.getElementById('wishSearchInput').value);
     const deptFilter = document.getElementById('deptFilterSelect').value;
     const out = [];
-    for (let i = ornaments.length - 1; i >= 0; i--) {       // mới nhất lên đầu
+    for (let i = ornaments.length - 1; i >= 0; i--) {
       const orn = ornaments[i];
       if (deptFilter && deptFilter !== 'ALL' && orn.dept !== deptFilter) continue;
       if (q && `${searchIndex.get(orn.id) || ''} ${deptNorm(orn.dept)}`.indexOf(q) === -1) continue;
@@ -2450,7 +2465,6 @@
     !document.getElementById('composeModal').classList.contains('hidden') ||
     !document.getElementById('viewModal').classList.contains('hidden');
 
-  // Tự đồng bộ lời chúc của người khác: nhẹ nhờ ETag/304, giãn dần khi không có gì mới
   function schedulePoll() {
     clearTimeout(pollTimer);
     pollTimer = setTimeout(async () => {
@@ -2573,7 +2587,6 @@
     document.getElementById('editViewedBtn').addEventListener('click', async () => {
       const orn = ornaments.find((o) => o.id === viewedOrnamentId);
       if (!orn) return;
-      // Máy khác đăng → hỏi mã quản trị ngay tại đây, trước khi mở form chỉnh sửa
       if (!(await ensureCanModify(orn.id))) return;
       refreshViewOwnership();
       closeViewModal();
@@ -2614,62 +2627,12 @@
     const moreBtn = document.getElementById('loadMoreBtn');
     if (moreBtn) moreBtn.addEventListener('click', showMoreWishes);
 
-    // Gõ tìm: chờ 160ms sau lần gõ cuối rồi mới lọc lại
     let searchTimer = 0;
     document.getElementById('wishSearchInput').addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => renderWishList({ resetLimit: true }), 160);
     });
     document.getElementById('deptFilterSelect').addEventListener('change', () => renderWishList({ resetLimit: true }));
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(ornaments, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'ctec-wish-tree-ornaments.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-
-    document.getElementById('importJsonInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          if (!Array.isArray(parsed)) throw new Error('Invalid array');
-          const valid = normalizeOrnamentList(parsed);
-          await replaceAllOrnamentsOnD1(valid);
-          lastEtag = '';
-          await syncFromD1({ fresh: true });
-          loadMineIds();
-          showToast(t('toastImported', { n: valid.length }));
-        } catch (err) {
-          showToast((err && err.message) || t('toastImportErr'));
-        }
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('clearAllBtn').addEventListener('click', async () => {
-      if (!ornaments.length) return;
-      if (!window.confirm(t('confirmClearAll'))) return;
-      try {
-        await replaceAllOrnamentsOnD1([]);
-        activeOrnamentId = null;
-        lastEtag = '';
-        setOrnaments([]);
-        scheduleCacheWrite();
-        showToast(t('toastCleared'));
-      } catch (err) {
-        showToast((err && err.message) || 'Clear failed');
-      }
-    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -2680,7 +2643,6 @@
 
     window.addEventListener('ctec:langchange', (e) => applyLanguage(e.detail.lang));
 
-    // Quay lại tab sau một lúc → cập nhật ngay thay vì chờ chu kỳ kế tiếp
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && Date.now() - lastSyncAt > 15000 && !anyModalOpen()) syncFromD1();
     });
