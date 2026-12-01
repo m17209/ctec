@@ -386,87 +386,215 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 3. TOÁN HỌC 3D & HÌNH HỌC CÂY THÔNG VOLUMETRIC
+   * 3. TOÁN HỌC 3D & HÌNH HỌC CÂY THÔNG GIÁNG SINH (NHIỀU TẦNG CÀNH RỦ)
+   * ------------------------------------------------------------------------
+   * Cây gồm TREE_TIERS tầng cành. Mỗi tầng là một "váy" lá: rộng nhất ở mép dưới (hem),
+   * thu dần vào phía trên rồi bị tầng kế tiếp phủ lên, tạo dáng nón nhiều lớp như cây thông thật.
+   * getTreeRadiusAt(y) trả về bán kính bề mặt ngoài của tán lá và được dùng chung cho:
+   * vẽ cành, treo ornament, hit-test... nên các lời chúc đã lưu vẫn bám đúng lên tán cây.
+   * Chỉ cần chỉnh 5 hằng số dưới đây để đổi dáng cây (số tầng, độ bè, độ rủ của mép tầng).
    * ------------------------------------------------------------------------ */
+  const TREE_TIERS = 8;          // số tầng cành
+  const TREE_BASE_Y = 0.04;      // cao độ mép dưới của tầng thấp nhất
+  const TREE_APEX_Y = 1.0;       // cao độ ngọn cây
+  const TREE_BASE_R = 0.56;      // bán kính mép tầng thấp nhất (độ bè của cây)
+  const TREE_HEM_INSET = 0.42;   // tầng thu vào bao nhiêu % bán kính khi đi từ mép dưới lên mép trên
+
+  // Mép dưới từng tầng: các tầng thấp dần về phía ngọn. TIER_Y[TREE_TIERS] = ngọn cây
+  const TIER_Y = Array.from({ length: TREE_TIERS + 1 }, (_, k) =>
+    TREE_BASE_Y + (TREE_APEX_Y - TREE_BASE_Y) * (1 - Math.pow(1 - k / TREE_TIERS, 1.18))
+  );
+
+  // Đường chóp nón trơn đi qua các mép tầng
+  const treeCone = (y) => {
+    const f = clamp((y - TREE_BASE_Y) / (TREE_APEX_Y - TREE_BASE_Y), 0, 1);
+    return TREE_BASE_R * Math.pow(1 - f, 0.92) + 0.008;
+  };
+
+  function tierIndexAt(y) {
+    for (let k = TREE_TIERS - 1; k > 0; k--) if (y >= TIER_Y[k]) return k;
+    return 0;
+  }
+
+  // Bán kính bề mặt ngoài tại cao độ y (răng cưa: rộng ở mép dưới mỗi tầng, hẹp lại ở phía trên)
   function getTreeRadiusAt(y) {
-    const baseCone = Math.pow(1 - y, 0.86) * 1.08 + 0.035;
-    const tierWave = Math.sin(y * Math.PI * 11) * 0.055 * (1 - y * 0.7);
-    return Math.max(0.03, baseCone + tierWave);
+    const k = tierIndexAt(y);
+    const y0 = TIER_Y[k];
+    const u = clamp((y - y0) / (TIER_Y[k + 1] - y0), 0, 1);
+    const inset = k === TREE_TIERS - 1 ? 0.95 : TREE_HEM_INSET;
+    return Math.max(0.02, treeCone(y0) * (1 - inset * Math.pow(u, 1.1)));
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Một cành thông: đường cong rủ từ thân ra mép tầng + mảng lá + các sợi kim lá
+  function buildFrond(theta, tipR, tipY, rootY, halfW, rand, sortBias) {
+    const SAMPLES = 8;
+    const T0 = 0.3;
+    const rootR = 0.03;
+    const ctrlR = tipR * 0.84;
+    const ctrlY = tipY + (rootY - tipY) * 0.8;
+    const sway = (rand() - 0.5) * 0.14;
+
+    const C = [];
+    for (let i = 0; i <= SAMPLES; i++) {
+      const s = i / SAMPLES;
+      const t = T0 + (1 - T0) * s;
+      const q = 1 - t;
+      const r = q * q * rootR + 2 * q * t * ctrlR + t * t * tipR;
+      const y = q * q * rootY + 2 * q * t * ctrlY + t * t * tipY;
+      const a = theta + sway * s;
+      C.push({
+        x: Math.sin(a) * r, y, z: Math.cos(a) * r,
+        rx: Math.sin(a), rz: Math.cos(a),      // hướng xuyên tâm
+        tx: Math.cos(a), tz: -Math.sin(a),     // hướng tiếp tuyến
+        w: halfW * (0.4 + 0.6 * s)
+      });
+    }
+
+    const poly = [];
+    for (const c of C) poly.push(c.x + c.tx * c.w, c.y, c.z + c.tz * c.w);
+    const last = C[SAMPLES];
+    poly.push(last.x + last.rx * 0.022, last.y - 0.014, last.z + last.rz * 0.022);
+    for (let i = SAMPLES; i >= 0; i--) {
+      const c = C[i];
+      poly.push(c.x - c.tx * c.w, c.y, c.z - c.tz * c.w);
+    }
+
+    const needles = [];
+    for (let i = 2; i <= SAMPLES; i++) {
+      const c = C[i];
+      for (const side of [-1, 1]) {
+        const len = 0.03 + rand() * 0.026;
+        const sw = 0.5 + rand() * 0.45;
+        const fw = 0.45 + rand() * 0.4;
+        const sx = c.x + c.tx * side * c.w * (0.15 + rand() * 0.45);
+        const sz = c.z + c.tz * side * c.w * (0.15 + rand() * 0.45);
+        needles.push(
+          sx, c.y, sz,
+          sx + (c.tx * side * sw + c.rx * fw) * len,
+          c.y - len * (0.3 + rand() * 0.35),
+          sz + (c.tz * side * sw + c.rz * fw) * len
+        );
+      }
+    }
+    for (const ang of [-0.75, 0, 0.75]) {
+      const len = 0.05;
+      needles.push(
+        last.x, last.y, last.z,
+        last.x + (last.rx * Math.cos(ang) + last.tx * Math.sin(ang)) * len,
+        last.y - len * 0.5,
+        last.z + (last.rz * Math.cos(ang) + last.tz * Math.sin(ang)) * len
+      );
+    }
+
+    const mid = C[Math.floor(SAMPLES * 0.55)];
+    const roll = rand();
+    const frond = {
+      theta,
+      sortBias,
+      tone: roll < 0.22 ? -1 : roll > 0.78 ? 1 : 0,
+      mx: mid.x, my: mid.y, mz: mid.z,
+      poly: new Float32Array(poly),
+      needles: new Float32Array(needles),
+      item: { kind: 'frond', rz: 0, src: null }
+    };
+    frond.item.src = frond;
+    return frond;
   }
 
   function buildTreeGeometry() {
-    const foliageClusters = [];
-    const snowTufts = [];
-    const garlandBulbs = [];
+    const rand = mulberry32(20261201);
+    const fronds = [];
     const guideSpots = [];
 
-    const tiers = 14;
-    for (let tier = 0; tier < tiers; tier++) {
-      const y = 0.05 + (tier / (tiers - 1)) * 0.91;
-      const tierR = getTreeRadiusAt(y);
-      const count = Math.max(6, Math.round(28 * (1 - y * 0.76)));
+    for (let k = 0; k < TREE_TIERS; k++) {
+      const y0 = TIER_Y[k];
+      const span = TIER_Y[k + 1] - y0;
+      const R = treeCone(y0);
+      const count = clamp(Math.round((TWO_PI * R) / 0.082), 5, 40);
 
-      for (let i = 0; i < count; i++) {
-        const jitter = ((tier * 1.618 + i * 0.37) % 1) * 0.18;
-        const theta = (i / count) * TWO_PI + tier * 0.45 + jitter;
-        const r = tierR * (0.86 + ((i * 7 + tier * 3) % 5) * 0.045);
-        const yJitter = (((i * 13 + tier) % 7) - 3) * 0.0045;
-        const size = (0.145 - y * 0.075) * (0.9 + ((i + tier) % 4) * 0.07);
-        const shade = ((i * 11 + tier * 5) % 10) / 10;
-
-        foliageClusters.push({
-          x: Math.sin(theta) * r,
-          y: clamp(y + yJitter, 0.03, 0.97),
-          z: Math.cos(theta) * r,
-          theta,
-          size,
-          shade
-        });
-
-        if (tier >= 1 && tier <= 12 && i % 3 === 0) {
-          guideSpots.push({
-            y: clamp(y + yJitter, 0.08, 0.92),
-            theta: normalizeAngle(theta + 0.12)
-          });
-        }
-
-        if ((i + tier) % 4 === 0 && tier < tiers - 1) {
-          const sr = r * 1.03;
-          snowTufts.push({
-            x: Math.sin(theta) * sr,
-            y: clamp(y + yJitter + 0.012, 0.04, 0.96),
-            z: Math.cos(theta) * sr,
-            size: size * 0.56
-          });
+      // 2 lớp cành mỗi tầng: lớp ngoài tạo mép tầng, lớp trong (so le) lấp khoảng hở
+      for (let layer = 0; layer < 2; layer++) {
+        const rScale = layer === 0 ? 1 : 0.88;
+        const yTip = y0 + (layer === 0 ? 0 : span * 0.32);
+        for (let i = 0; i < count; i++) {
+          const theta = ((i + (layer ? 0.5 : 0)) / count) * TWO_PI + k * 0.7 + (rand() - 0.5) * 0.12;
+          const tipR = R * rScale * (0.94 + rand() * 0.1);
+          const tipY = yTip + (rand() - 0.5) * 0.012;
+          const rootY = Math.min(tipY + span * 1.65, TREE_APEX_Y - 0.01);
+          const halfW = clamp(0.74 * (TWO_PI * tipR) / count, 0.018, 0.075);
+          fronds.push(buildFrond(theta, tipR, tipY, rootY, halfW, rand, k * 0.06 - (layer ? 0.02 : 0)));
         }
       }
-    }
 
-    const bulbColors = ['#fde047', '#fb7185', '#38bdf8', '#4ade80', '#f97316'];
-    const strands = 2;
-    const bulbsPerStrand = 68;
-    for (let s = 0; s < strands; s++) {
-      const phaseOffset = s * Math.PI;
-      for (let b = 0; b < bulbsPerStrand; b++) {
-        const frac = b / (bulbsPerStrand - 1);
-        const y = 0.07 + frac * 0.87;
-        const theta = frac * TWO_PI * 3.4 + phaseOffset;
-        const r = getTreeRadiusAt(y) * 1.045;
-        garlandBulbs.push({
-          x: Math.sin(theta) * r,
-          y,
-          z: Math.cos(theta) * r,
-          color: bulbColors[(b + s * 2) % bulbColors.length],
-          phase: b * 0.45 + s * 1.7
+      const spots = Math.max(3, Math.round(count / 3));
+      for (let i = 0; i < spots; i++) {
+        guideSpots.push({
+          y: clamp(y0 + span * 0.42, 0.08, 0.92),
+          theta: normalizeAngle((i / spots) * TWO_PI + k * 0.7 + 0.2)
         });
       }
     }
 
+    // Dây trang trí quấn quanh cây: chuỗi hạt vàng + chuỗi quả mọng đỏ
+    const garland = [];
+    const strands = [
+      { count: 170, turns: 4.6, phase: 0, kind: 'bead', color: '#f5c542', hi: '#fff3b0', size: 2.9, rScale: 0.95, cluster: 1 },
+      { count: 120, turns: 4.6, phase: Math.PI * 0.9, kind: 'berry', color: '#b3121f', hi: '#ff9a9a', size: 3.3, rScale: 0.97, cluster: 3 }
+    ];
+    for (const st of strands) {
+      for (let b = 0; b < st.count; b++) {
+        const frac = b / (st.count - 1);
+        for (let c = 0; c < st.cluster; c++) {
+          const y = clamp(0.08 + frac * 0.86 + (st.cluster > 1 ? (rand() - 0.5) * 0.022 : 0), 0.06, 0.95);
+          const theta = st.phase + frac * TWO_PI * st.turns + (st.cluster > 1 ? (rand() - 0.5) * 0.06 : 0);
+          const r = treeCone(y) * st.rScale;
+          const g = {
+            x: Math.sin(theta) * r, y, z: Math.cos(theta) * r,
+            bias: 0.06 * (tierIndexAt(y) + 1) + 0.02,
+            color: st.color, hi: st.hi, size: st.size * (0.85 + rand() * 0.3),
+            item: { kind: st.kind, rz: 0, sx: 0, sy: 0, persp: 1, src: null }
+          };
+          g.item.src = g;
+          garland.push(g);
+        }
+      }
+    }
+
+    // Đèn đom đóm ánh sáng ấm rải trên tán lá
+    const lights = [];
+    for (let i = 0; i < 360; i++) {
+      const y = 0.07 + rand() * 0.88;
+      const theta = rand() * TWO_PI;
+      const r = getTreeRadiusAt(y) * (0.72 + rand() * 0.26);
+      const l = {
+        x: Math.sin(theta) * r, y, z: Math.cos(theta) * r,
+        bias: 0.06 * tierIndexAt(y) + 0.012,
+        color: rand() < 0.88 ? '#fff1b8' : '#ffc857',
+        phase: rand() * TWO_PI,
+        size: 1.5 + rand() * 0.9,
+        item: { kind: 'light', rz: 0, sx: 0, sy: 0, persp: 1, src: null }
+      };
+      l.item.src = l;
+      lights.push(l);
+    }
+
+    // Hộp quà đặt quanh gốc (nằm ngoài mép tầng thấp nhất)
     const gifts = [
-      { angle: 0.45, dist: 0.52, w: 0.24, h: 0.18, d: 0.24, box: '#dc2626', ribbon: '#facc15' },
-      { angle: 1.95, dist: 0.56, w: 0.28, h: 0.15, d: 0.22, box: '#059669', ribbon: '#f8fafc' },
-      { angle: 3.55, dist: 0.50, w: 0.22, h: 0.21, d: 0.22, box: '#2563eb', ribbon: '#fde047' },
-      { angle: 5.05, dist: 0.55, w: 0.25, h: 0.16, d: 0.25, box: '#d97706', ribbon: '#ffffff' }
+      { angle: 0.45, dist: 0.70, w: 0.24, h: 0.18, d: 0.24, box: '#dc2626', ribbon: '#facc15' },
+      { angle: 1.95, dist: 0.74, w: 0.28, h: 0.15, d: 0.22, box: '#059669', ribbon: '#f8fafc' },
+      { angle: 3.55, dist: 0.68, w: 0.22, h: 0.21, d: 0.22, box: '#2563eb', ribbon: '#fde047' },
+      { angle: 5.05, dist: 0.73, w: 0.25, h: 0.16, d: 0.25, box: '#d97706', ribbon: '#ffffff' }
     ];
 
     const snowflakes = Array.from({ length: 55 }, (_, i) => ({
@@ -478,10 +606,25 @@
       drift: i * 0.7
     }));
 
-    return { foliageClusters, snowTufts, garlandBulbs, gifts, guideSpots, snowflakes };
+    return { fronds, garland, lights, gifts, guideSpots, snowflakes };
   }
 
   const TREE_GEO = buildTreeGeometry();
+
+  const TREE_PALETTE = {
+    dark: {
+      core: '#03160a',
+      fill:   ['#041a0c', '#062a13', '#083a1a', '#0b4a22', '#0f5a2a'],
+      needle: ['#0b3d1c', '#0f5226', '#146a30', '#1b823b', '#23984a'],
+      tip:    ['#1b5a2c', '#2b7a3a', '#47983f', '#6bb04a', '#93c957']
+    },
+    light: {
+      core: '#082a14',
+      fill:   ['#0a2f16', '#0e3f1d', '#134f25', '#18622d', '#1e7636'],
+      needle: ['#125e29', '#17742f', '#1d8c3a', '#27a346', '#34ba54'],
+      tip:    ['#34883a', '#4ca64a', '#6dbf58', '#93d466', '#b9e883']
+    }
+  };
 
   /* --------------------------------------------------------------------------
    * 4. ENGINE KẾT XUẤT 3D & TƯƠNG TÁC CANVAS
@@ -529,6 +672,154 @@
       rz,
       persp
     };
+  }
+
+  /* Phép chiếu nhanh: thiết lập 1 lần mỗi khung hình rồi gọi projectInto() cho hàng nghìn điểm */
+  const proj = { sx: 0, sy: 0, rz: 0, persp: 1 };
+  let _cosY = 1, _sinY = 0, _scale = 1, _cx = 0, _cy = 0, _camY = 0;
+
+  function setProjection(yaw, scalePx, centerX, centerY, camY) {
+    _cosY = Math.cos(yaw);
+    _sinY = Math.sin(yaw);
+    _scale = scalePx;
+    _cx = centerX;
+    _cy = centerY;
+    _camY = camY;
+  }
+
+  function projectInto(x, y, z) {
+    const rx = x * _cosY + z * _sinY;
+    const rz = -x * _sinY + z * _cosY;
+    const persp = camera.focal / Math.max(0.8, camera.focal - rz);
+    proj.sx = _cx + rx * _scale * persp;
+    proj.sy = _cy - (y - _camY) * _scale * persp;
+    proj.rz = rz;
+    proj.persp = persp;
+    return proj;
+  }
+
+  const NEEDLE_BUF = new Float32Array(4 * 40);
+  const CORE_STEPS = 72;
+  const CORE_L = new Float32Array(CORE_STEPS + 1);
+  const CORE_R = new Float32Array(CORE_STEPS + 1);
+  const CORE_Y = new Float32Array(CORE_STEPS + 1);
+
+  // Lõi tối bên trong tán lá: tạo chiều sâu, không để lộ khoảng trống giữa các cành
+  function drawTreeCore(pal) {
+    const yBot = TREE_BASE_Y + 0.01;
+    const yTop = TREE_APEX_Y - 0.01;
+    for (let i = 0; i <= CORE_STEPS; i++) {
+      const y = yBot + (i / CORE_STEPS) * (yTop - yBot);
+      const p = projectInto(0, y, 0);
+      const half = getTreeRadiusAt(y) * 0.82 * _scale * p.persp;
+      CORE_L[i] = p.sx - half;
+      CORE_R[i] = p.sx + half;
+      CORE_Y[i] = p.sy;
+    }
+    ctx.beginPath();
+    ctx.moveTo(CORE_L[0], CORE_Y[0]);
+    for (let i = 1; i <= CORE_STEPS; i++) ctx.lineTo(CORE_L[i], CORE_Y[i]);
+    for (let i = CORE_STEPS; i >= 0; i--) ctx.lineTo(CORE_R[i], CORE_Y[i]);
+    ctx.closePath();
+    ctx.fillStyle = pal.core;
+    ctx.fill();
+  }
+
+  // Chân đế bọc vải nhung đỏ ở gốc cây
+  function drawTreeStand(yaw) {
+    const top = projectInto(0, 0.035, 0);
+    const topSx = top.sx, topSy = top.sy, topP = top.persp;
+    const bot = projectInto(0, -0.14, 0);
+    const botSx = bot.sx, botSy = bot.sy, botP = bot.persp;
+
+    const rxT = 0.2 * _scale * topP;
+    const rxB = 0.23 * _scale * botP;
+    const ryT = rxT * 0.26;
+    const ryB = rxB * 0.26;
+
+    const g = ctx.createLinearGradient(botSx - rxB, 0, botSx + rxB, 0);
+    g.addColorStop(0, '#3b060d');
+    g.addColorStop(0.3, '#8a1623');
+    g.addColorStop(0.55, '#6e101b');
+    g.addColorStop(1, '#2f040a');
+
+    ctx.beginPath();
+    ctx.moveTo(topSx - rxT, topSy);
+    ctx.lineTo(botSx - rxB, botSy);
+    ctx.ellipse(botSx, botSy, rxB, ryB, 0, Math.PI, 0, true);
+    ctx.lineTo(topSx + rxT, topSy);
+    ctx.ellipse(topSx, topSy, rxT, ryT, 0, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(25, 2, 6, 0.38)';
+    ctx.lineWidth = 1.4;
+    for (let r = 0; r < 12; r++) {
+      const ang = normalizeAngle((r / 12) * TWO_PI + yaw);
+      if (Math.cos(ang) > -0.1) {
+        const off = Math.sin(ang);
+        ctx.beginPath();
+        ctx.moveTo(topSx + off * rxT, topSy + ryT * Math.cos(ang));
+        ctx.lineTo(botSx + off * rxB, botSy + ryB * Math.cos(ang));
+        ctx.stroke();
+      }
+    }
+
+    ctx.beginPath();
+    ctx.ellipse(topSx, topSy, rxT, ryT, 0, 0, TWO_PI);
+    ctx.fillStyle = '#2a0409';
+    ctx.fill();
+  }
+
+  // Một cành thông: mảng lá tối + kim lá sáng hơn, đổi sắc theo hướng ánh sáng
+  function drawFrond(f, pal, yaw) {
+    const light = Math.cos(f.theta + yaw + 0.45);
+    const lvl = clamp(Math.floor((light + 1) * 0.5 * 3.999) + f.tone + 1, 0, 4);
+
+    const poly = f.poly;
+    const n = poly.length / 3;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const p = projectInto(poly[i * 3], poly[i * 3 + 1], poly[i * 3 + 2]);
+      if (i === 0) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = pal.fill[lvl];
+    ctx.fill();
+
+    const nd = f.needles;
+    const m = nd.length / 6;
+    let persp = 1;
+    for (let j = 0; j < m; j++) {
+      const a = projectInto(nd[j * 6], nd[j * 6 + 1], nd[j * 6 + 2]);
+      NEEDLE_BUF[j * 4] = a.sx;
+      NEEDLE_BUF[j * 4 + 1] = a.sy;
+      persp = a.persp;
+      const b = projectInto(nd[j * 6 + 3], nd[j * 6 + 4], nd[j * 6 + 5]);
+      NEEDLE_BUF[j * 4 + 2] = b.sx;
+      NEEDLE_BUF[j * 4 + 3] = b.sy;
+    }
+
+    ctx.lineWidth = Math.max(1, 2.1 * persp);
+    ctx.strokeStyle = pal.needle[lvl];
+    ctx.beginPath();
+    for (let j = 0; j < m; j++) {
+      if (j % 3 === 0) continue;
+      ctx.moveTo(NEEDLE_BUF[j * 4], NEEDLE_BUF[j * 4 + 1]);
+      ctx.lineTo(NEEDLE_BUF[j * 4 + 2], NEEDLE_BUF[j * 4 + 3]);
+    }
+    ctx.stroke();
+
+    ctx.lineWidth = Math.max(0.8, 1.2 * persp);
+    ctx.strokeStyle = pal.tip[lvl];
+    ctx.beginPath();
+    for (let j = 0; j < m; j += 3) {
+      ctx.moveTo(NEEDLE_BUF[j * 4], NEEDLE_BUF[j * 4 + 1]);
+      ctx.lineTo(NEEDLE_BUF[j * 4 + 2], NEEDLE_BUF[j * 4 + 3]);
+    }
+    ctx.stroke();
   }
 
   function hitTestTreeFoliage(px, py) {
@@ -579,15 +870,16 @@
 
   function drawStar3D(cx, cy, outerR, innerR, yaw, isDark) {
     const points = 5;
-    const rotWobble = Math.cos(yaw * 2) * 0.14;
-    const scaleX = 0.78 + Math.abs(Math.cos(yaw)) * 0.22;
+    const rotWobble = Math.cos(yaw * 2) * 0.1;
+    const scaleX = 0.8 + Math.abs(Math.cos(yaw)) * 0.2;
+    const tones = ['#a8690f', '#dfa51f', '#ffe27a', '#fff6bf'];
 
     ctx.save();
     ctx.translate(cx, cy);
 
     const glow = ctx.createRadialGradient(0, 0, innerR * 0.2, 0, 0, outerR * 2.2);
-    glow.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
-    glow.addColorStop(0.45, 'rgba(250, 204, 21, 0.28)');
+    glow.addColorStop(0, 'rgba(254, 240, 138, 0.8)');
+    glow.addColorStop(0.45, 'rgba(250, 204, 21, 0.24)');
     glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
@@ -597,6 +889,7 @@
     ctx.scale(scaleX, 1);
     ctx.rotate(rotWobble);
 
+    // 10 mặt phẳng ánh kim, xen kẽ sáng/tối tạo cảm giác ngôi sao vàng khối 3D
     for (let i = 0; i < points * 2; i++) {
       const a1 = (i * Math.PI) / points - Math.PI / 2;
       const a2 = ((i + 1) * Math.PI) / points - Math.PI / 2;
@@ -609,12 +902,40 @@
       ctx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
       ctx.closePath();
 
-      const facetLight = Math.cos(a1 + yaw);
-      ctx.fillStyle = facetLight > 0 ? '#fef08a' : (isDark ? '#eab308' : '#f59e0b');
+      const lit = Math.cos(a1 + yaw * 0.7 - 0.6);
+      const base = lit > 0.35 ? 2 : lit > -0.3 ? 1 : 0;
+      ctx.fillStyle = tones[clamp(base + (i % 2 === 0 ? 1 : 0), 0, 3)];
       ctx.fill();
     }
 
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const a = (i * Math.PI) / points - Math.PI / 2;
+      const r = i % 2 === 0 ? outerR : innerR;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(122, 76, 8, 0.8)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
     ctx.restore();
+
+    // Cụm quả mọng đỏ ở chân ngôi sao
+    for (const dx of [-0.34, 0.34]) {
+      const bx = cx + dx * outerR;
+      const by = cy + outerR * 0.98;
+      const br = outerR * 0.13;
+      ctx.fillStyle = '#b3121f';
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, TWO_PI);
+      ctx.fill();
+      ctx.fillStyle = '#ff9a9a';
+      ctx.beginPath();
+      ctx.arc(bx - br * 0.3, by - br * 0.3, br * 0.38, 0, TWO_PI);
+      ctx.fill();
+    }
   }
 
   function drawOrnamentItem(ctx, sx, sy, r, styleObj, isHighlighted, isHovered) {
@@ -727,77 +1048,38 @@
     ctx.ellipse(groundProj.sx, groundProj.sy, groundRx, groundRy, 0, 0, TWO_PI);
     ctx.fill();
 
-    const trunkTop = project3D(0, 0.12, 0, camera.yaw, scalePx, centerX, centerY, camY);
-    const trunkBot = project3D(0, -0.14, 0, camera.yaw, scalePx, centerX, centerY, camY);
-    const trunkHalfW = 0.105 * scalePx * trunkBot.persp;
+    setProjection(camera.yaw, scalePx, centerX, centerY, camY);
+    const pal = isDark ? TREE_PALETTE.dark : TREE_PALETTE.light;
 
-    const trunkGrad = ctx.createLinearGradient(trunkBot.sx - trunkHalfW, 0, trunkBot.sx + trunkHalfW, 0);
-    trunkGrad.addColorStop(0, '#3e2214');
-    trunkGrad.addColorStop(0.35, '#6b3e26');
-    trunkGrad.addColorStop(0.75, '#4a2818');
-    trunkGrad.addColorStop(1, '#29150c');
-    ctx.fillStyle = trunkGrad;
-    ctx.beginPath();
-    ctx.moveTo(trunkTop.sx - trunkHalfW * 0.82, trunkTop.sy);
-    ctx.lineTo(trunkTop.sx + trunkHalfW * 0.82, trunkTop.sy);
-    ctx.lineTo(trunkBot.sx + trunkHalfW, trunkBot.sy);
-    ctx.lineTo(trunkBot.sx - trunkHalfW, trunkBot.sy);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(24, 12, 6, 0.45)';
-    ctx.lineWidth = 1.5;
-    for (let r = 0; r < 10; r++) {
-      const ang = normalizeAngle((r / 10) * TWO_PI + camera.yaw);
-      if (Math.cos(ang) > -0.15) {
-        const offsetNorm = Math.sin(ang);
-        ctx.beginPath();
-        ctx.moveTo(trunkTop.sx + offsetNorm * trunkHalfW * 0.78, trunkTop.sy);
-        ctx.lineTo(trunkBot.sx + offsetNorm * trunkHalfW * 0.95, trunkBot.sy);
-        ctx.stroke();
-      }
-    }
+    drawTreeStand(camera.yaw);
+    drawTreeCore(pal);
 
     const renderList = [];
 
-    for (const c of TREE_GEO.foliageClusters) {
-      const p = project3D(c.x, c.y, c.z, camera.yaw, scalePx, centerX, centerY, camY);
-      const worldAng = normalizeAngle(c.theta + camera.yaw);
-      const lightFactor = Math.cos(worldAng + 0.45);
-      renderList.push({
-        kind: 'foliage',
-        rz: p.rz,
-        sx: p.sx,
-        sy: p.sy,
-        r: c.size * scalePx * p.persp,
-        light: lightFactor,
-        shade: c.shade
-      });
+    for (const f of TREE_GEO.fronds) {
+      const p = projectInto(f.mx, f.my, f.mz);
+      f.item.rz = p.rz + f.sortBias;   // tầng trên phủ lên mép tầng dưới
+      renderList.push(f.item);
     }
 
-    for (const s of TREE_GEO.snowTufts) {
-      const p = project3D(s.x, s.y, s.z, camera.yaw, scalePx, centerX, centerY, camY);
-      renderList.push({
-        kind: 'snow',
-        rz: p.rz + 0.01,
-        sx: p.sx,
-        sy: p.sy,
-        r: s.size * scalePx * p.persp
-      });
+    for (const g of TREE_GEO.garland) {
+      const p = projectInto(g.x, g.y, g.z);
+      const it = g.item;
+      it.rz = p.rz + g.bias;
+      it.sx = p.sx;
+      it.sy = p.sy;
+      it.persp = p.persp;
+      renderList.push(it);
     }
 
-    for (const b of TREE_GEO.garlandBulbs) {
-      const p = project3D(b.x, b.y, b.z, camera.yaw, scalePx, centerX, centerY, camY);
-      const twinkle = 0.65 + 0.35 * Math.sin(timeSec * 3.4 + b.phase);
-      renderList.push({
-        kind: 'bulb',
-        rz: p.rz + 0.02,
-        sx: p.sx,
-        sy: p.sy,
-        r: 3.1 * p.persp,
-        color: b.color,
-        twinkle
-      });
+    for (const l of TREE_GEO.lights) {
+      const p = projectInto(l.x, l.y, l.z);
+      const it = l.item;
+      it.rz = p.rz + l.bias;
+      it.sx = p.sx;
+      it.sy = p.sy;
+      it.persp = p.persp;
+      renderList.push(it);
     }
 
     for (const g of TREE_GEO.gifts) {
@@ -824,7 +1106,7 @@
         if (p.rz > 0.05) {
           renderList.push({
             kind: 'guide',
-            rz: p.rz + 0.025,
+            rz: p.rz + 0.06 * (tierIndexAt(spot.y) + 1) + 0.025,
             sx: p.sx,
             sy: p.sy,
             r: 5.5 * p.persp
@@ -840,7 +1122,7 @@
       const p = project3D(ox, orn.y, oz, camera.yaw, scalePx, centerX, centerY, camY);
       renderList.push({
         kind: 'ornament',
-        rz: p.rz + 0.03,
+        rz: p.rz + 0.06 * (tierIndexAt(orn.y) + 1) + 0.03,
         sx: p.sx,
         sy: p.sy,
         r: 10.5 * p.persp,
@@ -853,52 +1135,35 @@
     const nextScreenOrnaments = [];
 
     for (const item of renderList) {
-      if (item.kind === 'foliage') {
-        const l = item.light;
-        let topCol, botCol;
-        if (l > 0.25) {
-          topCol = isDark ? '#22c55e' : '#16a34a';
-          botCol = isDark ? '#14532d' : '#15803d';
-        } else if (l > -0.25) {
-          topCol = isDark ? '#15803d' : '#15803d';
-          botCol = isDark ? '#052e16' : '#166534';
-        } else {
-          topCol = isDark ? '#0f3d22' : '#166534';
-          botCol = isDark ? '#031c0e' : '#14532d';
-        }
-
-        const g = ctx.createRadialGradient(
-          item.sx - item.r * 0.25,
-          item.sy - item.r * 0.25,
-          item.r * 0.1,
-          item.sx,
-          item.sy,
-          item.r
-        );
-        g.addColorStop(0, topCol);
-        g.addColorStop(1, botCol);
-        ctx.fillStyle = g;
+      if (item.kind === 'frond') {
+        drawFrond(item.src, pal, camera.yaw);
+      } else if (item.kind === 'bead' || item.kind === 'berry') {
+        const g = item.src;
+        const rr = g.size * item.persp;
+        ctx.fillStyle = g.color;
         ctx.beginPath();
-        ctx.arc(item.sx, item.sy, item.r, 0, TWO_PI);
+        ctx.arc(item.sx, item.sy, rr, 0, TWO_PI);
         ctx.fill();
-      } else if (item.kind === 'snow') {
-        ctx.fillStyle = isDark ? 'rgba(226, 232, 240, 0.82)' : 'rgba(255, 255, 255, 0.92)';
-        ctx.beginPath();
-        ctx.ellipse(item.sx, item.sy, item.r * 1.15, item.r * 0.65, 0, 0, TWO_PI);
-        ctx.fill();
-      } else if (item.kind === 'bulb') {
-        ctx.save();
-        ctx.globalAlpha = item.twinkle;
-        ctx.fillStyle = item.color;
-        ctx.beginPath();
-        ctx.arc(item.sx, item.sy, item.r, 0, TWO_PI);
-        ctx.fill();
-        if (item.rz > 0) {
-          ctx.globalAlpha = item.twinkle * 0.35;
+        if (item.rz > -0.05) {
+          ctx.fillStyle = g.hi;
           ctx.beginPath();
-          ctx.arc(item.sx, item.sy, item.r * 2.4, 0, TWO_PI);
+          ctx.arc(item.sx - rr * 0.3, item.sy - rr * 0.3, rr * 0.38, 0, TWO_PI);
           ctx.fill();
         }
+      } else if (item.kind === 'light') {
+        const g = item.src;
+        const tw = (0.6 + 0.4 * Math.sin(timeSec * 2.6 + g.phase)) * (item.rz > 0 ? 1 : 0.55);
+        const rr = g.size * item.persp;
+        ctx.save();
+        ctx.fillStyle = g.color;
+        ctx.globalAlpha = tw * 0.26;
+        ctx.beginPath();
+        ctx.arc(item.sx, item.sy, rr * 3.4, 0, TWO_PI);
+        ctx.fill();
+        ctx.globalAlpha = tw;
+        ctx.beginPath();
+        ctx.arc(item.sx, item.sy, rr, 0, TWO_PI);
+        ctx.fill();
         ctx.restore();
       } else if (item.kind === 'gift') {
         ctx.save();
@@ -941,8 +1206,8 @@
 
     screenOrnaments = nextScreenOrnaments;
 
-    const apexProj = project3D(0, 1.02, 0, camera.yaw, scalePx, centerX, centerY, camY);
-    drawStar3D(apexProj.sx, apexProj.sy, 24 * apexProj.persp, 10.5 * apexProj.persp, camera.yaw, isDark);
+    const apexProj = project3D(0, 1.05, 0, camera.yaw, scalePx, centerX, centerY, camY);
+    drawStar3D(apexProj.sx, apexProj.sy, 22 * apexProj.persp, 9.5 * apexProj.persp, camera.yaw, isDark);
 
     const deg = Math.round((normalizeAngle(camera.yaw) * 180) / Math.PI);
     const pct = Math.round(camera.panY * 100);
