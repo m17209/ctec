@@ -1,5 +1,7 @@
 /* ===== PORTAL — trang cổng vào (Workspace / Workshop) ===== */
 :root {
+  --ctec-fade: var(--ctec-surface, #ffffff); /* màu nền mà dải gradient hòa vào (light/dark tự đổi theo --ctec-surface) */
+  --portal-fade-h: clamp(5rem, 10vw, 8rem);
   --portal-card-bg: rgba(255, 255, 255, 0.9);
   --portal-shade-top: rgba(2, 6, 23, 0.5);
   --portal-shade-bottom: rgba(2, 6, 23, 0.78);
@@ -19,7 +21,7 @@ html.dark {
   align-items: center;
   justify-content: center;
   gap: clamp(1.5rem, 4vw, 2.5rem);
-  padding: clamp(1.75rem, 5vw, 3.5rem) 1.25rem clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1.75rem, 5vw, 3.5rem) 1.25rem var(--portal-fade-h);
   overflow: hidden;
 }
 
@@ -36,7 +38,8 @@ html.dark {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 62%;
+  object-position: 50% 0; /* bám mép trên */
+  transform-origin: 50% 0;
   transform: scale(1);
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   animation: portal-bg-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -48,12 +51,17 @@ html.dark {
     radial-gradient(ellipse at 50% 45%, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.35) 100%),
     linear-gradient(180deg, var(--portal-shade-top) 0%, var(--portal-shade-bottom) 100%);
 }
-/* Light mode: đáy lớp phủ chuyển dần sang màu nền (màu footer) để liền mạch; dark mode giữ nguyên */
-html:not(.dark) .portal-bg-shade {
-  background:
-    linear-gradient(180deg, transparent 80%, var(--ctec-surface) 100%),
-    radial-gradient(ellipse at 50% 45%, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.35) 100%),
-    linear-gradient(180deg, var(--portal-shade-top) 0%, var(--portal-shade-bottom) 100%);
+/* Dải gradient đáy ảnh: trong suốt → màu nền (--ctec-fade), dùng cho cả light và dark */
+.portal-bg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: var(--portal-fade-h);
+  background: linear-gradient(180deg,transparent 0%,var(--ctec-fade) 100%);
+  background: linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--ctec-fade) 4%,transparent) 12.5%,color-mix(in srgb,var(--ctec-fade) 16%,transparent) 25%,color-mix(in srgb,var(--ctec-fade) 32%,transparent) 37.5%,color-mix(in srgb,var(--ctec-fade) 50%,transparent) 50%,color-mix(in srgb,var(--ctec-fade) 68%,transparent) 62.5%,color-mix(in srgb,var(--ctec-fade) 84%,transparent) 75%,color-mix(in srgb,var(--ctec-fade) 96%,transparent) 87.5%,var(--ctec-fade) 100%);
+  pointer-events: none;
 }
 .portal-main.is-leaving .portal-bg-img { transform: scale(1.08); }
 
