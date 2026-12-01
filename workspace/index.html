@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lịch trình sự kiện - CTEC</title>
+  <title>Workspace quản lý chính thức - Chau Thanh High School English Club (CTEC)</title>
   <script>
     tailwind = window.tailwind || {};
     tailwind.config = { darkMode: 'class' };
@@ -17,458 +17,292 @@
       document.documentElement.lang = l ? l[1] : 'vi';
     })();
   </script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/ctec-core.css">
-  <style>
-    /* ===== Calendar Grid (Co giãn tỷ lệ theo kích thước không gian hiển thị) ===== */
-    .cal-container {
-      container-type: inline-size;
-      width: 100%;
-    }
-
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: clamp(2px, 1.3cqw, 6px);
-      width: 100%;
-    }
-
-    .cal-header-cell {
-      min-width: 0;
-      text-align: center;
-      font-size: clamp(0.6rem, 2.3cqw, 0.72rem);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: clamp(0.01em, 0.2cqw, 0.06em);
-      padding: clamp(4px, 1.6cqw, 8px) 0;
-      color: var(--ctec-text-muted);
-      border-bottom: 2px solid var(--ctec-border);
-    }
-
-    .cal-day {
-      position: relative;
-      width: 100%;
-      min-width: 0;
-      min-height: 0;
-      aspect-ratio: 1 / 1;
-      border-radius: clamp(0.42rem, 2.2cqw, 0.75rem);
-      border: 1px solid var(--ctec-border);
-      background-color: var(--ctec-surface);
-      color: var(--ctec-text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(1px, 0.7cqw, 3px);
-      padding: clamp(1px, 0.9cqw, 4px);
-      cursor: pointer;
-      user-select: none;
-      overflow: hidden;
-      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .cal-day:hover:not(.is-outside) {
-      border-color: #f59e0b;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px -4px rgba(245, 158, 11, 0.25);
-    }
-
-    .cal-day.is-outside {
-      opacity: 0.34;
-      background-color: var(--ctec-surface-muted);
-      cursor: default;
-    }
-
-    .cal-day.is-today:not(.is-selected) {
-      border-color: #6366f1;
-      box-shadow: inset 0 0 0 1.5px rgba(99, 102, 241, 0.45);
-    }
-
-    .cal-day.has-event:not(.is-selected):not(.is-outside) {
-      background-color: rgba(245, 158, 11, 0.09);
-      border-color: rgba(245, 158, 11, 0.48);
-    }
-
-    html.dark .cal-day.has-event:not(.is-selected):not(.is-outside) {
-      background-color: rgba(245, 158, 11, 0.16);
-      border-color: rgba(251, 191, 36, 0.45);
-    }
-
-    .cal-day.is-selected {
-      background: linear-gradient(135deg, #0b1324 0%, #1e1b4b 100%) !important;
-      border-color: #4f46e5 !important;
-      color: #ffffff !important;
-      box-shadow: 0 8px 18px -6px rgba(30, 27, 75, 0.55);
-    }
-
-    html.dark .cal-day.is-selected {
-      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
-      border-color: #fbbf24 !important;
-      color: #ffffff !important;
-    }
-
-    .cal-day-num {
-      font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
-      font-size: clamp(0.7rem, 3.1cqw, 0.9rem);
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .cal-event-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(1.5px, 0.6cqw, 3px);
-      height: clamp(4px, 1.3cqw, 6px);
-    }
-
-    .cal-event-dot {
-      width: clamp(3.5px, 1.1cqw, 5px);
-      height: clamp(3.5px, 1.1cqw, 5px);
-      border-radius: 9999px;
-      background-color: #f59e0b;
-    }
-
-    .cal-day.is-selected .cal-event-dot {
-      background-color: #fde68a;
-    }
-
-    /* ===== Event Cards (Upcoming & Detail) ===== */
-    .ctec-event-card {
-      background-color: rgba(248, 250, 252, 0.7);
-      border: 1px solid #e2e8f0;
-      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    button.ctec-event-card:hover {
-      border-color: #fbbf24;
-      background-color: #f8fafc;
-    }
-
-    .ctec-event-card.is-selected {
-      background-color: rgba(238, 242, 255, 0.7);
-      border-color: #818cf8;
-    }
-
-    .ctec-event-card-title {
-      color: #0f172a;
-    }
-
-    .ctec-event-card-desc {
-      color: #64748b;
-    }
-
-    .ctec-event-date-pill {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      color: #334155;
-    }
-
-    html.dark .ctec-event-card {
-      background-color: rgba(30, 41, 59, 0.8);
-      border-color: rgba(51, 65, 85, 0.8);
-    }
-
-    html.dark button.ctec-event-card:hover {
-      background-color: #1e293b;
-      border-color: rgba(251, 191, 36, 0.8);
-    }
-
-    html.dark .ctec-event-card.is-selected {
-      background-color: rgba(30, 27, 75, 0.75);
-      border-color: rgba(129, 140, 248, 0.8);
-      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.25);
-    }
-
-    html.dark .ctec-event-card-title {
-      color: #f1f5f9;
-    }
-
-    html.dark .ctec-event-card-desc {
-      color: #94a3b8;
-    }
-
-    html.dark .ctec-event-date-pill {
-      background-color: #0f172a;
-      border-color: #334155;
-      color: #e2e8f0;
-    }
-
-    /* ===== Event Detail Description (Xuống dòng + Tối đa 15 dòng + Slider trượt) ===== */
-    .ctec-event-desc-scroll {
-      line-height: 1.625;
-      max-height: calc(15 * 1.625em);
-      overflow-y: auto;
-      overflow-x: hidden;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      touch-action: pan-y;
-      scrollbar-width: thin;
-      scrollbar-color: #94a3b8 rgba(226, 232, 240, 0.65);
-    }
-
-    .ctec-event-desc-scroll.is-scrollable {
-      padding-right: 8px;
-    }
-
-    .ctec-event-desc-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .ctec-event-desc-scroll::-webkit-scrollbar-track {
-      background: rgba(226, 232, 240, 0.65);
-      border-radius: 9999px;
-    }
-
-    .ctec-event-desc-scroll::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 9999px;
-    }
-
-    .ctec-event-desc-scroll::-webkit-scrollbar-thumb:hover {
-      background: #f59e0b;
-    }
-
-    html.dark .ctec-event-desc-scroll {
-      scrollbar-color: #475569 rgba(15, 23, 42, 0.65);
-    }
-
-    html.dark .ctec-event-desc-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.65);
-    }
-
-    html.dark .ctec-event-desc-scroll::-webkit-scrollbar-thumb {
-      background: #475569;
-    }
-
-    html.dark .ctec-event-desc-scroll::-webkit-scrollbar-thumb:hover {
-      background: #fbbf24;
-    }
-  </style>
+  <link rel="stylesheet" href="./assets/ctec-core.css">
+  <link rel="stylesheet" href="./assets/ctec-hero.css">
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="ctec-skin min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
     <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về trang chủ CTEC" aria-label="CTEC Workspace - Event Schedule">
-        <span class="ctec-brand-logo">
-          <img src="../assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
-        </span>
-        <span class="ctec-brand-text-wrap">
-          <span class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC Workspace</span>
-          <span class="text-[10px] font-medium text-amber-300 tracking-wide leading-tight">Event Schedule</span>
-        </span>
-      </a>
-
-      <div class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="reloadBtn" type="button" onclick="refreshEventsData()"
-                class="ctec-nav-btn px-2.5 sm:px-3 py-1.5 bg-slate-800/90 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed text-slate-200 hover:text-white text-xs font-semibold rounded-lg border border-slate-700/80 shadow-sm transition flex items-center gap-1.5 cursor-pointer"
-                data-i18n-title="syncTitle" title="Đồng bộ lịch sự kiện mới nhất">
-          <i id="reloadIcon" class="fa-solid fa-rotate-right text-[11px]"></i>
-          <span class="ctec-btn-label-full" data-i18n="refreshFull">Làm mới dữ liệu</span>
-          <span class="ctec-btn-label-short" data-i18n="refreshShort">ĐỒNG BỘ</span>
-        </button>
-        <a href="../../setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
-          <i class="fa-solid fa-gear"></i>
+      <div class="ctec-header-left">
+        <a href="../index.html" class="ctec-back-btn" data-ctec-back title="Quay lại trang trước" aria-label="Quay lại trang trước">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Portal CTEC" aria-label="CTEC Workspace">
+          <span class="ctec-brand-logo">
+            <img src="./assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
+          </span>
+          <span class="ctec-brand-text-wrap">
+            <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Workspace</span>
+          </span>
         </a>
       </div>
+
+      <nav aria-label="Liên kết nhanh chính" class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="../setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
+          <i class="fa-solid fa-gear"></i>
+        </a>
+      </nav>
     </div>
   </header>
 
   <div class="ctec-page-shell flex-grow flex flex-col">
-    <!-- Hero Section với bottom fade khớp --page-bg -->
-    <section class="page-hero pt-8 pb-10 sm:pt-10 sm:pb-12">
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 mb-3">
-            <i class="fa-solid fa-calendar-days text-amber-600"></i>
-            <span data-i18n="heroBadge">Lịch trình sự kiện</span>
-          </span>
-          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900" data-i18n="heroTitle">
-            Lịch trình hoạt động CTEC
-          </h1>
-          <p class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed" data-i18n="heroDesc">
-            Theo dõi các sự kiện, hoạt động và mốc thời gian quan trọng của câu lạc bộ từ tháng 8/2026 đến tháng 12/2027.
-          </p>
-        </div>
+    <!-- Hero: ảnh nền bám mép trên + dải gradient hòa vào màu nền (xem ctec-hero.css) -->
+    <div class="ctec-hero">
+      <div class="ctec-hero-media" aria-hidden="true">
+        <img src="./assets/bg-workspace-1280.jpg"
+             srcset="./assets/bg-workspace-1280.jpg 1280w, ./assets/bg-workspace.jpg 2560w"
+             sizes="100vw" width="2560" height="1280" alt="" fetchpriority="high" decoding="async">
       </div>
-    </section>
-
-    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pb-10 space-y-6">
-      <!-- Trạng thái tải / lỗi -->
-      <div id="loadingState" class="bg-white rounded-2xl border border-slate-200 py-10 text-center text-slate-500">
-        <i class="fa-solid fa-spinner fa-spin text-2xl text-amber-500 mb-2"></i>
-        <p class="text-sm font-medium" data-i18n="loadingText">Đang đồng bộ lịch sự kiện qua hệ thống CTEC...</p>
-      </div>
-
-      <div id="errorState" class="hidden bg-white rounded-2xl border border-red-200 py-8 px-4 text-center text-red-600">
-        <i class="fa-solid fa-triangle-exclamation text-2xl mb-1.5"></i>
-        <p class="text-sm font-bold" data-i18n="errorTitle">Không thể tải dữ liệu sự kiện!</p>
-        <p class="text-xs text-slate-500 mt-1" data-i18n="errorDesc">Vui lòng thử lại sau ít phút hoặc kiểm tra kết nối mạng.</p>
-      </div>
-
-      <!-- Lưới Lịch & Cột thông tin bên phải -->
-      <div id="scheduleWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Cột trái: Calendar Grid (dồn lên trên cùng) -->
-        <section class="lg:col-span-7 min-w-0 bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-4 sm:mb-5">
-            <div class="flex items-center gap-1.5 sm:gap-2">
-              <button id="prevMonthBtn" type="button" aria-label="Previous month"
-                      class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-50 hover:bg-slate-100 dark:hover:!bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
-                <i class="fa-solid fa-chevron-left text-xs"></i>
-              </button>
-
-              <!-- Wheel Picker Tháng / Năm -->
-              <div class="wheel-picker-wrap" id="monthYearWheelPicker">
-                <button type="button" class="wheel-trigger min-w-[138px] sm:min-w-[185px]" onclick="CTEC.toggleWheel('monthYearWheelPicker', event)">
-                  <span id="monthYearWheelLabel">Tháng 11 / 2026</span>
-                  <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
-                </button>
-                <div class="wheel-popover" style="left: 0; right: auto;" onclick="event.stopPropagation()">
-                  <div class="wheel-drum-viewport">
-                    <div class="wheel-center-highlight"></div>
-                    <div class="wheel-drum-list" id="monthYearDrumList"></div>
-                  </div>
-                  <div class="wheel-footer">
-                    <span data-i18n="wheelHint">Cuộn hoặc kéo để chọn</span>
-                    <button type="button" class="wheel-confirm-btn" onclick="CTEC.closeAllWheels()" data-i18n="wheelOk">OK</button>
-                  </div>
-                </div>
-              </div>
-
-              <button id="nextMonthBtn" type="button" aria-label="Next month"
-                      class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-50 hover:bg-slate-100 dark:hover:!bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
-                <i class="fa-solid fa-chevron-right text-xs"></i>
-              </button>
-            </div>
-
-            <button id="todayBtn" type="button"
-                    class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:!bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 text-xs font-bold transition cursor-pointer"
-                    data-i18n="todayBtn">
-              Hôm nay
-            </button>
-          </div>
-
-          <div class="cal-container">
-            <!-- Tiêu đề thứ trong tuần -->
-            <div id="calWeekdays" class="cal-grid mb-1.5"></div>
-
-            <!-- Ô ngày -->
-            <div id="calDaysGrid" class="cal-grid"></div>
-          </div>
-
-          <!-- Chú thích -->
-          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs text-slate-500">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-3 h-3 rounded-sm border-2 border-indigo-500 inline-block"></span>
-              <span data-i18n="legendToday">Hôm nay</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-3 h-3 rounded-sm bg-amber-500/25 border border-amber-500 inline-block"></span>
-              <span data-i18n="legendHasEvent">Có sự kiện</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-3 h-3 rounded-sm bg-slate-900 dark:bg-amber-600 inline-block"></span>
-              <span data-i18n="legendSelected">Đang chọn</span>
-            </span>
+      <div class="ctec-hero-inner max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <section class="ctec-intro is-center">
+          <h1 class="ctec-intro-title" data-i18n="heroTitle">Workspace CLB Tiếng Anh THPT Châu Thành</h1>
+          <p class="ctec-intro-sub" data-i18n="heroDesc">Tra cứu danh sách nhân sự theo ban, theo dõi đóng góp quỹ câu lạc bộ minh bạch theo thời gian thực và truy cập các phân hệ sắp ra mắt của CTEC.</p>
+          <div class="mt-5 sm:mt-6">
+            <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-bold shadow-lg shadow-blue-950/40 transition">
+              <i class="fa-brands fa-facebook-f"></i>
+              <span data-i18n="heroFbBtn">Facebook CTEC</span>
+            </a>
           </div>
         </section>
+      </div>
+    </div>
 
-        <!-- Cột phải: Event Countdown (thu gọn) + Chi tiết sự kiện + Sự kiện sắp tới -->
-        <aside class="lg:col-span-5 min-w-0 space-y-6">
-          <!-- Event Countdown Card (gọn đồng bộ với cột phải) -->
-          <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 min-w-0 overflow-hidden">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 px-2.5 py-0.5 rounded-md">
-                <i class="fa-solid fa-hourglass-half"></i>
-                <span data-i18n="countdownLabel">Event Countdown</span>
-              </span>
+    <main id="modules" class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
 
-              <button id="jumpNearestBtn" type="button"
-                      class="hidden px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-[11px] font-bold transition items-center gap-1.5 cursor-pointer shrink-0">
-                <i class="fa-solid fa-location-crosshairs text-amber-400"></i>
-                <span data-i18n="jumpToEventBtn">Xem trên lịch</span>
-              </button>
-            </div>
+      <div class="mt-8 sm:mt-10 mb-4 sm:mb-5 text-center">
+        <h2 class="ctec-on-bg text-xl sm:text-2xl font-extrabold tracking-tight" data-i18n="dirTitle">Danh mục hệ thống</h2>
+      </div>
 
-            <div class="mt-3.5">
-              <h2 id="countdownEventTitle" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
-                Đang tải sự kiện sắp tới...
-              </h2>
-              <p id="countdownEventMeta" class="mt-1 text-xs text-slate-500 flex flex-wrap items-center gap-2"></p>
-            </div>
+      <div class="ctec-module-grid">
+        <a href="./roster/index.html" class="ctec-module-card is-indigo">
+          <i class="ctec-module-mark fa-solid fa-users" aria-hidden="true"></i>
+          <div class="ctec-module-top">
+            <span class="ctec-module-icon"><i class="fa-solid fa-users"></i></span>
+            <span class="ctec-module-pill" data-i18n="card1Badge">Nhân sự</span>
+          </div>
+          <div class="ctec-module-body">
+            <h3 class="ctec-module-title" data-i18n="card1Title">Danh sách thành viên chính thức</h3>
+            <p class="ctec-module-desc" data-i18n="card1Desc">Xem danh bạ thành viên đầy đủ, phân bổ theo từng ban, chức vụ đảm nhận và trạng thái thành viên hiện tại trong toàn câu lạc bộ.</p>
+          </div>
+          <div class="ctec-module-action">
+            <span data-i18n="card1Action">Mở danh sách thành viên</span>
+            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
 
-            <div id="countdownBoxes" class="mt-3.5 grid grid-cols-4 gap-2">
-              <div class="px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div id="cdDays" class="font-display text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">--</div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5" data-i18n="unitDays">Ngày</div>
-              </div>
-              <div class="px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div id="cdHours" class="font-display text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">--</div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5" data-i18n="unitHours">Giờ</div>
-              </div>
-              <div class="px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div id="cdMinutes" class="font-display text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">--</div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5" data-i18n="unitMinutes">Phút</div>
-              </div>
-              <div class="px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div id="cdSeconds" class="font-display text-lg sm:text-xl font-extrabold text-indigo-600 leading-tight">--</div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5" data-i18n="unitSeconds">Giây</div>
-              </div>
-            </div>
-          </section>
+        <a href="./fund/index.html" class="ctec-module-card is-emerald">
+          <i class="ctec-module-mark fa-solid fa-wallet" aria-hidden="true"></i>
+          <div class="ctec-module-top">
+            <span class="ctec-module-icon"><i class="fa-solid fa-wallet"></i></span>
+            <span class="ctec-module-pill" data-i18n="card2Badge">Tài chính</span>
+          </div>
+          <div class="ctec-module-body">
+            <h3 class="ctec-module-title" data-i18n="card2Title">Theo dõi quỹ CLB</h3>
+            <p class="ctec-module-desc" data-i18n="card2Desc">Theo dõi đóng góp hàng tháng từ Tháng 10/26 đến Tháng 5/27, tỷ lệ hoàn thành theo ban và các ghi chú tài chính chi tiết.</p>
+          </div>
+          <div class="ctec-module-action">
+            <span data-i18n="card2Action">Mở báo cáo tài chính</span>
+            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
 
-          <!-- Chi tiết sự kiện ngày đã chọn -->
-          <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 min-w-0 overflow-hidden">
-            <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                <i class="fa-solid fa-calendar-check text-amber-500"></i>
-                <span data-i18n="eventDetailLabel">Chi tiết sự kiện</span>
-              </h3>
-              <span id="selectedDateBadge" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold font-mono shrink-0">
-                --
-              </span>
-            </div>
+        <a href="./schedule/index.html" class="ctec-module-card is-amber">
+          <i class="ctec-module-mark fa-solid fa-calendar-days" aria-hidden="true"></i>
+          <div class="ctec-module-top">
+            <span class="ctec-module-icon"><i class="fa-solid fa-calendar-days"></i></span>
+            <span class="ctec-module-pill" data-i18n="card3Badge">Lịch trình</span>
+          </div>
+          <div class="ctec-module-body">
+            <h3 class="ctec-module-title" data-i18n="card3Title">Lịch trình sự kiện</h3>
+            <p class="ctec-module-desc" data-i18n="card3Desc">Xem lịch hoạt động, sự kiện sắp tới và đếm ngược thời gian đến sự kiện gần nhất của câu lạc bộ.</p>
+          </div>
+          <div class="ctec-module-action">
+            <span data-i18n="card3Action">Xem lịch trình</span>
+            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
 
-            <div id="eventDetailBody" class="mt-4 min-w-0">
-              <p class="text-sm text-slate-400 py-6 text-center" data-i18n="selectDayHint">
-                Chọn một ngày trên lịch để xem chi tiết sự kiện
-              </p>
-            </div>
-          </section>
+        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot1Aria" aria-label="Dự án sắp triển khai số 1" class="ctec-module-card is-soon is-amber">
+          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
+          <div class="ctec-module-top">
+            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
+            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
+          </div>
+          <div class="ctec-module-body">
+            <h3 class="ctec-module-title" data-i18n="slot1Title">Dự án số 01</h3>
+            <p class="ctec-module-desc" data-i18n="slot1Desc">Vị trí dành cho các công cụ nội bộ và phân hệ quản lý sự kiện sắp tới của CTEC.</p>
+          </div>
+          <div class="ctec-module-action">
+            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
+            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
 
-          <!-- Danh sách sự kiện sắp tới -->
-          <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 min-w-0 overflow-hidden">
-            <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                <i class="fa-solid fa-list-ul text-indigo-600"></i>
-                <span data-i18n="upcomingListTitle">Sự kiện sắp tới</span>
-              </h3>
-              <span id="upcomingCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 text-[11px] font-bold">
-                0
-              </span>
-            </div>
+        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot2Aria" aria-label="Dự án sắp triển khai số 2" class="ctec-module-card is-soon is-sky">
+          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
+          <div class="ctec-module-top">
+            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
+            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
+          </div>
+          <div class="ctec-module-body">
+            <h3 class="ctec-module-title" data-i18n="slot2Title">Dự án số 02</h3>
+            <p class="ctec-module-desc" data-i18n="slot2Desc">Vị trí dành cho các sáng kiến câu lạc bộ, kho lưu trữ hoặc tài nguyên các ban trong tương lai.</p>
+          </div>
+          <div class="ctec-module-action">
+            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
+            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
 
-            <div id="upcomingListBody" class="mt-3.5 space-y-2.5 max-h-[340px] overflow-y-auto pr-0.5"></div>
-          </section>
-        </aside>
+        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot3Aria" aria-label="Dự án sắp triển khai số 3" class="ctec-module-card is-soon is-violet">
+          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
+          <div class="ctec-module-top">
+            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
+            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
+          </div>
+          <div class="ctec-module-body">
+            <h3 class="ctec-module-title" data-i18n="slot3Title">Dự án số 03</h3>
+            <p class="ctec-module-desc" data-i18n="slot3Desc">Vị trí dành cho các ứng dụng web và không gian hoạt động CTEC đang được phát triển.</p>
+          </div>
+          <div class="ctec-module-action">
+            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
+            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
+
+        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot4Aria" aria-label="Dự án sắp triển khai số 4" class="ctec-module-card is-soon is-slate">
+          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
+          <div class="ctec-module-top">
+            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
+            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
+          </div>
+          <div class="ctec-module-body">
+            <h3 class="ctec-module-title" data-i18n="slot4Title">Dự án số 04</h3>
+            <p class="ctec-module-desc" data-i18n="slot4Desc">Vị trí dành cho ấn phẩm số, biểu mẫu hoặc công cụ thành viên CTEC sắp ra mắt.</p>
+          </div>
+          <div class="ctec-module-action">
+            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
+            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Khu vực nút Facebook phía dưới -->
+      <div class="ctec-banner mt-8 sm:mt-10">
+        <div class="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#1877F2] border border-blue-100 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-brands fa-facebook-f"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-900" data-i18n="fbBannerTitle">Kết nối với Chau Thanh English Club trên Facebook</p>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="fbBannerDesc">Theo dõi thông báo, sự kiện và cập nhật mới nhất trên fanpage chính thức.</p>
+          </div>
+        </div>
+        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer"
+           class="px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto">
+          <i class="fa-brands fa-facebook"></i>
+          <span data-i18n="fbBannerBtn">Ghé thăm Facebook CTEC</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+        </a>
       </div>
     </main>
 
-    <footer class="mt-auto py-6 border-t border-slate-200 bg-white text-xs text-slate-500">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <p class="font-medium text-slate-700" data-i18n="footerText">Lịch trình hoạt động chính thức CTEC | Thực hiện bởi Nhat Minh</p>
-      </div>
+    <footer class="ctec-footer">
+      <p data-i18n="footerText">Workspace chính thức CTEC | Thực hiện bởi Nhat Minh</p>
+      <p class="mt-1">
+        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5">
+          <i class="fa-brands fa-facebook"></i>
+          <span>facebook.com/CTEC.CTEnglishclub</span>
+        </a>
+      </p>
     </footer>
   </div>
 
-  <script src="../assets/ctec-core.js"></script>
-  <script src="./schedule-app.js"></script>
+  <script src="./assets/ctec-core.js"></script>
+  <script>
+    // Nội dung mặc định trong HTML là tiếng Việt → chỉ cần từ điển tiếng Anh.
+    // Bản gốc tiếng Việt được chụp từ DOM ở lần đổi sang tiếng Anh đầu tiên (người dùng tiếng Việt không tốn thêm việc gì).
+    const EN = {
+      pageTitle: "Official Management Workspace - Chau Thanh High School English Club (CTEC)",
+      homeTitle: "Back to CTEC Portal",
+      brandTitle: "CTEC Workspace",
+      heroTitle: "Chau Thanh High School English Club Workspace",
+      heroDesc: "Browse the official departmental roster, monitor club treasury contributions transparently in real time, and access upcoming CTEC modules.",
+      heroFbBtn: "CTEC Facebook",
+      dirTitle: "Workspace Directory",
+      card1Badge: "Personnel",
+      card1Title: "Official Member Roster",
+      card1Desc: "Explore the complete member directory, departmental allocation, designated roles, and current membership status across the club.",
+      card1Action: "Access Member Directory",
+      card2Badge: "Treasury",
+      card2Title: "Club Fund Tracker",
+      card2Desc: "Track monthly dues from Oct 26 to May 27, review departmental completion rates, and inspect detailed financial remarks.",
+      card2Action: "Access Treasury Report",
+      card3Badge: "Schedule",
+      card3Title: "Event Schedule",
+      card3Desc: "View the club activity calendar, upcoming events and countdown timer to the nearest event.",
+      card3Action: "View schedule",
+      slotBadge: "Upcoming",
+      slot1Aria: "Upcoming Project Slot 1",
+      slot1Title: "Project Slot 01",
+      slot1Desc: "Reserved for upcoming CTEC internal tools and event management modules.",
+      slot2Aria: "Upcoming Project Slot 2",
+      slot2Title: "Project Slot 02",
+      slot2Desc: "Reserved for future club initiatives, archives, or departmental resources.",
+      slot3Aria: "Upcoming Project Slot 3",
+      slot3Title: "Project Slot 03",
+      slot3Desc: "Reserved for additional CTEC web apps and activity workspaces in development.",
+      slot4Aria: "Upcoming Project Slot 4",
+      slot4Title: "Project Slot 04",
+      slot4Desc: "Reserved for upcoming CTEC digital publications, forms, or member tools.",
+      slotPending: "Link pending",
+      fbBannerTitle: "Connect with Chau Thanh English Club on Facebook",
+      fbBannerDesc: "Follow announcements, events, and updates on our official fanpage.",
+      fbBannerBtn: "Visit CTEC Facebook",
+      footerText: "Official CTEC Workspace | Crafted by Nhat Minh"
+    };
+    let VI = null;
+
+    function applyPortalLanguage(lang) {
+      const toEn = lang === "en";
+      const els = document.querySelectorAll("[data-i18n], [data-i18n-aria]");
+
+      if (!VI) {
+        if (!toEn) return; // DOM đã là tiếng Việt
+        VI = {
+          pageTitle: document.title,
+          homeTitle: document.getElementById("homeLink").title,
+          brandTitle: document.getElementById("brandTitle").textContent
+        };
+        els.forEach(el => {
+          const k = el.dataset.i18n || el.dataset.i18nAria;
+          VI[k] = el.dataset.i18n ? el.textContent : el.getAttribute("aria-label");
+        });
+      }
+
+      const t = toEn ? EN : VI;
+      document.title = t.pageTitle;
+      document.getElementById("homeLink").title = t.homeTitle;
+      document.getElementById("brandTitle").textContent = t.brandTitle;
+      els.forEach(el => {
+        const d = el.dataset;
+        if (d.i18n) el.textContent = t[d.i18n];
+        else el.setAttribute("aria-label", t[d.i18nAria]);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyPortalLanguage(CTEC.getSavedLang());
+      window.addEventListener("ctec:langchange", e => applyPortalLanguage(e.detail.lang));
+    });
+  </script>
 </body>
 </html>
