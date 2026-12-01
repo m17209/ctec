@@ -487,7 +487,6 @@
   const TREE_HEM_INSET = 0.42;   // tầng thu vào bao nhiêu % bán kính khi đi từ mép dưới lên mép trên
   const STAND_TOP_Y = 0.035;     // cao độ đỉnh gốc cây
   const STAND_BOT_Y = -0.14;     // cao độ đáy gốc cây
-  const STAND_HEIGHT = STAND_TOP_Y - STAND_BOT_Y; // chiều cao gốc cây hiện tại (0.175)
 
   const TIER_Y = Array.from({ length: TREE_TIERS + 1 }, (_, k) =>
     TREE_BASE_Y + (TREE_APEX_Y - TREE_BASE_Y) * (1 - Math.pow(1 - k / TREE_TIERS, 1.18))
@@ -1081,16 +1080,16 @@
     return c;
   }
 
-  // Bóng đổ tiếp xúc của gốc cây trên nền trắng
+  // Bóng đổ mềm ngay dưới đáy chân đế cây
   function buildGroundSprite(isDark) {
     const W = 256;
     const H = Math.round(W * (0.22 / 0.85));
     const c = makeCanvas(W, H);
     const g = c.getContext('2d');
     const grad = g.createRadialGradient(W / 2, H / 2, (W / 2) * 0.08, W / 2, H / 2, W / 2);
-    grad.addColorStop(0, isDark ? 'rgba(15, 23, 42, 0.34)' : 'rgba(15, 23, 42, 0.20)');
-    grad.addColorStop(0.55, isDark ? 'rgba(30, 41, 59, 0.14)' : 'rgba(100, 116, 139, 0.09)');
-    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    grad.addColorStop(0, isDark ? 'rgba(2, 6, 23, 0.45)' : 'rgba(15, 23, 42, 0.22)');
+    grad.addColorStop(0.55, isDark ? 'rgba(2, 6, 23, 0.16)' : 'rgba(100, 116, 139, 0.08)');
+    grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
     g.fillStyle = grad;
     g.beginPath();
     g.ellipse(W / 2, H / 2, W / 2, H / 2, 0, 0, TWO_PI);
@@ -1547,7 +1546,7 @@
     requestRedraw();
   }
 
-  /* ---- Nền (tuyết + nền trắng cao nửa gốc cây + bóng đổ) & OVERLAY ---- */
+  /* ---- Nền (tuyết rơi + bóng đổ mềm ngay dưới chân đế, không có nền trắng) & OVERLAY ---- */
   function drawBackground(timeSec, isDark) {
     const focal = camera.focal;
     const camDist = _camDist;
@@ -1555,7 +1554,6 @@
     const cosS = Math.cos(yawS);
     const sinS = Math.sin(yawS);
 
-    // Tuyết rơi
     ctx.fillStyle = isDark ? 'rgba(248, 250, 252, 0.55)' : 'rgba(255, 255, 255, 0.78)';
     ctx.beginPath();
     for (let i = 0; i < snowN; i++) {
@@ -1572,34 +1570,7 @@
     }
     ctx.fill();
 
-    // Nền trắng bên dưới gốc cây (chiều cao bằng nửa gốc cây hiện tại: 0.5 * STAND_HEIGHT)
     const gp = projectInto(0, STAND_BOT_Y, 0);
-    const halfStandPx = 0.5 * STAND_HEIGHT * _scale * gp.persp;
-    const groundTopY = Math.min(viewH, Math.max(gp.sy - halfStandPx * 0.15, viewH - halfStandPx));
-
-    if (groundTopY < viewH) {
-      const curveDip = Math.min(10, halfStandPx * 0.16);
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(0, groundTopY + curveDip);
-      ctx.quadraticCurveTo(viewW * 0.5, groundTopY - curveDip, viewW, groundTopY + curveDip);
-      ctx.lineTo(viewW, viewH);
-      ctx.lineTo(0, viewH);
-      ctx.closePath();
-
-      const floorGrad = ctx.createLinearGradient(0, groundTopY - curveDip, 0, viewH);
-      floorGrad.addColorStop(0, '#ffffff');
-      floorGrad.addColorStop(1, isDark ? '#f1f5f9' : '#f8fafc');
-      ctx.fillStyle = floorGrad;
-      ctx.fill();
-
-      ctx.strokeStyle = isDark ? 'rgba(203, 213, 225, 0.55)' : 'rgba(203, 213, 225, 0.85)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Bóng đổ tiếp xúc dưới chân đế cây trên nền trắng
     const gRx = 0.62 * _scale * gp.persp;
     const gRy = 0.14 * _scale * gp.persp;
     ctx.drawImage(SPR.ground[isDark ? 1 : 0], gp.sx - gRx, gp.sy - gRy * 0.7, gRx * 2, gRy * 2);
