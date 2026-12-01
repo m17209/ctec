@@ -115,7 +115,7 @@ html.dark .wt-danger-btn:hover {
   background: linear-gradient(180deg, var(--wt-sky-top) 0%, var(--wt-sky-mid) 62%, var(--wt-sky-bottom) 100%);
   cursor: grab;
   user-select: none;
-  touch-action: pan-y;
+  touch-action: none;
   outline: none;
   overflow: hidden;
   contain: layout paint;
