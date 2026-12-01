@@ -67,7 +67,7 @@
               Cây Thông Lời Chúc CTEC
             </h1>
             <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed" data-i18n="heroDesc">
-              Kéo ngang để xoay cây thông 3D 360°, lăn con lăn chuột để di chuyển góc nhìn lên cao hoặc xuống thấp, và chạm trực tiếp lên tán lá để treo lời chúc của bạn.
+              Kéo hoặc vuốt ngang để xoay cây thông 3D 360°, kéo hoặc vuốt dọc để di chuyển góc nhìn lên cao hoặc xuống thấp, lăn con lăn hoặc chụm – kéo dãn để phóng to bề mặt cây, và chạm lên tán lá để treo lời chúc của bạn.
             </p>
           </div>
 
@@ -100,9 +100,9 @@
 
     <!-- Main Interactive Workspace -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8">
-      <!-- Khung Cây Thông 3D Tương Tác (Không có nút bấm đè lên viewport) -->
+      <!-- Khung Cây Thông 3D Tương Tác -->
       <section aria-label="Cây thông 3D tương tác" class="wt-stage-card">
-        <div id="treeViewport" class="wt-viewport" tabindex="0" role="application" aria-label="Cây thông 3D xoay 360 độ và cuộn dọc">
+        <div id="treeViewport" class="wt-viewport" tabindex="0" role="application" aria-label="Cây thông 3D xoay 360 độ, chỉnh độ cao và thu phóng">
           <canvas id="wishTreeCanvas"></canvas>
 
           <!-- Tooltip hiển thị nhanh khi rê chuột qua ornament -->
@@ -115,16 +115,20 @@
           </div>
         </div>
 
-        <!-- Thanh chỉ dẫn cử chỉ & trạng thái góc nhìn phía dưới khung hình -->
+        <!-- Thanh chỉ dẫn cử chỉ & trạng thái đồng bộ phía dưới khung hình -->
         <div class="wt-stage-footer">
           <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
             <span class="inline-flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
-              <span data-i18n="hintDrag">Kéo ngang / phím ← → để xoay 360°</span>
+              <span data-i18n="hintDrag">Kéo / vuốt ngang · phím ← → để xoay 360°</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-computer-mouse text-emerald-600"></i>
-              <span data-i18n="hintWheel">Cuộn con lăn chuột / phím ↑ ↓ để lên cao · xuống thấp</span>
+              <i class="fa-solid fa-arrows-up-down text-emerald-600"></i>
+              <span data-i18n="hintHeight">Kéo / vuốt dọc · phím ↑ ↓ để lên cao · xuống thấp</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass-plus text-sky-600"></i>
+              <span data-i18n="hintZoom">Con lăn / chụm – kéo dãn để zoom bề mặt cây</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
               <i class="fa-solid fa-hand-pointer text-amber-500"></i>
@@ -134,10 +138,6 @@
 
           <div class="flex items-center gap-3 text-xs font-semibold text-slate-500 shrink-0">
             <span id="syncStatusText" class="text-[11px] font-medium text-emerald-600">D1 Online</span>
-            <span class="opacity-40">•</span>
-            <span id="telemetryAngle">0°</span>
-            <span class="opacity-40">•</span>
-            <span id="telemetryHeight">50%</span>
           </div>
         </div>
       </section>
@@ -145,31 +145,13 @@
       <!-- Danh sách & Bộ lọc Lời chúc -->
       <section aria-labelledby="wishesHeading" class="space-y-4">
         <div class="wt-toolbar-card">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h2 id="wishesHeading" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900" data-i18n="dirTitle">
-                Danh sách Lời chúc trên Cây
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5" data-i18n="dirSubtitle">
-                Bấm vào một thẻ lời chúc để xoay cây thông tới đúng vị trí ornament đó.
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="exportJsonBtn" class="wt-action-btn text-xs">
-                <i class="fa-solid fa-download"></i>
-                <span data-i18n="btnExport">Xuất JSON</span>
-              </button>
-              <label class="wt-action-btn text-xs cursor-pointer">
-                <i class="fa-solid fa-upload"></i>
-                <span data-i18n="btnImport">Nhập JSON</span>
-                <input type="file" id="importJsonInput" accept="application/json" class="hidden">
-              </label>
-              <button type="button" id="clearAllBtn" class="wt-action-btn wt-danger-btn text-xs">
-                <i class="fa-solid fa-trash-can"></i>
-                <span data-i18n="btnClearAll">Xóa tất cả</span>
-              </button>
-            </div>
+          <div>
+            <h2 id="wishesHeading" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900" data-i18n="dirTitle">
+              Danh sách Lời chúc trên Cây
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="dirSubtitle">
+              Bấm vào một thẻ lời chúc để xoay cây thông tới đúng vị trí ornament đó.
+            </p>
           </div>
 
           <!-- Ô tìm kiếm không dấu + Lọc theo Ban -->
