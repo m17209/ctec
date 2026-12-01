@@ -25,7 +25,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/ctec-core.css">
-  <link rel="stylesheet" href="./assets/ctec-hero.css">
 </head>
 <body class="ctec-skin min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
@@ -36,7 +35,7 @@
         </a>
         <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Portal CTEC" aria-label="CTEC Workspace">
           <span class="ctec-brand-logo">
-            <img src="./assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
+            <img src="./assets/logoctec-192.png" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
           </span>
           <span class="ctec-brand-text-wrap">
             <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Workspace</span>
@@ -53,29 +52,19 @@
   </header>
 
   <div class="ctec-page-shell flex-grow flex flex-col">
-    <!-- Hero: ảnh nền bám mép trên + dải gradient hòa vào màu nền (xem ctec-hero.css) -->
-    <div class="ctec-hero">
-      <div class="ctec-hero-media" aria-hidden="true">
-        <img src="./assets/bg-workspace-1280.jpg"
-             srcset="./assets/bg-workspace-1280.jpg 1280w, ./assets/bg-workspace.jpg 2560w"
-             sizes="100vw" width="2560" height="1280" alt="" fetchpriority="high" decoding="async">
-      </div>
-      <div class="ctec-hero-inner max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <section class="ctec-intro is-center">
-          <h1 class="ctec-intro-title" data-i18n="heroTitle">Workspace CLB Tiếng Anh THPT Châu Thành</h1>
-          <p class="ctec-intro-sub" data-i18n="heroDesc">Tra cứu danh sách nhân sự theo ban, theo dõi đóng góp quỹ câu lạc bộ minh bạch theo thời gian thực và truy cập các phân hệ sắp ra mắt của CTEC.</p>
-          <div class="mt-5 sm:mt-6">
-            <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-bold shadow-lg shadow-blue-950/40 transition">
-              <i class="fa-brands fa-facebook-f"></i>
-              <span data-i18n="heroFbBtn">Facebook CTEC</span>
-            </a>
-          </div>
-        </section>
-      </div>
-    </div>
-
     <main id="modules" class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
+      <!-- Giới thiệu (cùng phong cách trang Portal) -->
+      <section class="ctec-intro is-center">
+        <h1 class="ctec-intro-title" data-i18n="heroTitle">Workspace CLB Tiếng Anh THPT Châu Thành</h1>
+        <p class="ctec-intro-sub" data-i18n="heroDesc">Tra cứu danh sách nhân sự theo ban, theo dõi đóng góp quỹ câu lạc bộ minh bạch theo thời gian thực và truy cập các phân hệ sắp ra mắt của CTEC.</p>
+        <div class="mt-5 sm:mt-6">
+          <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-bold shadow-lg shadow-blue-950/40 transition">
+            <i class="fa-brands fa-facebook-f"></i>
+            <span data-i18n="heroFbBtn">Facebook CTEC</span>
+          </a>
+        </div>
+      </section>
 
       <div class="mt-8 sm:mt-10 mb-4 sm:mb-5 text-center">
         <h2 class="ctec-on-bg text-xl sm:text-2xl font-extrabold tracking-tight" data-i18n="dirTitle">Danh mục hệ thống</h2>
