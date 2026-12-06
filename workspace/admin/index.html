@@ -142,7 +142,24 @@
     <!-- DASHBOARD: 3 TAB -->
     <main id="adminWorkspace" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div class="bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        <div class="grid grid-cols-2 w-full sm:w-auto sm:inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+        <div id="adminTabWheel" class="wheel-picker-wrap w-full sm:w-auto sm:min-w-[16rem]">
+          <button type="button" id="adminTabTrigger" class="wheel-trigger w-full" aria-haspopup="listbox">
+            <span class="flex items-center gap-2 min-w-0"><i id="adminTabIcon" class="fa-solid fa-users text-indigo-600"></i><span id="adminTabLabel" class="truncate">—</span></span>
+            <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+          </button>
+          <div class="wheel-popover" style="right:auto;left:0;">
+            <div class="wheel-drum-viewport">
+              <div class="wheel-center-highlight"></div>
+              <div id="adminTabList" class="wheel-drum-list"></div>
+            </div>
+            <div class="wheel-footer">
+              <span data-i18n="wheelScrollHint">Cuộn hoặc kéo</span>
+              <button type="button" class="wheel-confirm-btn" data-wheel-done data-i18n="wheelDoneBtn">Xong</button>
+            </div>
+          </div>
+        </div>
+        <!-- Hàng nút tab gốc được giữ (ẩn) để admin-app/admin-events/admin-radio vẫn tô màu & đếm số như cũ -->
+        <div class="hidden" aria-hidden="true" id="adminTabButtons">
           <button id="tabBtnRoster" type="button" onclick="switchAdminTab('roster')"
                   class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer">
             <i class="fa-solid fa-users"></i>
@@ -573,7 +590,7 @@
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <i class="fa-solid fa-radio text-sky-500"></i>
-              <span data-radio-i18n="radioTitle">Quản lý Radio CTEC (Booth 02) — 8 kênh</span>
+              <span data-radio-i18n="radioTitle">Quản lý Radio CTEC (Booth 02)</span>
             </span>
             <span id="radioStatePill" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold whitespace-nowrap">—</span>
           </div>
@@ -584,138 +601,75 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Kênh 1–6: YouTube -->
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CH 1–6</span>
-              <h3 class="text-sm font-extrabold text-slate-900" data-radio-i18n="ch1Title">Kênh 1–6: phát âm thanh từ link YouTube</h3>
-            </div>
-            <div class="space-y-3">
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CH 1</span>
-                  <label for="radioYoutubeInput1" class="text-xs font-semibold text-slate-600" data-radio-i18n="ytLabel">Link YouTube (video hoặc danh sách phát)</label>
-                </div>
-                <div class="relative">
-                  <i class="fa-brands fa-youtube absolute left-3.5 top-3 text-red-500 text-sm"></i>
-                  <input id="radioYoutubeInput1" data-yt-ch="1" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                         placeholder="https://www.youtube.com/watch?v=..."
-                         class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                </div>
-                <div id="radioYtPreview1" class="flex items-center gap-3 min-h-[1.75rem] text-xs text-slate-500"></div>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CH 2</span>
-                  <label for="radioYoutubeInput2" class="text-xs font-semibold text-slate-600" data-radio-i18n="ytLabel">Link YouTube (video hoặc danh sách phát)</label>
-                </div>
-                <div class="relative">
-                  <i class="fa-brands fa-youtube absolute left-3.5 top-3 text-red-500 text-sm"></i>
-                  <input id="radioYoutubeInput2" data-yt-ch="2" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                         placeholder="https://www.youtube.com/watch?v=..."
-                         class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                </div>
-                <div id="radioYtPreview2" class="flex items-center gap-3 min-h-[1.75rem] text-xs text-slate-500"></div>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CH 3</span>
-                  <label for="radioYoutubeInput3" class="text-xs font-semibold text-slate-600" data-radio-i18n="ytLabel">Link YouTube (video hoặc danh sách phát)</label>
-                </div>
-                <div class="relative">
-                  <i class="fa-brands fa-youtube absolute left-3.5 top-3 text-red-500 text-sm"></i>
-                  <input id="radioYoutubeInput3" data-yt-ch="3" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                         placeholder="https://www.youtube.com/watch?v=..."
-                         class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                </div>
-                <div id="radioYtPreview3" class="flex items-center gap-3 min-h-[1.75rem] text-xs text-slate-500"></div>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CH 4</span>
-                  <label for="radioYoutubeInput4" class="text-xs font-semibold text-slate-600" data-radio-i18n="ytLabel">Link YouTube (video hoặc danh sách phát)</label>
-                </div>
-                <div class="relative">
-                  <i class="fa-brands fa-youtube absolute left-3.5 top-3 text-red-500 text-sm"></i>
-                  <input id="radioYoutubeInput4" data-yt-ch="4" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                         placeholder="https://www.youtube.com/watch?v=..."
-                         class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                </div>
-                <div id="radioYtPreview4" class="flex items-center gap-3 min-h-[1.75rem] text-xs text-slate-500"></div>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CH 5</span>
-                  <label for="radioYoutubeInput5" class="text-xs font-semibold text-slate-600" data-radio-i18n="ytLabel">Link YouTube (video hoặc danh sách phát)</label>
-                </div>
-                <div class="relative">
-                  <i class="fa-brands fa-youtube absolute left-3.5 top-3 text-red-500 text-sm"></i>
-                  <input id="radioYoutubeInput5" data-yt-ch="5" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                         placeholder="https://www.youtube.com/watch?v=..."
-                         class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                </div>
-                <div id="radioYtPreview5" class="flex items-center gap-3 min-h-[1.75rem] text-xs text-slate-500"></div>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CH 6</span>
-                  <label for="radioYoutubeInput6" class="text-xs font-semibold text-slate-600" data-radio-i18n="ytLabel">Link YouTube (video hoặc danh sách phát)</label>
-                </div>
-                <div class="relative">
-                  <i class="fa-brands fa-youtube absolute left-3.5 top-3 text-red-500 text-sm"></i>
-                  <input id="radioYoutubeInput6" data-yt-ch="6" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                         placeholder="https://www.youtube.com/watch?v=..."
-                         class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                </div>
-                <div id="radioYtPreview6" class="flex items-center gap-3 min-h-[1.75rem] text-xs text-slate-500"></div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-500 leading-relaxed" data-radio-i18n="ytNote">Mỗi kênh 1–6 phát phần tiếng của một link YouTube (trình phát được ẩn đi). Video bị chủ sở hữu tắt tính năng nhúng sẽ không phát được. Để trống kênh nào chưa muốn dùng.</p>
-          </div>
-
-          <!-- Kênh 7 & 8: thư mục radio-achieve -->
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-extrabold">CH 7 + 8</span>
-              <h3 class="text-sm font-extrabold text-slate-900" data-radio-i18n="ch78Title">Kênh 7 + 8: phát ngẫu nhiên từ thư mục radio-achieve</h3>
-            </div>
-            <p class="text-xs text-slate-600">
-              <i class="fa-solid fa-folder-open text-slate-400"></i>
-              <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">/workspace/assets/radio-achieve/</code>
-              <span id="radioFileCount" class="ml-1 font-bold text-slate-800"></span>
-            </p>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button id="radioReshuffleBtn" type="button" onclick="reshuffleRadio()"
-                      class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-shuffle"></i>
-                <span data-radio-i18n="reshuffleBtn">Xáo trộn lại thứ tự "a"</span>
-              </button>
-              <span class="text-xs text-slate-500">Seed: <b id="radioSeedText" class="text-slate-800 font-mono">—</b></span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
-                <p class="font-bold text-slate-700 mb-1" data-radio-i18n="ch7Order">Kênh 7 — thứ tự "a"</p>
-                <ol id="radioOrderA" class="list-decimal list-inside space-y-0.5 text-slate-600 break-all"></ol>
-              </div>
-              <div>
-                <p class="font-bold text-slate-700 mb-1" data-radio-i18n="ch8Order">Kênh 8 — đảo ngược của "a"</p>
-                <ol id="radioOrderRev" class="list-decimal list-inside space-y-0.5 text-slate-600 break-all"></ol>
-              </div>
-            </div>
-          </div>
+        <div id="radioR2Warn" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs font-semibold flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+          <span data-radio-i18n="r2Warn">Worker chưa có R2 binding "MUSIC" — chưa thể tải / phát file nhạc. Xem wrangler.toml.example.</span>
         </div>
 
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 text-xs text-sky-800">
-          <div class="flex items-start gap-2">
-            <i class="fa-solid fa-circle-info mt-0.5 text-sky-500"></i>
-            <div>
-              <p class="font-bold mb-1" data-radio-i18n="radioNote1">Lưu ý:</p>
-              <ul class="list-disc list-inside space-y-0.5 text-sky-700">
-                <li data-radio-i18n="radioNote2">Danh sách bài lấy từ file playlist.json trong thư mục radio-achieve — chạy "node tools/build-radio-playlist.js" mỗi khi thêm / xoá bài.</li>
-                <li data-radio-i18n="radioNote3">Thứ tự "a" được tạo từ seed đã lưu nên mọi thiết bị đều nghe cùng một thứ tự; bấm "Xáo trộn lại" rồi Lưu để đổi.</li>
-                <li data-radio-i18n="radioNote4">Trình duyệt chỉ cho phép phát tiếng sau khi người nghe chạm vào một kênh (hoặc xoay núm kênh) trên trang Radio.</li>
-              </ul>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+          <!-- ===== CỘT TRÁI: KÊNH ===== -->
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">CHANNELS</span>
+                <h3 class="text-sm font-extrabold text-slate-900" data-radio-i18n="channelsTitle">Kênh phát</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="radioChannelCount" class="text-xs font-semibold text-slate-600" data-radio-i18n="channelCountLabel">Số kênh (2–15)</label>
+                <div class="inline-flex items-center rounded-lg border border-slate-200 overflow-hidden bg-slate-50">
+                  <button type="button" data-radio-act="chMinus" class="px-2.5 py-1.5 text-slate-700 hover:bg-slate-200 cursor-pointer" aria-label="-"><i class="fa-solid fa-minus"></i></button>
+                  <input id="radioChannelCount" type="number" min="2" max="15" step="1" inputmode="numeric"
+                         class="w-12 text-center bg-white py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 [appearance:textfield]">
+                  <button type="button" data-radio-act="chPlus" class="px-2.5 py-1.5 text-slate-700 hover:bg-slate-200 cursor-pointer" aria-label="+"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+            </div>
+            <div id="radioChannels" class="space-y-3"></div>
+            <p class="text-xs text-slate-500 leading-relaxed" data-radio-i18n="channelsNote">Mỗi kênh có tên riêng và một chế độ: YouTube (chỉ phát tiếng, trang Radio không hiện tên video), Playlist (phát theo thứ tự trong playlist) hoặc Playlist đảo (phát playlist theo thứ tự ngược lại). Kênh vượt quá số kênh vẫn được giữ lại cấu hình nhưng không hiển thị.</p>
+          </div>
+
+          <!-- ===== CỘT PHẢI: THƯ VIỆN + PLAYLIST ===== -->
+          <div class="space-y-4">
+            <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-extrabold">R2</span>
+                  <h3 class="text-sm font-extrabold text-slate-900" data-radio-i18n="libTitle">Thư viện nhạc</h3>
+                  <span id="radioLibCount" class="text-xs font-bold text-slate-500"></span>
+                </div>
+                <button type="button" data-radio-act="pickFiles"
+                        class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span data-radio-i18n="uploadBtn">Tải nhạc lên</span>
+                </button>
+                <input id="radioUploadInput" type="file" multiple class="hidden"
+                       accept=".mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm,audio/*">
+              </div>
+              <div id="radioDrop" class="rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 px-3 py-3 text-center text-xs text-slate-500" data-radio-i18n="dropHint">Kéo thả file âm thanh vào đây (mp3, m4a, aac, wav, ogg, opus, flac, webm — tối đa 95 MB / file)</div>
+              <ul id="radioUploadList" class="space-y-1.5 text-xs"></ul>
+              <ul id="radioLibrary" class="divide-y divide-slate-100 max-h-72 overflow-y-auto rounded-lg border border-slate-100"></ul>
+            </div>
+
+            <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">PLAYLIST</span>
+                <h3 class="text-sm font-extrabold text-slate-900" data-radio-i18n="plTitle">Playlist</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="radioPlSelect" class="flex-1 min-w-[10rem] px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+                <button type="button" data-radio-act="plAdd" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-plus"></i><span data-radio-i18n="plNew">Playlist mới</span></button>
+                <button type="button" data-radio-act="plRename" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-pen"></i><span data-radio-i18n="plRename">Đổi tên</span></button>
+                <button type="button" data-radio-act="plDelete" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-trash"></i><span data-radio-i18n="plDelete">Xoá</span></button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="radioPlAddSelect" class="flex-1 min-w-[10rem] px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+                <button type="button" data-radio-act="plAddTrack" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-circle-plus"></i><span data-radio-i18n="plAddTrack">Thêm vào playlist</span></button>
+                <button type="button" data-radio-act="plAddAll" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 cursor-pointer" data-radio-i18n="plAddAll">Thêm tất cả</button>
+                <button type="button" data-radio-act="plShuffle" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-shuffle"></i><span data-radio-i18n="plShuffle">Xáo trộn</span></button>
+              </div>
+              <p id="radioPlCount" class="text-xs font-bold text-slate-500"></p>
+              <ol id="radioPlTracks" class="space-y-1.5"></ol>
+              <p class="text-xs text-slate-500" data-radio-i18n="plNote">Kéo thả (hoặc dùng mũi tên) để đổi thứ tự bài. Kênh "Playlist đảo" tự phát ngược lại thứ tự này. Nhớ bấm "Lưu cấu hình Radio" sau khi chỉnh.</p>
             </div>
           </div>
         </div>
@@ -797,5 +751,6 @@
   <script src="./admin-app.js"></script>
   <script src="./admin-events.js"></script>
   <script src="./admin-radio.js"></script>
+  <script src="./admin-tabs.js"></script>
 </body>
 </html>
