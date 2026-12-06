@@ -61,7 +61,7 @@
           </span>
         </p>
         <h1 class="ctec-intro-title" data-i18n="heroTitle">CTEC Radio</h1>
-        <p class="ctec-intro-sub" data-i18n="heroDesc">Bật nguồn, vặn núm kênh để chọn đài và núm âm lượng để chỉnh to nhỏ.</p>
+        <p class="ctec-intro-sub" data-i18n="heroDesc">Vặn núm kênh để chọn kênh (1–8) và núm âm lượng để chỉnh to nhỏ.</p>
       </section>
 
       <!-- ===================== THIẾT BỊ RADIO ===================== -->
@@ -74,21 +74,27 @@
         <!-- Màn hình hiển thị -->
         <div class="rd-display" role="status" aria-live="polite">
           <div class="rd-display-row">
-            <span id="rdChNum" class="rd-chnum">CH 1</span>
-            <span id="rdChName" class="rd-chname">YouTube</span>
-            <div class="rd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <span id="rdChNum" class="rd-chnum">Kênh 1</span>
+            <span class="rd-spacer"></span>
           </div>
           <div class="rd-track-wrap"><span id="rdTrack" class="rd-track">—</span></div>
-          <div id="rdStatus" class="rd-status" data-i18n="stOff">Radio đang tắt</div>
+          <div class="rd-wave" aria-hidden="true"><canvas id="rdWave"></canvas></div>
+          <div id="rdWaveNote" class="rd-wave-note" data-i18n="waveYtNote" hidden>Sóng minh hoạ — YouTube không cho trang đọc dữ liệu âm thanh</div>
+          <div id="rdStatus" class="rd-status" data-i18n="idle">Chọn một kênh để bắt đầu</div>
         </div>
 
         <!-- Thang dò đài -->
         <div class="rd-tuner" aria-hidden="false">
           <div class="rd-scale"><i id="rdNeedle" class="rd-needle"></i></div>
           <div class="rd-stations" id="rdStations">
-            <button type="button" class="rd-station" data-ch="1"><b>1</b><span data-i18n="ch1Short">YouTube</span></button>
-            <button type="button" class="rd-station" data-ch="2"><b>2</b><span data-i18n="ch2Short">Ngẫu nhiên</span></button>
-            <button type="button" class="rd-station" data-ch="3"><b>3</b><span data-i18n="ch3Short">Đảo ngược</span></button>
+            <button type="button" class="rd-station" data-ch="1"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>1</b></button>
+            <button type="button" class="rd-station" data-ch="2"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>2</b></button>
+            <button type="button" class="rd-station" data-ch="3"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>3</b></button>
+            <button type="button" class="rd-station" data-ch="4"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>4</b></button>
+            <button type="button" class="rd-station" data-ch="5"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>5</b></button>
+            <button type="button" class="rd-station" data-ch="6"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>6</b></button>
+            <button type="button" class="rd-station" data-ch="7"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>7</b></button>
+            <button type="button" class="rd-station" data-ch="8"><span class="rd-st-word" data-i18n="chWord">Kênh</span><b>8</b></button>
           </div>
         </div>
 
@@ -102,12 +108,8 @@
             <label class="rd-knob-label"><i class="fa-solid fa-volume-high"></i> <span data-i18n="volume">Âm lượng</span> <b id="rdVolText">70</b></label>
           </div>
 
-          <button id="rdPower" type="button" class="rd-power" aria-pressed="false" title="Bật / tắt radio" aria-label="Bật / tắt radio">
-            <i class="fa-solid fa-power-off"></i>
-          </button>
-
           <div class="rd-knob-box">
-            <div id="knobCh" class="rd-knob" role="slider" tabindex="0" aria-label="Kênh" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+            <div id="knobCh" class="rd-knob" role="slider" tabindex="0" aria-label="Kênh" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1">
               <svg class="rd-ticks" viewBox="0 0 180 180" aria-hidden="true" id="chTicks"></svg>
               <div class="rd-knob-cap"><i class="rd-knob-mark"></i></div>
             </div>
@@ -116,7 +118,7 @@
         </div>
       </section>
 
-      <p class="rd-hint ctec-on-bg" data-i18n="hint">Mẹo: kéo vòng tròn quanh núm để xoay, hoặc dùng phím mũi tên khi núm đang được chọn.</p>
+      <p class="rd-hint ctec-on-bg" data-i18n="hint">Mẹo: chạm vào một kênh hoặc xoay núm kênh để bắt đầu phát; kéo vòng tròn quanh núm để xoay, hoặc dùng phím mũi tên khi núm đang được chọn.</p>
     </main>
 
     <footer class="ctec-footer">
