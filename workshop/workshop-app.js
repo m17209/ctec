@@ -11,8 +11,8 @@
   'use strict';
 
   const BOOTHS = [
-    { id: 1, color: 'amber',   icon: 'fa-lightbulb',        url: '', title: null, desc: null },
-    { id: 2, color: 'sky',     icon: 'fa-comments',         url: '', title: null, desc: null },
+    { id: 1, color: 'amber',   icon: 'fa-lightbulb',        url: './wish-tree/index.html', title: null, desc: null },
+    { id: 2, color: 'sky',     icon: 'fa-radio',            url: './radio/index.html', title: { vi: 'Radio CTEC', en: 'CTEC Radio' }, desc: { vi: 'Nghe radio CTEC với 3 kênh: YouTube, phát ngẫu nhiên và phát đảo ngược.', en: 'Listen to CTEC Radio on 3 channels: YouTube, shuffle and reverse.' } },
     { id: 3, color: 'violet',  icon: 'fa-pen-nib',          url: '', title: null, desc: null },
     { id: 4, color: 'emerald', icon: 'fa-gamepad',          url: '', title: null, desc: null },
     { id: 5, color: 'indigo',  icon: 'fa-microphone-lines', url: '', title: null, desc: null },
