@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CTEC Radio - Chau Thanh High School English Club (CTEC)</title>
+  <link rel="icon" type="image/png" href="../../workspace/assets/logoctec-192.png?v=2">
+  <script>
+    tailwind = window.tailwind || {};
+    tailwind.config = { darkMode: 'class' };
+    (function () {
+      const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if ((m && m[1] === 'dark') || (!m && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+      const l = document.cookie.match(/(?:^|;\s*)ctec_lang=(vi|en)(?:;|$)/);
+      document.documentElement.lang = l ? l[1] : 'vi';
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://nameless-mud-298a.minhlesynhat.workers.dev" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../workspace/assets/ctec-core.css">
+  <link rel="stylesheet" href="./radio-app.css">
+</head>
+<body class="ctec-skin min-h-screen flex flex-col">
+  <header class="ctec-header shadow-md">
+    <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="ctec-header-left">
+        <a href="../index.html" class="ctec-back-btn" data-ctec-back title="Quay lại Workshop CTEC" aria-label="Quay lại Workshop CTEC">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Workshop CTEC" aria-label="CTEC Radio">
+          <span class="ctec-brand-logo">
+            <img src="../../workspace/assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
+          </span>
+          <span class="ctec-brand-text-wrap">
+            <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Radio</span>
+          </span>
+        </a>
+      </div>
+      <nav aria-label="Liên kết nhanh chính" class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="../../setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
+          <i class="fa-solid fa-gear"></i>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="ctec-page-shell flex-grow flex flex-col">
+    <main class="flex-grow max-w-3xl mx-auto w-full px-4 sm:px-6 pb-10 sm:pb-12">
+      <section class="ctec-intro is-center">
+        <p class="mb-3">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/25 bg-white/15 text-xs sm:text-sm font-semibold text-white backdrop-blur-md">
+            <i class="fa-solid fa-radio text-sky-300"></i>
+            <span data-i18n="heroBadge">Booth 02 · Radio CTEC</span>
+          </span>
+        </p>
+        <h1 class="ctec-intro-title" data-i18n="heroTitle">CTEC Radio</h1>
+        <p class="ctec-intro-sub" data-i18n="heroDesc">Bật nguồn, vặn núm kênh để chọn đài và núm âm lượng để chỉnh to nhỏ.</p>
+      </section>
+
+      <!-- ===================== THIẾT BỊ RADIO ===================== -->
+      <section id="radioDevice" class="rd-device mt-8 sm:mt-10" data-state="off" aria-label="Radio CTEC">
+        <div class="rd-top">
+          <div class="rd-grille" aria-hidden="true"></div>
+          <span class="rd-onair"><i class="rd-led"></i><span data-i18n="onAir">ON AIR</span></span>
+        </div>
+
+        <!-- Màn hình hiển thị -->
+        <div class="rd-display" role="status" aria-live="polite">
+          <div class="rd-display-row">
+            <span id="rdChNum" class="rd-chnum">CH 1</span>
+            <span id="rdChName" class="rd-chname">YouTube</span>
+            <div class="rd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="rd-track-wrap"><span id="rdTrack" class="rd-track">—</span></div>
+          <div id="rdStatus" class="rd-status" data-i18n="stOff">Radio đang tắt</div>
+        </div>
+
+        <!-- Thang dò đài -->
+        <div class="rd-tuner" aria-hidden="false">
+          <div class="rd-scale"><i id="rdNeedle" class="rd-needle"></i></div>
+          <div class="rd-stations" id="rdStations">
+            <button type="button" class="rd-station" data-ch="1"><b>1</b><span data-i18n="ch1Short">YouTube</span></button>
+            <button type="button" class="rd-station" data-ch="2"><b>2</b><span data-i18n="ch2Short">Ngẫu nhiên</span></button>
+            <button type="button" class="rd-station" data-ch="3"><b>3</b><span data-i18n="ch3Short">Đảo ngược</span></button>
+          </div>
+        </div>
+
+        <!-- Núm điều khiển -->
+        <div class="rd-controls">
+          <div class="rd-knob-box">
+            <div id="knobVol" class="rd-knob" role="slider" tabindex="0" aria-label="Âm lượng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
+              <svg class="rd-ticks" viewBox="0 0 180 180" aria-hidden="true" id="volTicks"></svg>
+              <div class="rd-knob-cap"><i class="rd-knob-mark"></i></div>
+            </div>
+            <label class="rd-knob-label"><i class="fa-solid fa-volume-high"></i> <span data-i18n="volume">Âm lượng</span> <b id="rdVolText">70</b></label>
+          </div>
+
+          <button id="rdPower" type="button" class="rd-power" aria-pressed="false" title="Bật / tắt radio" aria-label="Bật / tắt radio">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+
+          <div class="rd-knob-box">
+            <div id="knobCh" class="rd-knob" role="slider" tabindex="0" aria-label="Kênh" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+              <svg class="rd-ticks" viewBox="0 0 180 180" aria-hidden="true" id="chTicks"></svg>
+              <div class="rd-knob-cap"><i class="rd-knob-mark"></i></div>
+            </div>
+            <label class="rd-knob-label"><i class="fa-solid fa-tower-broadcast"></i> <span data-i18n="channel">Kênh</span> <b id="rdChText">1</b></label>
+          </div>
+        </div>
+      </section>
+
+      <p class="rd-hint ctec-on-bg" data-i18n="hint">Mẹo: kéo vòng tròn quanh núm để xoay, hoặc dùng phím mũi tên khi núm đang được chọn.</p>
+    </main>
+
+    <footer class="ctec-footer">
+      <p data-i18n="footerText">Workshop chính thức CTEC | Thực hiện bởi Nhat Minh</p>
+      <p>
+        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5">
+          <i class="fa-brands fa-facebook"></i>
+          <span>facebook.com/CTEC.CTEnglishclub</span>
+        </a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Trình phát YouTube ẩn (chỉ lấy tiếng, không hiển thị hình) -->
+  <div id="rdYtWrap" class="rd-yt-hidden" aria-hidden="true"><div id="rdYtHost"></div></div>
+
+  <script src="../../workspace/assets/ctec-core.js"></script>
+  <script src="./radio-app.js"></script>
+</body>
+</html>
