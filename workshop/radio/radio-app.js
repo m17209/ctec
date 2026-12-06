@@ -15,6 +15,8 @@
  * Cấu hình lấy từ Worker:  GET /api/radio
  *   → { ok:true, radio:{ youtubeUrls:[6 link], youtubeUrl, shuffleSeed } }
  *   (nếu Worker cũ chỉ trả `youtubeUrl` thì coi đó là link của kênh 1)
+ * Ghi nhớ vị trí phát: cookie `ctec_radio_pos` lưu (mỗi kênh) bài/video + giây đang phát, nên quay lại
+ *   kênh (hoặc mở lại trang) sẽ phát tiếp chứ không phát từ đầu.
  * Danh sách file: ../../workspace/assets/radio-achieve/playlist.json
  *   (tạo bằng `node tools/build-radio-playlist.js`; nếu thiếu sẽ thử đọc danh sách thư mục)
  * ========================================================================== */
@@ -25,6 +27,9 @@
   const AUDIO_RE = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i;
   const LS_VOL = 'ctec_radio_vol';
   const LS_CH = 'ctec_radio_ch';
+  const CK_POS = 'ctec_radio_pos';          // cookie nhớ vị trí phát của từng kênh
+  const CK_TTL = 60 * 60 * 24 * 30;         // 30 ngày
+  const SAVE_EVERY = 3000;                  // ms giữa hai lần lưu vị trí khi đang phát
   const CH_COUNT = 8;
   const YT_CHANNELS = 6;             // kênh 1..6 = YouTube
   const CH_A = 7, CH_REV = 8;        // kênh 7 = "a", kênh 8 = đảo ngược "a"
@@ -88,6 +93,34 @@
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) { /* bỏ qua */ } };
 
+  const ckGet = (name) => {
+    try {
+      const t = name + '=';
+      for (const part of (document.cookie ? document.cookie.split('; ') : [])) {
+        if (part.indexOf(t) === 0) return decodeURIComponent(part.slice(t.length));
+      }
+    } catch (_) { /* bỏ qua */ }
+    return null;
+  };
+  const ckSet = (name, value) => {
+    try {
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${CK_TTL}; path=/; SameSite=Lax${secure}`;
+    } catch (_) { /* bỏ qua */ }
+  };
+  // Hash ngắn để so khớp tên bài / link mà không làm cookie phình to
+  const hash = (str) => {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  };
+  function loadResume() {
+    try {
+      const o = JSON.parse(ckGet(CK_POS) || '{}');
+      return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    } catch (_) { return {}; }
+  }
+
   // Xáo trộn có hạt giống (seed) — admin và trang radio dùng chung thuật toán này
   function mulberry32(a) {
     return function () {
@@ -147,7 +180,9 @@
     on: false, ch: 1, vol: 0.7,
     cfg: { youtubeUrls: Array(YT_CHANNELS).fill(''), shuffleSeed: 1 }, cfgAt: 0, cfgSeedUsed: null,
     files: null, pos: { [CH_A]: 0, [CH_REV]: 0 }, token: 0, errRun: 0,
-    statusKey: 'idle', trackText: ''
+    statusKey: 'idle', trackText: '',
+    resume: loadResume(),      // { [kênh]: {i,h,t,s} (7–8) | {k,t,i} (1–6) }
+    curName: '', startAt: 0    // bài đang phát (kênh 7–8) và giây cần nhảy tới khi tải xong
   };
   const audio = new Audio();
   audio.preload = 'auto';
@@ -379,7 +414,7 @@
   }
 
   async function loadFiles() {
-    if (st.files) return st.files;
+    if (st.files && st.files.length) return st.files;   // danh sách rỗng thì lần sau thử tải lại
     let files = [];
     try {
       const r = await fetch(ASSET_DIR + 'playlist.json?_t=' + Date.now(), { cache: 'no-store' });
@@ -414,6 +449,28 @@
     return ch === CH_REV ? a.slice().reverse() : a;
   };
 
+  /* ----------------------------- ghi nhớ vị trí phát ----------------------------- */
+  // Lưu vị trí đang phát của kênh `ch` vào bộ nhớ + cookie
+  function snapshot(ch) {
+    if (!st.on) return;
+    try {
+      if (isLocalCh(ch)) {
+        if (!st.curName || !audio.getAttribute('src')) return;
+        // nếu bài mới tải chưa kịp nhảy tới vị trí cũ thì giữ vị trí cũ, đừng ghi đè bằng 0
+        const t = st.startAt > 0 ? st.startAt : Math.floor(audio.currentTime || 0);
+        st.resume[ch] = { i: st.pos[ch], h: hash(st.curName), t, s: st.cfg.shuffleSeed };
+      } else if (isYt(ch)) {
+        if (!ytPlayer || ytCh !== ch || !ytKey || typeof ytPlayer.getCurrentTime !== 'function') return;
+        const t = Math.floor(Number(ytPlayer.getCurrentTime()) || 0);
+        if (!(t > 0)) return;
+        const rec = { k: hash(ytKey), t };
+        if (!ytSingle && typeof ytPlayer.getPlaylistIndex === 'function') rec.i = Math.max(0, ytPlayer.getPlaylistIndex() || 0);
+        st.resume[ch] = rec;
+      } else return;
+      ckSet(CK_POS, JSON.stringify(st.resume));
+    } catch (_) { /* bỏ qua */ }
+  }
+
   /* ----------------------------- kênh 7 & 8: file cục bộ ----------------------------- */
   function stopLocal() {
     audio.pause();
@@ -427,6 +484,14 @@
     if (my !== st.token || !st.on) return;
     if (!orderFor(st.ch).length) { setTrack(''); return setStatus('stEmpty'); }
     st.errRun = 0;
+    // Phát tiếp từ vị trí đã lưu của kênh này (chỉ khi cùng seed xáo trộn)
+    st.startAt = 0;
+    const rs = st.resume[st.ch];
+    if (rs && rs.s === st.cfg.shuffleSeed) {
+      const order = orderFor(st.ch);
+      let idx = order[rs.i] && hash(order[rs.i]) === rs.h ? rs.i : order.findIndex((n) => hash(n) === rs.h);
+      if (idx >= 0) { st.pos[st.ch] = idx; st.startAt = Math.max(0, Number(rs.t) || 0); }
+    }
     playTrack();
   }
 
@@ -436,6 +501,7 @@
     const i = st.pos[st.ch] % order.length;
     const name = order[i];
     const url = ASSET_DIR + name.split('/').map(encodeURIComponent).join('/');
+    st.curName = name;
     audio.src = url;
     audio.volume = st.vol;
     setTrack(`${prettyName(name)}  ·  ${i + 1}/${order.length}`);
@@ -450,9 +516,19 @@
 
   function nextTrack() {
     st.pos[st.ch] += 1;
+    st.startAt = 0;                 // bài mới thì phát từ đầu
     playTrack();
   }
 
+  // Nhảy tới vị trí đã lưu ngay khi biết độ dài bài (bỏ qua nếu đã gần hết bài)
+  audio.addEventListener('loadedmetadata', () => {
+    const at = st.startAt;
+    st.startAt = 0;
+    if (!(at > 0)) return;
+    const d = audio.duration;
+    if (isFinite(d) && at > d - 3) return;
+    try { audio.currentTime = at; } catch (_) { /* bỏ qua */ }
+  });
   audio.addEventListener('playing', () => { if (st.on && isLocalCh(st.ch)) { st.errRun = 0; setStatus('stPlaying'); } });
   audio.addEventListener('waiting', () => { if (st.on && isLocalCh(st.ch)) setStatus('stLoading'); });
   audio.addEventListener('ended', () => { if (st.on && isLocalCh(st.ch)) nextTrack(); });
@@ -469,6 +545,7 @@
   let ytKey = '';
   let ytApiPromise = null;
   let ytSingle = false;
+  let ytCh = 0;                    // kênh đang sở hữu trình phát YouTube
 
   function loadYtApi() {
     if (window.YT && window.YT.Player) return Promise.resolve();
@@ -491,7 +568,7 @@
 
   function destroyYt() {
     try { ytPlayer && ytPlayer.destroy && ytPlayer.destroy(); } catch (_) { /* bỏ qua */ }
-    ytPlayer = null; ytKey = '';
+    ytPlayer = null; ytKey = ''; ytCh = 0;
     $('rdYtWrap').innerHTML = '<div id="rdYtHost"></div>';
   }
 
@@ -519,15 +596,22 @@
 
     const key = JSON.stringify(parsed);
     if (ytPlayer && ytKey === key && ytPlayer.playVideo) {
-      try { ytPlayer.setVolume(Math.round(st.vol * 100)); ytPlayer.playVideo(); return; } catch (_) { /* tạo lại */ }
+      try { ytCh = myCh; ytPlayer.setVolume(Math.round(st.vol * 100)); ytPlayer.playVideo(); return; } catch (_) { /* tạo lại */ }
     }
     destroyYt();
     ytKey = key;
+    ytCh = myCh;
     ytSingle = !!parsed.video;
     setTrack('');
 
+    // Vị trí đã lưu của kênh này (chỉ dùng nếu link không đổi)
+    const rs = st.resume[myCh];
+    const rsOk = rs && rs.k === hash(key) && rs.t > 0;
+    const startSec = rsOk ? rs.t : 0, startIdx = rsOk && rs.i ? rs.i : 0;
+
     const playerVars = { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3 };
     if (parsed.list) { playerVars.listType = 'playlist'; playerVars.list = parsed.list; }
+    else if (startSec > 0) playerVars.start = startSec;
     ytPlayer = new YT.Player('rdYtHost', {
       width: 200, height: 200,
       videoId: parsed.video || undefined,
@@ -535,6 +619,9 @@
       events: {
         onReady: (e) => {
           e.target.setVolume(Math.round(st.vol * 100));
+          if (parsed.list && (startSec > 0 || startIdx > 0) && st.on && st.ch === myCh) {
+            try { e.target.loadPlaylist({ listType: 'playlist', list: parsed.list, index: startIdx, startSeconds: startSec }); } catch (_) { /* bỏ qua */ }
+          }
           if (parsed.list) { try { e.target.setLoop(true); } catch (_) { /* bỏ qua */ } }
           if (st.on && st.ch === myCh) e.target.playVideo();
           else e.target.pauseVideo();
@@ -583,6 +670,7 @@
 
   // Tạm dừng (chỉ dùng cho nút Pause của hệ điều hành / tai nghe — trên trang không còn nút nguồn)
   function pauseRadio() {
+    snapshot(st.ch);
     st.on = false;
     stopAll();
     setTrack('');
@@ -593,6 +681,7 @@
   function tune(ch, gesture) {
     ch = clamp(Math.round(ch), 1, CH_COUNT);
     const changed = ch !== st.ch;
+    if (changed) snapshot(st.ch);          // nhớ vị trí kênh sắp rời đi
     st.ch = ch;
     lsSet(LS_CH, ch);
     renderChannelUi();
@@ -727,7 +816,10 @@
       renderAllText();
     });
     window.addEventListener('resize', waveKick);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) waveKick(); });
+    // Lưu vị trí định kỳ và khi rời / ẩn trang
+    setInterval(() => { if (st.on && st.statusKey === 'stPlaying') snapshot(st.ch); }, SAVE_EVERY);
+    window.addEventListener('pagehide', () => snapshot(st.ch));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) snapshot(st.ch); else waveKick(); });
 
     if ('mediaSession' in navigator) {
       try {
