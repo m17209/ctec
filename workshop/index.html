@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cây Thông Lời Chúc - Chau Thanh High School English Club (CTEC)</title>
-  <link rel="icon" type="image/png" href="../../workspace/assets/logoctec-192.png?v=2">
+  <title>Workshop - Chau Thanh High School English Club (CTEC)</title>
   <script>
     tailwind = window.tailwind || {};
     tailwind.config = { darkMode: 'class' };
@@ -20,33 +19,31 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <link rel="preconnect" href="https://nameless-mud-298a.minhlesynhat.workers.dev" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../workspace/assets/ctec-core.css">
-  <link rel="stylesheet" href="./wish-tree-app.css">
+  <link rel="stylesheet" href="../workspace/assets/ctec-core.css">
+  <link rel="stylesheet" href="../workspace/assets/ctec-hero.css">
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- Header chuẩn hệ thống CTEC -->
+<body class="ctec-skin min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
     <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <div class="ctec-header-left">
-        <a id="backBtn" href="../index.html" class="ctec-back-btn" data-ctec-back title="Quay lại Workshop CTEC" aria-label="Quay lại Workshop CTEC">
+        <a href="../index.html" class="ctec-back-btn" data-ctec-back title="Quay lại trang trước" aria-label="Quay lại trang trước">
           <i class="fa-solid fa-arrow-left"></i>
         </a>
-        <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Workshop CTEC" aria-label="CTEC Wish Tree">
+        <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Portal CTEC" aria-label="CTEC Workshop">
           <span class="ctec-brand-logo">
-            <img src="../../workspace/assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
+            <img src="../workspace/assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
           </span>
           <span class="ctec-brand-text-wrap">
-            <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Wish Tree</span>
+            <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Workshop</span>
           </span>
         </a>
       </div>
 
       <nav aria-label="Liên kết nhanh chính" class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="../../setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
+        <a href="../setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
           <i class="fa-solid fa-gear"></i>
         </a>
       </nav>
@@ -54,154 +51,58 @@
   </header>
 
   <div class="ctec-page-shell flex-grow flex flex-col">
-    <!-- Hero Section -->
-    <section class="ctec-hero-section hero-gradient pt-7 pb-6 sm:pt-9 sm:pb-8">
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-          <div class="max-w-2xl">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3">
-              <i class="fa-solid fa-tree text-emerald-600"></i>
-              <span data-i18n="heroBadge">Booth 01 · Không gian Tương tác Lễ Hội</span>
-            </span>
-            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900" data-i18n="heroTitle">
-              Cây Thông Lời Chúc CTEC
-            </h1>
-            <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed" data-i18n="heroDesc">
-              Kéo hoặc vuốt ngang để xoay cây thông 3D 360°, kéo hoặc vuốt dọc để di chuyển góc nhìn lên cao hoặc xuống thấp, lăn con lăn hoặc chụm – kéo dãn để phóng to bề mặt cây, và chạm lên tán lá để treo lời chúc của bạn.
-            </p>
-          </div>
-
-          <!-- Thống kê & Tác vụ nhanh -->
-          <div class="flex flex-wrap items-center gap-2.5">
-            <div class="wt-stat-pill" id="ornamentCountPill">
-              <i class="fa-solid fa-bahai text-amber-500"></i>
-              <span id="ornamentCountText">0 / 1.000 ornaments</span>
-              <span id="syncStatusDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500" title="Cloudflare D1"></span>
-            </div>
-
-            <button type="button" id="refreshTreeBtn" class="wt-action-btn" title="Đồng bộ lời chúc mới nhất từ D1">
-              <i id="refreshTreeIcon" class="fa-solid fa-rotate text-emerald-600"></i>
-              <span data-i18n="btnRefresh">Làm mới</span>
-            </button>
-
-            <button type="button" id="toggleGuidesBtn" class="wt-action-btn" aria-pressed="false">
-              <i class="fa-solid fa-crosshairs text-indigo-500"></i>
-              <span data-i18n="btnGuides">Gợi ý vị trí treo</span>
-            </button>
-
-            <button type="button" id="openNewWishBtn" class="wt-primary-btn">
-              <i class="fa-solid fa-plus"></i>
-              <span data-i18n="btnAddOrnament">Treo lời chúc mới</span>
-            </button>
-          </div>
-        </div>
+    <!-- Hero: ảnh nền bám mép trên + dải gradient hòa vào màu nền (xem ctec-hero.css) -->
+    <div class="ctec-hero">
+      <div class="ctec-hero-media" aria-hidden="true">
+        <img src="../workspace/assets/bg-workshop-1280.jpg"
+             srcset="../workspace/assets/bg-workshop-1280.jpg 1280w, ../workspace/assets/bg-workshop.jpg 2560w"
+             sizes="100vw" width="2560" height="1280" alt="" fetchpriority="high" decoding="async">
       </div>
-    </section>
-
-    <!-- Main Interactive Workspace -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8">
-      <!-- Khung Cây Thông 3D Tương Tác (Không có nút bấm đè lên viewport) -->
-      <section aria-label="Cây thông 3D tương tác" class="wt-stage-card">
-        <div id="treeViewport" class="wt-viewport" tabindex="0" role="application" aria-label="Cây thông 3D xoay 360 độ, chỉnh độ cao và thu phóng">
-          <canvas id="wishTreeCanvas"></canvas>
-
-          <!-- Tooltip hiển thị nhanh khi rê chuột qua ornament -->
-          <div id="hoverTooltip" class="wt-hover-tooltip hidden" role="tooltip">
-            <div class="wt-tooltip-header">
-              <span id="tooltipAuthor" class="font-bold"></span>
-              <span id="tooltipDept" class="wt-tooltip-dept"></span>
-            </div>
-            <p id="tooltipPreview" class="wt-tooltip-body"></p>
-          </div>
-        </div>
-
-        <!-- Thanh chỉ dẫn cử chỉ & trạng thái đồng bộ phía dưới khung hình -->
-        <div class="wt-stage-footer">
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
-            <span class="inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
-              <span data-i18n="hintDrag">Kéo / vuốt ngang · phím ← → để xoay 360°</span>
+      <div class="ctec-hero-inner max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <section class="ctec-intro is-center">
+          <h1 class="ctec-intro-title" data-i18n="heroTitle">Workshop CLB Tiếng Anh THPT Châu Thành</h1>
+          <p class="ctec-intro-sub" data-i18n="heroDesc">Không gian dành cho các buổi workshop của CTEC. Các booth đang được chuẩn bị — liên kết sẽ được mở ngay khi booth sẵn sàng.</p>
+          <p class="mt-4">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/25 bg-white/15 text-xs sm:text-sm font-semibold text-white backdrop-blur-md">
+              <i class="fa-solid fa-hammer text-amber-300"></i>
+              <span id="boothStatus">Đã mở 0/6 booth</span>
             </span>
-            <span class="inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-arrows-up-down text-emerald-600"></i>
-              <span data-i18n="hintHeight">Kéo / vuốt dọc · phím ↑ ↓ để lên cao · xuống thấp</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-magnifying-glass-plus text-sky-600"></i>
-              <span data-i18n="hintZoom">Con lăn / chụm – kéo dãn để zoom bề mặt cây</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-hand-pointer text-amber-500"></i>
-              <span data-i18n="hintClick">Bấm lên tán thông để chọn vị trí treo ornament</span>
-            </span>
-          </div>
-
-          <div class="flex items-center gap-3 text-xs font-semibold text-slate-500 shrink-0">
-            <span id="syncStatusText" class="text-[11px] font-medium text-emerald-600">D1 Online</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Danh sách & Bộ lọc Lời chúc -->
-      <section aria-labelledby="wishesHeading" class="space-y-4">
-        <div class="wt-toolbar-card">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h2 id="wishesHeading" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900" data-i18n="dirTitle">
-                Danh sách Lời chúc trên Cây
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5" data-i18n="dirSubtitle">
-                Bấm vào một thẻ lời chúc để xoay cây thông tới đúng vị trí ornament đó.
-              </p>
-            </div>
-          </div>
-
-          <!-- Ô tìm kiếm không dấu + Lọc theo Ban -->
-          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
-            <div class="relative flex-grow">
-              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input
-                type="text"
-                id="wishSearchInput"
-                class="wt-input pl-9"
-                placeholder="Tìm theo tên người gửi hoặc nội dung lời chúc..."
-                data-i18n-placeholder="searchPlaceholder"
-              >
-            </div>
-
-            <select id="deptFilterSelect" class="wt-select sm:w-64" aria-label="Lọc theo ban">
-              <option value="ALL" data-i18n="filterAllDepts">Tất cả các ban & khách mời</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Lưới hiển thị các lời chúc -->
-        <div id="wishesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-        <!-- Trạng thái trống -->
-        <div id="wishesEmptyState" class="wt-empty-card hidden">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 text-lg">
-            <i class="fa-solid fa-sparkles"></i>
-          </div>
-          <p class="text-sm font-bold text-slate-800" data-i18n="emptyTitle">Chưa có lời chúc phù hợp</p>
-          <p class="text-xs text-slate-500 mt-1" data-i18n="emptyDesc">
-            Hãy bấm trực tiếp lên tán cây thông phía trên để treo ornament đầu tiên!
           </p>
-        </div>
+        </section>
+      </div>
+    </div>
 
-        <!-- Phân trang danh sách: mỗi lần hiển thị thêm 24 lời chúc -->
-        <div id="wishesMoreWrap" class="hidden text-center pt-1">
-          <button type="button" id="loadMoreBtn" class="wt-action-btn wt-more-btn">
-            <i class="fa-solid fa-angles-down text-indigo-500"></i>
-            <span id="loadMoreLabel"></span>
-          </button>
+    <main id="booths" class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
+
+      <div class="mt-8 sm:mt-10 mb-4 sm:mb-5 text-center">
+        <h2 class="ctec-on-bg text-xl sm:text-2xl font-extrabold tracking-tight" data-i18n="dirTitle">Danh sách booth</h2>
+      </div>
+
+      <!-- Các thẻ booth được tạo từ danh sách BOOTHS trong workshop-app.js -->
+      <div id="boothGrid" class="ctec-module-grid"></div>
+
+      <!-- Khu vực nút Facebook phía dưới -->
+      <div class="ctec-banner mt-8 sm:mt-10">
+        <div class="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#1877F2] border border-blue-100 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-brands fa-facebook-f"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-900" data-i18n="fbBannerTitle">Kết nối với Chau Thanh English Club trên Facebook</p>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="fbBannerDesc">Theo dõi thông báo, sự kiện và cập nhật mới nhất trên fanpage chính thức.</p>
+          </div>
         </div>
-      </section>
+        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer"
+           class="px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto">
+          <i class="fa-brands fa-facebook"></i>
+          <span data-i18n="fbBannerBtn">Ghé thăm Facebook CTEC</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+        </a>
+      </div>
     </main>
 
-    <!-- Footer chuẩn hệ thống CTEC -->
     <footer class="ctec-footer">
-      <p data-i18n="footerText">Cây Thông Lời Chúc CTEC | Chau Thanh High School English Club</p>
+      <p data-i18n="footerText">Workshop chính thức CTEC | Thực hiện bởi Nhat Minh</p>
       <p>
         <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5">
           <i class="fa-brands fa-facebook"></i>
@@ -211,134 +112,7 @@
     </footer>
   </div>
 
-  <!-- MODAL 1: TREO / CHỈNH SỬA ORNAMENT -->
-  <div id="composeModal" class="wt-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="composeModalTitle">
-    <div class="wt-modal-panel">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">
-            <i class="fa-solid fa-gift"></i>
-          </span>
-          <div>
-            <h3 id="composeModalTitle" class="text-base font-extrabold text-slate-900" data-i18n="modalComposeTitle">
-              Treo Ornament Lời Chúc
-            </h3>
-            <p id="composeSpotCoords" class="text-[11px] font-medium text-slate-500">Vị trí: Tầng giữa • 0°</p>
-          </div>
-        </div>
-        <button type="button" id="closeComposeModalBtn" class="wt-icon-close" aria-label="Đóng">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="ornamentForm" class="mt-4 space-y-4">
-        <input type="hidden" id="editingOrnamentId" value="">
-
-        <!-- Chọn kiểu dáng Ornament -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-2" data-i18n="labelStyle">
-            Chọn mẫu ornament trang trí
-          </label>
-          <div id="stylePickerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
-        </div>
-
-        <!-- Người gửi & Ban -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="senderNameInput" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelSender">
-              Tên người gửi
-            </label>
-            <input
-              type="text"
-              id="senderNameInput"
-              maxlength="60"
-              class="wt-input"
-              placeholder="VD: Minh Duy (hoặc để trống)"
-              data-i18n-placeholder="senderPlaceholder"
-            >
-          </div>
-
-          <div>
-            <label for="senderDeptSelect" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelDept">
-              Ban / Nhóm
-            </label>
-            <select id="senderDeptSelect" class="wt-select"></select>
-          </div>
-        </div>
-
-        <!-- Nội dung lời chúc (Tối đa 500 ký tự) -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="wishTextInput" class="block text-xs font-bold text-slate-700" data-i18n="labelWish">
-              Nội dung lời chúc <span class="text-red-500">*</span>
-            </label>
-            <span id="charCounter" class="text-xs font-bold text-slate-500">0 / 500</span>
-          </div>
-          <textarea
-            id="wishTextInput"
-            rows="4"
-            maxlength="500"
-            required
-            class="wt-textarea"
-            placeholder="Viết lời chúc Giáng Sinh & Năm Mới gửi tới CTEC (tối đa 500 ký tự)..."
-            data-i18n-placeholder="wishPlaceholder"
-          ></textarea>
-          <p id="formErrorMsg" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="cancelComposeBtn" class="wt-action-btn" data-i18n="btnCancel">Hủy</button>
-          <button type="submit" id="submitOrnamentBtn" class="wt-primary-btn">
-            <i class="fa-solid fa-check"></i>
-            <span id="submitOrnamentLabel" data-i18n="btnHangOrnament">Treo lên cây</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 2: XEM CHI TIẾT LỜI CHÚC -->
-  <div id="viewModal" class="wt-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="viewModalAuthor">
-    <div class="wt-modal-panel max-w-md">
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
-        <div class="flex items-center gap-3 min-w-0">
-          <span id="viewStyleSwatch" class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-base shrink-0 shadow-sm">
-            <i class="fa-solid fa-bahai"></i>
-          </span>
-          <div class="min-w-0">
-            <h3 id="viewModalAuthor" class="text-base font-extrabold text-slate-900 truncate"></h3>
-            <div id="viewModalBadgeWrap" class="mt-1"></div>
-          </div>
-        </div>
-        <button type="button" id="closeViewModalBtn" class="wt-icon-close shrink-0" aria-label="Đóng">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="my-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-        <p id="viewModalText" class="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed"></p>
-      </div>
-
-      <div class="flex items-center justify-between text-xs text-slate-500">
-        <span id="viewModalMeta"></span>
-        <div class="flex items-center gap-2">
-          <button type="button" id="editViewedBtn" class="wt-action-btn text-xs">
-            <i class="fa-solid fa-pen"></i>
-            <span data-i18n="btnEdit">Sửa</span>
-          </button>
-          <button type="button" id="deleteViewedBtn" class="wt-action-btn wt-danger-btn text-xs">
-            <i class="fa-solid fa-trash-can"></i>
-            <span data-i18n="btnRemove">Gỡ xuống</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast thông báo -->
-  <div id="wtToast" class="wt-toast hidden" role="status" aria-live="polite"></div>
-
-  <script src="../../workspace/assets/ctec-core.js"></script>
-  <script src="./wish-tree-app.js"></script>
+  <script src="../workspace/assets/ctec-core.js"></script>
+  <script src="./workshop-app.js"></script>
 </body>
 </html>
