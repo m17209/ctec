@@ -154,3 +154,34 @@
 .ctec-setting-toast.is-visible {
   opacity: 1;
 }
+
+/* ===== TỐI ƯU ĐIỆN THOẠI (≤ 767.98px) — không ảnh hưởng giao diện máy tính ===== */
+@media (max-width: 767.98px) {
+  .ctec-setting-container {
+    margin: 1.25rem auto;
+    padding: 0 1rem;
+  }
+
+  .ctec-setting-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .ctec-setting-title {
+    font-size: 1.35rem;
+  }
+
+  /* Một cột; trước đây minmax(310px, …) làm thẻ tràn ngang trên màn hình ≤ 350px */
+  .ctec-setting-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .ctec-setting-card {
+    padding: 1.15rem;
+    gap: 1rem;
+  }
+
+  .ctec-setting-toast {
+    text-align: center;
+  }
+}
