@@ -2,13 +2,14 @@
  * CTEC Administrator — admin-radio.js
  * ----------------------------------------------------------------------------
  * Tab 4: Radio (Booth 02). Admin chọn nội dung cho trang Radio (workshop/radio):
- *   • Kênh 1  — link YouTube (video hoặc danh sách phát), trang Radio chỉ phát tiếng.
- *   • Kênh 2/3 — các file trong /workspace/assets/radio-achieve/ ; admin giữ "seed" để
- *               tạo thứ tự "a" (kênh 2) và đảo ngược của "a" (kênh 3).
+ *   • Kênh 1–6 — mỗi kênh một link YouTube (video hoặc danh sách phát), trang Radio chỉ phát tiếng.
+ *   • Kênh 7/8 — các file trong /workspace/assets/radio-achieve/ ; admin giữ "seed" để
+ *               tạo thứ tự "a" (kênh 7) và đảo ngược của "a" (kênh 8).
  *
  * Phụ thuộc : ../assets/ctec-core.js (window.CTEC), admin-app.js, admin-events.js (tải trước)
  * Worker API: GET  /api/radio                → { ok, radio: { youtubeUrl, shuffleSeed } }
- *             POST /api/admin/radio/save     body { youtubeUrl, shuffleSeed }
+ *             POST /api/admin/radio/save     body { youtubeUrls:[6 link], youtubeUrl, shuffleSeed }
+ *             (youtubeUrl = link kênh 1, chỉ để tương thích Worker/bản web cũ; Worker mới dùng youtubeUrls)
  * ========================================================================== */
 (() => {
   'use strict';
@@ -22,8 +23,9 @@
   const PLAYLIST_URL = '../assets/radio-achieve/playlist.json';
   const AUDIO_RE = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i;
   const PREVIEW_N = 8;
+  const YT_CHANNELS = 6;
 
-  const rs = { youtubeUrl: '', shuffleSeed: 1, files: [], dirty: false, loaded: false, busy: false, active: false };
+  const rs = { youtubeUrls: Array(YT_CHANNELS).fill(''), shuffleSeed: 1, files: [], dirty: false, loaded: false, busy: false, active: false };
   const $ = (id) => document.getElementById(id);
   const esc = CTEC.escapeHtml;
   const curLang = () => CTEC.getSavedLang();
@@ -32,54 +34,54 @@
   const I18N = {
     vi: {
       tabRadio: 'Radio (Booth 02)',
-      radioTitle: 'Quản lý Radio CTEC (Booth 02) — 3 kênh',
+      radioTitle: 'Quản lý Radio CTEC (Booth 02) — 8 kênh',
       saveRadioBtn: 'Lưu cấu hình Radio',
-      ch1Title: 'Phát âm thanh từ link YouTube',
+      ch1Title: 'Kênh 1–6: phát âm thanh từ link YouTube',
       ytLabel: 'Link YouTube (video hoặc danh sách phát)',
-      ytNote: 'Trang Radio chỉ phát phần tiếng (trình phát YouTube được ẩn đi). Video bị chủ sở hữu tắt tính năng nhúng sẽ không phát được. Để trống nếu chưa muốn dùng kênh này.',
-      ch23Title: 'Phát ngẫu nhiên từ thư mục radio-achieve',
+      ytNote: 'Mỗi kênh 1–6 phát phần tiếng của một link YouTube (trình phát được ẩn đi). Video bị chủ sở hữu tắt tính năng nhúng sẽ không phát được. Để trống kênh nào chưa muốn dùng.',
+      ch78Title: 'Kênh 7 + 8: phát ngẫu nhiên từ thư mục radio-achieve',
       reshuffleBtn: 'Xáo trộn lại thứ tự "a"',
-      ch2Order: 'Kênh 2 — thứ tự "a"',
-      ch3Order: 'Kênh 3 — đảo ngược của "a"',
+      ch7Order: 'Kênh 7 — thứ tự "a"',
+      ch8Order: 'Kênh 8 — đảo ngược của "a"',
       radioNote1: 'Lưu ý:',
       radioNote2: 'Danh sách bài lấy từ file playlist.json trong thư mục radio-achieve — chạy "node tools/build-radio-playlist.js" mỗi khi thêm / xoá bài.',
       radioNote3: 'Thứ tự "a" được tạo từ seed đã lưu nên mọi thiết bị đều nghe cùng một thứ tự; bấm "Xáo trộn lại" rồi Lưu để đổi.',
-      radioNote4: 'Trình duyệt chỉ cho phép phát tiếng sau khi người nghe bấm nút nguồn trên trang Radio.',
+      radioNote4: 'Trình duyệt chỉ cho phép phát tiếng sau khi người nghe chạm vào một kênh (hoặc xoay núm kênh) trên trang Radio.',
       stSaved: 'Đã đồng bộ', stDirty: 'Có thay đổi chưa lưu', stLoading: 'Đang tải…',
       files: '{n} file âm thanh', filesNone: 'Chưa có file nào (playlist.json trống hoặc chưa tạo)',
-      ytEmpty: 'Chưa gắn link — kênh 1 sẽ báo "chưa cấu hình".',
+      ytEmpty: 'Chưa gắn link — kênh này sẽ báo "chưa cấu hình".',
       ytVideo: 'Video ID: {id}', ytList: 'Danh sách phát: {id}',
       ytBad: 'Link YouTube không hợp lệ.',
       toastSaved: 'Đã lưu cấu hình Radio.', toastSaveFail: 'Lưu thất bại: {msg}',
       toastLoadFail: 'Không đọc được cấu hình Radio: {msg}', toastBusy: 'Đang xử lý, vui lòng đợi…',
-      errBadYt: 'Link YouTube không hợp lệ — hãy kiểm tra lại hoặc để trống.',
+      errBadYt: 'Link YouTube của kênh {n} không hợp lệ — hãy kiểm tra lại hoặc để trống.',
       errNetwork: 'Không kết nối được tới Worker. Kiểm tra mạng rồi thử lại.',
       noReset: 'Tab Radio không có chức năng Reset D1.',
       empty: '(trống)'
     },
     en: {
       tabRadio: 'Radio (Booth 02)',
-      radioTitle: 'CTEC Radio manager (Booth 02) — 3 channels',
+      radioTitle: 'CTEC Radio manager (Booth 02) — 8 channels',
       saveRadioBtn: 'Save Radio settings',
-      ch1Title: 'Play audio from a YouTube link',
+      ch1Title: 'Channels 1–6: play audio from a YouTube link',
       ytLabel: 'YouTube link (video or playlist)',
-      ytNote: 'The Radio page plays the sound only (the YouTube player is hidden). Videos whose owner disabled embedding cannot be played. Leave empty to skip this channel.',
-      ch23Title: 'Shuffle from the radio-achieve folder',
+      ytNote: 'Each of channels 1–6 plays the sound of one YouTube link (the player is hidden). Videos whose owner disabled embedding cannot be played. Leave a channel empty to skip it.',
+      ch78Title: 'Channels 7 + 8: shuffle from the radio-achieve folder',
       reshuffleBtn: 'Reshuffle order "a"',
-      ch2Order: 'Channel 2 — order "a"',
-      ch3Order: 'Channel 3 — reverse of "a"',
+      ch7Order: 'Channel 7 — order "a"',
+      ch8Order: 'Channel 8 — reverse of "a"',
       radioNote1: 'Notes:',
       radioNote2: 'Tracks come from playlist.json in the radio-achieve folder — run "node tools/build-radio-playlist.js" whenever you add / remove files.',
       radioNote3: 'Order "a" is generated from the saved seed so every device hears the same order; press "Reshuffle" then Save to change it.',
-      radioNote4: 'Browsers only allow sound after the listener presses the power button on the Radio page.',
+      radioNote4: 'Browsers only allow sound after the listener taps a channel (or turns the channel knob) on the Radio page.',
       stSaved: 'In sync', stDirty: 'Unsaved changes', stLoading: 'Loading…',
       files: '{n} audio files', filesNone: 'No files yet (playlist.json is empty or missing)',
-      ytEmpty: 'No link set — channel 1 will show "not configured".',
+      ytEmpty: 'No link set — this channel will show "not configured".',
       ytVideo: 'Video ID: {id}', ytList: 'Playlist: {id}',
       ytBad: 'Invalid YouTube link.',
       toastSaved: 'Radio settings saved.', toastSaveFail: 'Save failed: {msg}',
       toastLoadFail: 'Could not load Radio settings: {msg}', toastBusy: 'Busy, please wait…',
-      errBadYt: 'Invalid YouTube link — fix it or leave it empty.',
+      errBadYt: 'The YouTube link for channel {n} is invalid — fix it or leave it empty.',
       errNetwork: 'Cannot reach the Worker. Check your connection and try again.',
       noReset: 'The Radio tab has no Reset D1 action.',
       empty: '(empty)'
@@ -175,6 +177,17 @@
     if (list && !/^RD/i.test(list)) return { list };
     return video ? { video } : null;
   }
+  // Lấy đúng 6 link từ phản hồi của Worker (youtubeUrls[]; Worker cũ chỉ có youtubeUrl → coi là kênh 1)
+  function parseYtList(r) {
+    let arr = null;
+    const direct = r && (r.youtubeUrls ?? r.youtube_urls);
+    if (Array.isArray(direct)) arr = direct;
+    else {
+      const raw = String((r && (r.youtubeUrl ?? r.youtube_url)) ?? '').trim();
+      arr = raw ? [raw] : [];
+    }
+    return Array.from({ length: YT_CHANNELS }, (_, i) => String(arr[i] ?? '').trim());
+  }
   const prettyName = (f) => f.replace(/^.*\//, '').replace(AUDIO_RE, '').replace(/_+/g, ' ').trim();
 
   /* ---------------- Hiển thị ---------------- */
@@ -188,19 +201,23 @@
     pill.textContent = !rs.loaded ? t('stLoading') : rs.dirty ? t('stDirty') : t('stSaved');
   }
 
-  function renderYtPreview() {
-    const box = $('radioYtPreview');
-    if (!box) return;
-    const raw = $('radioYoutubeInput').value.trim();
+  function renderYtPreview(n) {
+    const box = $('radioYtPreview' + n);
+    const input = $('radioYoutubeInput' + n);
+    if (!box || !input) return;
+    const raw = input.value.trim();
     if (!raw) { box.innerHTML = `<span>${esc(t('ytEmpty'))}</span>`; return; }
     const p = parseYouTube(raw);
     if (!p) { box.innerHTML = `<span class="text-red-600 font-semibold"><i class="fa-solid fa-circle-exclamation"></i> ${esc(t('ytBad'))}</span>`; return; }
     if (p.video) {
-      box.innerHTML = `<img src="https://i.ytimg.com/vi/${esc(p.video)}/mqdefault.jpg" alt="" class="h-12 w-[5.3rem] rounded-md object-cover border border-slate-200" loading="lazy" onerror="this.style.display='none'">
+      box.innerHTML = `<img src="https://i.ytimg.com/vi/${esc(p.video)}/mqdefault.jpg" alt="" class="h-10 w-[4.4rem] rounded-md object-cover border border-slate-200" loading="lazy" onerror="this.style.display='none'">
         <span class="font-semibold text-slate-700"><i class="fa-solid fa-circle-check text-emerald-500"></i> ${esc(t('ytVideo', { id: p.video }))}</span>`;
     } else {
       box.innerHTML = `<span class="font-semibold text-slate-700"><i class="fa-solid fa-circle-check text-emerald-500"></i> ${esc(t('ytList', { id: p.list }))}</span>`;
     }
+  }
+  function renderAllYtPreviews() {
+    for (let n = 1; n <= YT_CHANNELS; n++) renderYtPreview(n);
   }
 
   function renderOrder() {
@@ -216,8 +233,11 @@
   }
 
   function renderAll() {
-    $('radioYoutubeInput').value = rs.youtubeUrl;
-    renderYtPreview();
+    for (let n = 1; n <= YT_CHANNELS; n++) {
+      const input = $('radioYoutubeInput' + n);
+      if (input) input.value = rs.youtubeUrls[n - 1] || '';
+    }
+    renderAllYtPreviews();
     renderOrder();
     renderPill();
   }
@@ -240,7 +260,7 @@
     try {
       const data = await CTEC.fetchWorkerJson('/api/radio', { fresh: true });
       const r = data && (data.radio || data.config || data);
-      rs.youtubeUrl = String(r?.youtubeUrl ?? r?.youtube_url ?? '').trim();
+      rs.youtubeUrls = parseYtList(r);
       rs.shuffleSeed = Number(r?.shuffleSeed ?? r?.shuffle_seed) || 1;
     } catch (err) {
       console.warn('[admin-radio] Load failed:', err);
@@ -255,8 +275,12 @@
   async function saveRadioToD1() {
     if (!checkAdminAuth()) return;
     if (rs.busy) return showToast(t('toastBusy'), 'warn', 2000);
-    const url = $('radioYoutubeInput').value.trim();
-    if (url && !parseYouTube(url)) return showToast(t('errBadYt'), 'error');
+    const urls = [];
+    for (let n = 1; n <= YT_CHANNELS; n++) {
+      const v = $('radioYoutubeInput' + n).value.trim();
+      if (v && !parseYouTube(v)) return showToast(t('errBadYt', { n }), 'error');
+      urls.push(v);
+    }
 
     rs.busy = true;
     const btn = $('saveRadioBtn');
@@ -264,9 +288,13 @@
     try {
       await CTEC.adminWorkerJson('/api/admin/radio/save', {
         method: 'POST',
-        body: { youtubeUrl: url, shuffleSeed: rs.shuffleSeed }
+        body: {
+          youtubeUrls: urls,
+          youtubeUrl: urls[0],
+          shuffleSeed: rs.shuffleSeed
+        }
       });
-      rs.youtubeUrl = url;
+      rs.youtubeUrls = urls;
       setDirty(false);
       showToast(t('toastSaved'), 'success');
     } catch (err) {
@@ -348,10 +376,12 @@
     integrateWithAdminApp();
     applyStaticI18n();
 
-    $('radioYoutubeInput').addEventListener('input', () => {
-      renderYtPreview();
-      setDirty(true);
-    });
+    for (let n = 1; n <= YT_CHANNELS; n++) {
+      $('radioYoutubeInput' + n).addEventListener('input', () => {
+        renderYtPreview(n);
+        setDirty(true);
+      });
+    }
 
     document.addEventListener('keydown', (e) => {
       if (rs.active && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
