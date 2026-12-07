@@ -11,8 +11,8 @@
   'use strict';
 
   const BOOTHS = [
-    { id: 1, color: 'amber',   icon: 'fa-lightbulb',        url: './wish-tree/index.html', title: null, desc: null },
-    { id: 2, color: 'sky',     icon: 'fa-radio',            url: './radio/index.html', title: { vi: 'Radio CTEC', en: 'CTEC Radio' }, desc: { vi: 'Nghe radio CTEC với 8 kênh: 6 kênh YouTube, 1 kênh phát ngẫu nhiên và 1 kênh phát đảo ngược.', en: 'Listen to CTEC Radio on 8 channels: 6 YouTube channels, 1 shuffle and 1 reverse.' } },
+    { id: 1, color: 'amber',   icon: 'fa-tree',             url: './wish-tree/index.html', title: { vi: 'Cây Điều Ước', en: 'Wish Tree' }, desc: { vi: 'Thì thầm một điều ước nhỏ, để nó lấp lánh cùng muôn vì sao trong đêm hội.', en: 'Whisper a small wish and let it shimmer among the stars of the festive night.' } },
+    { id: 2, color: 'sky',     icon: 'fa-radio',            url: './radio/index.html', title: { vi: 'Radio CTEC', en: 'CTEC Radio' }, desc: { vi: 'Vặn nhẹ một núm xoay, lắng nghe giai điệu trôi qua và tìm tần số hợp với tâm trạng của bạn.', en: 'Turn a gentle dial, let the melodies drift by and find the frequency that suits your mood.' } },
     { id: 3, color: 'violet',  icon: 'fa-pen-nib',          url: '', title: null, desc: null },
     { id: 4, color: 'emerald', icon: 'fa-gamepad',          url: '', title: null, desc: null },
     { id: 5, color: 'indigo',  icon: 'fa-microphone-lines', url: '', title: null, desc: null },
@@ -25,7 +25,7 @@
       homeTitle: 'Về Portal CTEC',
       brandTitle: 'CTEC Workshop',
       heroTitle: 'Workshop CLB Tiếng Anh THPT Châu Thành',
-      heroDesc: 'Không gian dành cho các buổi workshop của CTEC. Các booth đang được chuẩn bị — liên kết sẽ được mở ngay khi booth sẵn sàng.',
+      heroDesc: 'Không gian dành cho các buổi workshop của CTEC. Chọn một booth bên dưới để bắt đầu — các booth còn lại sẽ lần lượt mở.',
       dirTitle: 'Danh sách booth',
       status: 'Đã mở {open}/{total} booth',
       boothName: 'Booth {n}',
@@ -45,7 +45,7 @@
       homeTitle: 'Back to CTEC Portal',
       brandTitle: 'CTEC Workshop',
       heroTitle: 'Chau Thanh High School English Club Workshop',
-      heroDesc: 'A space for CTEC workshops. The booths are being prepared — each link opens as soon as its booth is ready.',
+      heroDesc: 'A space for CTEC workshops. Pick a booth below to begin — the rest will open one by one.',
       dirTitle: 'Booth directory',
       status: '{open}/{total} booths open',
       boothName: 'Booth {n}',
