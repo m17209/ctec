@@ -241,6 +241,34 @@ html.dark .bg-slate-50 {
   background-color: #1e293b !important;
 }
 
+/* Biến thể có độ trong suốt (vd. thẻ kênh Radio dùng bg-slate-50/70) — Tailwind sinh class riêng nên
+   rule .bg-slate-50 ở trên không bắt được, khiến thẻ bị trắng xám trong dark mode. */
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 {
+  background-color: rgba(30, 41, 59, 0.55) !important;
+}
+
+/* Ô nhập link YouTube / tên kênh trong thẻ kênh Radio (admin) */
+html.dark #radioChannels > [data-ch] {
+  border-color: #334155 !important;
+  background-color: rgba(30, 41, 59, 0.55) !important;
+}
+html.dark #radioChannels input:not([type="checkbox"]):not([type="radio"]),
+html.dark #radioChannels select {
+  background-color: #0f172a !important;
+  color: #f1f5f9;
+  border-color: #334155 !important;
+}
+html.dark #radioChannels input:focus,
+html.dark #radioChannels select:focus {
+  border-color: #38bdf8 !important;
+}
+html.dark #radioChannels [data-ch-preview].text-slate-400 {
+  color: #94a3b8 !important;
+}
+
 html.dark .bg-slate-100 {
   background-color: #334155 !important;
 }
