@@ -12,8 +12,6 @@
  *                         playlists:[{id,name,tracks:[trackId]}], tracks:[{id,title,size}] } }
  *
  * File nhạc phát qua  GET /api/radio/track/:id  (Worker đọc từ R2, hỗ trợ Range để tua / phát tiếp).
- * Waveform: kênh phát playlist vẽ dạng sóng THẬT của file (giải mã file → biên độ đỉnh);
- *   kênh YouTube chỉ hiện sóng minh hoạ vì trình duyệt không cho trang đọc âm thanh của YouTube.
  * Ghi nhớ vị trí phát: cookie `ctec_radio_pos` lưu (mỗi kênh) bài/video + giây đang phát.
  * ========================================================================== */
 (() => {
@@ -30,8 +28,6 @@
   const chStep = () => Math.min(30, 240 / Math.max(1, chCount - 1));   // góc giữa hai kênh liền nhau
   const VOL_MIN = -135, VOL_MAX = 135;
   const CFG_TTL = 30000;
-  const PEAK_BINS = 1200;            // số cột biên độ lưu cho mỗi file
-  const MAX_DECODE_BYTES = 80 * 1024 * 1024;
 
   const I18N = {
     vi: {
@@ -42,7 +38,6 @@
       onAir: 'ON AIR', volume: 'Âm lượng', channel: 'Kênh', chWord: 'Kênh',
       hint: 'Mẹo: chạm vào một kênh hoặc xoay núm kênh để bắt đầu phát; kéo vòng tròn quanh núm để xoay, hoặc dùng phím mũi tên khi núm đang được chọn.',
       footerText: 'Workshop chính thức CTEC | Thực hiện bởi Nhat Minh',
-      waveYtNote: 'Sóng minh hoạ — YouTube không cho trang đọc dữ liệu âm thanh',
       stLoading: 'Đang dò đài…', stPlaying: 'Đang phát',
       stYtNone: 'Admin chưa gắn link YouTube cho kênh này',
       stYtBad: 'Link YouTube không hợp lệ',
@@ -62,7 +57,6 @@
       onAir: 'ON AIR', volume: 'Volume', channel: 'Channel', chWord: 'Channel',
       hint: 'Tip: tap a channel or turn the channel knob to start playing; drag around a knob to turn it, or use the arrow keys while a knob is focused.',
       footerText: 'Official CTEC Workshop | Crafted by Nhat Minh',
-      waveYtNote: 'Illustrative wave — YouTube does not let the page read its audio data',
       stLoading: 'Tuning in…', stPlaying: 'Now playing',
       stYtNone: 'No YouTube link has been set for this channel yet',
       stYtBad: 'Invalid YouTube link',
@@ -87,7 +81,6 @@
   const chAngle = (n) => (n - (chCount + 1) / 2) * chStep();
   let lang = (window.CTEC && CTEC.getSavedLang && CTEC.getSavedLang()) || 'vi';
   const T = (k) => (I18N[lang] || I18N.vi)[k] ?? I18N.vi[k] ?? k;
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) { /* bỏ qua */ } };
@@ -161,23 +154,14 @@
 
   function setStatus(key, state) {
     st.statusKey = key;
-    const el = $('rdStatus');
-    if (el) el.textContent = T(key);
     setState(state || (key === 'stPlaying' ? 'playing' : key === 'stLoading' ? 'loading' : key === 'idle' ? 'off' : 'error'));
-    waveKick();
   }
 
+  // Không hiển thị tên file / tên video trên trang; chỉ đặt thông tin chung cho thông báo của hệ điều hành
   function setTrack(text) {
     st.trackText = text || '';
-    const el = $('rdTrack');
-    if (!el) return;
-    el.classList.remove('is-scroll');
-    el.textContent = text || '—';
-    requestAnimationFrame(() => {
-      if (el.parentElement && el.scrollWidth > el.parentElement.clientWidth) el.classList.add('is-scroll');
-    });
     if ('mediaSession' in navigator && text && window.MediaMetadata) {
-      try { navigator.mediaSession.metadata = new MediaMetadata({ title: text, artist: 'CTEC Radio', album: chLabel(st.ch) }); } catch (_) { /* bỏ qua */ }
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'CTEC Radio', artist: chLabel(st.ch) }); } catch (_) { /* bỏ qua */ }
     }
   }
 
@@ -187,14 +171,11 @@
     $('rdChText').textContent = st.ch;
     $('rdNeedle').style.left = (st.ch * 2 - 1) * (100 / (chCount * 2)) + '%';
     document.querySelectorAll('.rd-station').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.ch) === st.ch));
-    const note = $('rdWaveNote');
-    if (note) note.hidden = !isYt(st.ch);
     const k = $('knobCh');
     k.setAttribute('aria-valuemax', chCount);
     k.setAttribute('aria-valuenow', st.ch);
     k.setAttribute('aria-valuetext', label);
     if (!k.classList.contains('is-drag')) k.style.setProperty('--a', chAngle(st.ch) + 'deg');
-    waveKick();
   }
 
   function renderVolumeUi() {
@@ -216,8 +197,6 @@
       const v = T(el.getAttribute('data-i18n'));
       if (v !== undefined) el.textContent = v;
     });
-    $('rdStatus').textContent = T(st.statusKey);
-    if (!st.trackText) $('rdTrack').textContent = '—';
     renderStations();
     renderChannelUi();
   }
@@ -238,130 +217,13 @@
     svg.innerHTML = html;
   }
 
-  /* ----------------------------- waveform ----------------------------- */
-  const wave = { peaks: null, max: 1, key: '', loading: false, raf: 0, cache: new Map() };
-
+  /* ----------------------------- Web Audio (chỉ dùng cho tiếng nhiễu khi dò đài) ----------------------------- */
   let actx = null;
   function getActx() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     actx = actx || new AC();
     return actx;
-  }
-
-  function resetWave() {
-    wave.key = ''; wave.peaks = null; wave.max = 1; wave.loading = false;
-  }
-
-  // Giải mã file → mảng biên độ đỉnh (PEAK_BINS cột) để vẽ đúng dạng sóng của file
-  async function loadPeaks(url) {
-    wave.key = url;
-    const cached = wave.cache.get(url);
-    if (cached) { wave.peaks = cached.peaks; wave.max = cached.max; wave.loading = false; waveKick(); return; }
-    wave.peaks = null; wave.loading = true; waveKick();
-    try {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const len = Number(r.headers.get('content-length')) || 0;
-      if (len > MAX_DECODE_BYTES) throw new Error('file quá lớn để vẽ sóng');
-      const ab = await r.arrayBuffer();
-      if (wave.key !== url) return;                       // đã chuyển bài/kênh
-      const ac = getActx();
-      if (!ac) throw new Error('Không có Web Audio');
-      const buf = await new Promise((res, rej) => {
-        const p = ac.decodeAudioData(ab, res, rej);
-        if (p && p.then) p.then(res, rej);
-      });
-      const peaks = new Float32Array(PEAK_BINS);
-      const L = buf.length, per = L / PEAK_BINS;
-      for (let c = 0; c < buf.numberOfChannels; c++) {
-        const data = buf.getChannelData(c);
-        for (let b = 0; b < PEAK_BINS; b++) {
-          const s0 = Math.floor(b * per), e0 = Math.min(L, Math.floor((b + 1) * per));
-          const stride = Math.max(1, Math.floor((e0 - s0) / 300));
-          let m = 0;
-          for (let i = s0; i < e0; i += stride) { const v = Math.abs(data[i]); if (v > m) m = v; }
-          if (m > peaks[b]) peaks[b] = m;
-        }
-      }
-      let max = 0;
-      for (let b = 0; b < PEAK_BINS; b++) if (peaks[b] > max) max = peaks[b];
-      const entry = { peaks, max: max || 1 };
-      wave.cache.set(url, entry);
-      if (wave.cache.size > 8) wave.cache.delete(wave.cache.keys().next().value);
-      if (wave.key === url) { wave.peaks = entry.peaks; wave.max = entry.max; }
-    } catch (err) {
-      console.warn('[radio] Không vẽ được waveform:', err);
-    } finally {
-      if (wave.key === url) { wave.loading = false; waveKick(); }
-    }
-  }
-
-  function drawWave(ts) {
-    const c = $('rdWave');
-    if (!c) return;
-    const dpr = window.devicePixelRatio || 1;
-    const w = Math.max(1, Math.round(c.clientWidth * dpr));
-    const h = Math.max(1, Math.round(c.clientHeight * dpr));
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, w, h);
-
-    const barW = Math.max(2, Math.round(2.2 * dpr)), gap = Math.max(1, Math.round(1.4 * dpr));
-    const n = Math.max(1, Math.floor((w + gap) / (barW + gap)));
-    const mid = h / 2, minH = Math.max(2, Math.round(2 * dpr));
-    const t = (ts || 0) / 1000;
-    const DIM = 'rgba(148,163,184,.42)', SKY = '#38bdf8', AMBER = '#fbbf24';
-    const bar = (i, bh, color) => {
-      ctx.fillStyle = color;
-      ctx.fillRect(i * (barW + gap), mid - bh / 2, barW, bh);
-    };
-    const playing = st.on && st.statusKey === 'stPlaying';
-    const loading = st.on && st.statusKey === 'stLoading';
-
-    if (isLocalCh(st.ch) && wave.peaks) {
-      // Dạng sóng thật của file đang phát
-      const P = wave.peaks.length;
-      const dur = audio.duration;
-      const progress = dur > 0 && isFinite(dur) ? clamp(audio.currentTime / dur, 0, 1) : 0;
-      for (let i = 0; i < n; i++) {
-        const from = Math.floor(i * P / n), to = Math.max(from + 1, Math.floor((i + 1) * P / n));
-        let m = 0;
-        for (let k = from; k < to && k < P; k++) if (wave.peaks[k] > m) m = wave.peaks[k];
-        const bh = Math.max(minH, (m / wave.max) * h * 0.9);
-        bar(i, bh, (i + 0.5) / n <= progress ? SKY : DIM);
-      }
-      if (playing || progress > 0) {
-        ctx.fillStyle = AMBER;
-        ctx.fillRect(Math.min(w - 2 * dpr, progress * w), 0, Math.max(2, Math.round(2 * dpr)), h);
-      }
-    } else if ((isLocalCh(st.ch) && (loading || wave.loading) && st.on) || (!isLocalCh(st.ch) && loading)) {
-      // Đang tải / giải mã: sóng nhấp nhô mờ
-      for (let i = 0; i < n; i++) {
-        const a = reduceMotion ? 0.12 : 0.12 + 0.08 * Math.sin(i * 0.28 - t * 4);
-        bar(i, Math.max(minH, a * h), 'rgba(148,163,184,.3)');
-      }
-    } else if (isYt(st.ch) && playing) {
-      // YouTube: không đọc được âm thanh → sóng minh hoạ (có ghi chú trên màn hình)
-      for (let i = 0; i < n; i++) {
-        const a = reduceMotion ? 0.2 : 0.2 + 0.16 * Math.sin(i * 0.31 + t * 3.1) * Math.sin(i * 0.09 - t * 1.7);
-        bar(i, Math.max(minH, a * h), 'rgba(56,189,248,.55)');
-      }
-    } else {
-      // Nghỉ: đường phẳng
-      for (let i = 0; i < n; i++) bar(i, minH, DIM);
-    }
-  }
-
-  function waveKick() {
-    if (wave.raf) return;
-    const step = (ts) => {
-      drawWave(ts);
-      const active = st.on && !document.hidden &&
-        (st.statusKey === 'stPlaying' || st.statusKey === 'stLoading' || wave.loading);
-      wave.raf = active ? requestAnimationFrame(step) : 0;
-    };
-    wave.raf = requestAnimationFrame(step);
   }
 
   /* ----------------------------- cấu hình & danh sách ----------------------------- */
@@ -465,7 +327,6 @@
     audio.volume = st.vol;
     setTrack(`${trackTitle(id)}  ·  ${i + 1}/${order.length}`);
     setStatus('stLoading');
-    loadPeaks(url);
     const p = audio.play();
     if (p && p.catch) p.catch((err) => {
       if (err && err.name === 'NotAllowedError') setStatus('stBlocked');
@@ -612,7 +473,6 @@
     st.token += 1;
     stopLocal();
     stopYt();
-    resetWave();
   }
 
   function startCurrent() {
@@ -793,11 +653,10 @@
       lang = e.detail && e.detail.lang === 'en' ? 'en' : 'vi';
       renderAllText();
     });
-    window.addEventListener('resize', waveKick);
     // Lưu vị trí định kỳ và khi rời / ẩn trang
     setInterval(() => { if (st.on && st.statusKey === 'stPlaying') snapshot(st.ch); }, SAVE_EVERY);
     window.addEventListener('pagehide', () => snapshot(st.ch));
-    document.addEventListener('visibilitychange', () => { if (document.hidden) snapshot(st.ch); else waveKick(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) snapshot(st.ch); });
 
     if ('mediaSession' in navigator) {
       try {
@@ -808,7 +667,6 @@
 
     // Làm nóng cấu hình & danh sách file để lần chọn kênh đầu tiên phản hồi nhanh
     refreshConfig(true);
-    waveKick();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
