@@ -6,8 +6,7 @@
   <title>Cây Thông Lời Chúc - Chau Thanh High School English Club (CTEC)</title>
   <link rel="icon" type="image/png" href="../../workspace/assets/logoctec-192.png?v=2">
   <script>
-    tailwind = window.tailwind || {};
-    tailwind.config = { darkMode: 'class' };
+    // Áp dụng giao diện sáng/tối + ngôn ngữ trước khi vẽ để tránh nháy
     (function () {
       const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -17,15 +16,44 @@
       const l = document.cookie.match(/(?:^|;\s*)ctec_lang=(vi|en)(?:;|$)/);
       document.documentElement.lang = l ? l[1] : 'vi';
     })();
+
+    // Phát request dữ liệu cây ngay khi trình duyệt parse tới đây (song song với tải CSS / JS),
+    // wish-tree-app.js sẽ nhận lại kết quả thay vì chờ chạy xong mới gọi API.
+    (function () {
+      try {
+        var etag = '';
+        try {
+          if (localStorage.getItem('ctec_wish_tree_d1_cache_v1')) etag = localStorage.getItem('ctec_wish_tree_d1_etag_v1') || '';
+        } catch (e) {}
+        var headers = {};
+        if (etag) headers['If-None-Match'] = etag;
+        window.__wtPrefetch = fetch('https://nameless-mud-298a.minhlesynhat.workers.dev/api/wish-tree', { headers: headers, cache: 'no-store' });
+        window.__wtPrefetch.catch(function () {});
+      } catch (e) { window.__wtPrefetch = null; }
+    })();
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
   <link rel="preconnect" href="https://nameless-mud-298a.minhlesynhat.workers.dev" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS cục bộ (nhỏ) -->
   <link rel="stylesheet" href="../../workspace/assets/ctec-core.css">
   <link rel="stylesheet" href="./wish-tree-app.css">
+  <!-- Tailwind đã build sẵn (≈14 KB) thay cho cdn.tailwindcss.com (script chặn + biên dịch trong trình duyệt).
+       Đặt SAU các CSS trên để giữ nguyên thứ tự cascade như bản CDN cũ.
+       Khi thêm class Tailwind mới vào trang này: chạy tools/build-wish-tree-css.sh để build lại. -->
+  <link rel="stylesheet" href="./wish-tree-tw.css">
+
+  <!-- Font Awesome & Google Fonts: tải không chặn render (icon / chữ đổi font ngay khi về tới) -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/webfonts/fa-solid-900.woff2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  </noscript>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Header chuẩn hệ thống CTEC -->
