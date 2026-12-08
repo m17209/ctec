@@ -62,6 +62,7 @@
   const MAX_WISH_CHARS = 500;
   const MAX_ORNAMENTS = 1000;
   const CACHE_KEY = 'ctec_wish_tree_d1_cache_v1';
+  const ETAG_KEY = 'ctec_wish_tree_d1_etag_v1';
   const EDIT_TOKENS_KEY = 'ctec_wish_tree_edit_tokens_v1';
   const DEVICE_COOKIE = 'ctec_wt_device';
   const DEVICE_LS_KEY = 'ctec_wt_device_v1';
@@ -71,6 +72,7 @@
   const PAGE_SIZE = 24;
   const TWO_PI = Math.PI * 2;
   const MIN_ZOOM = 0.75;
+  const AUTO_ROTATE_MAX_FPS = 24; // tự xoay chậm (≤ ~1px/khung) nên không cần 30fps
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const normalizeAngle = (a) => ((a % TWO_PI) + TWO_PI) % TWO_PI;
@@ -319,12 +321,21 @@
     }
   }
 
+  // ETag đã lưu cùng bản đệm → lần mở trang sau gửi If-None-Match ngay, server trả 304 (không tải lại ~hàng trăm KB JSON)
+  function readCachedEtag() {
+    try { return localStorage.getItem(ETAG_KEY) || ''; } catch (_) { return ''; }
+  }
+
   let cacheTimer = 0;
   function scheduleCacheWrite() {
     clearTimeout(cacheTimer);
     cacheTimer = setTimeout(() => {
       const run = () => {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(ornaments)); } catch (_) { /* bỏ qua */ }
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(ornaments));
+          if (lastEtag) localStorage.setItem(ETAG_KEY, lastEtag);
+          else localStorage.removeItem(ETAG_KEY);
+        } catch (_) { /* bỏ qua */ }
       };
       if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 4000 });
       else run();
@@ -355,23 +366,62 @@
     }
   }
 
-  function setOrnaments(list) {
-    ornaments = list;
+  // Chỉ mục tìm kiếm dựng lười: normalize() hàng nghìn chuỗi tốn vài chục ms, chỉ làm khi người dùng thật sự gõ tìm kiếm
+  let searchIndexDirty = true;
+  function ensureSearchIndex() {
+    if (!searchIndexDirty) return;
     searchIndex.clear();
     for (let i = 0; i < ornaments.length; i++) {
       const o = ornaments[i];
       searchIndex.set(o.id, CTEC.normText(`${o.sender} ${o.text}`));
     }
+    searchIndexDirty = false;
+  }
+
+  function sameOrnaments(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      const x = a[i], y = b[i];
+      if (x.id !== y.id || x.text !== y.text || x.sender !== y.sender || x.dept !== y.dept ||
+          x.style !== y.style || x.y !== y.y || x.theta !== y.theta) return false;
+    }
+    return true;
+  }
+
+  // Sau khi chính máy này thêm / sửa / gỡ: ETag đã lưu không còn khớp trạng thái server
+  function markLocalChange() {
+    lastEtag = '';
+  }
+
+  function setOrnaments(list) {
+    ornaments = list;
+    searchIndexDirty = true;
+    tooltipKey = '';
     syncOrnamentBuffers();
     invalidateBody();
     renderWishList({ resetLimit: false });
   }
 
   async function fetchTreeFromWorker(fresh) {
-    const headers = {};
-    if (lastEtag && ornaments.length) headers['If-None-Match'] = lastEtag;
-    const url = `${CTEC.API_BASE_URL}/api/wish-tree${fresh ? `?fresh=${Date.now()}` : ''}`;
-    const res = await fetch(url, { headers, cache: 'no-store' });
+    let res = null;
+
+    // Lần đồng bộ đầu tiên: dùng request đã được <head> phát đi sớm (xem index.html) thay vì chờ JS chạy rồi mới gọi
+    const early = window.__wtPrefetch;
+    window.__wtPrefetch = null;
+    if (early && !fresh) {
+      try { res = await early; } catch (_) { res = null; }
+    }
+
+    if (!res) {
+      const headers = {};
+      if (lastEtag && ornaments.length) headers['If-None-Match'] = lastEtag;
+      const url = `${CTEC.API_BASE_URL}/api/wish-tree${fresh ? `?fresh=${Date.now()}` : ''}`;
+      res = await fetch(url, { headers, cache: 'no-store' });
+    }
+    if (res.status === 304 && !ornaments.length) {
+      // Bản đệm cục bộ hỏng / trống nhưng vẫn gửi ETag → tải lại đầy đủ
+      res = await fetch(`${CTEC.API_BASE_URL}/api/wish-tree`, { cache: 'no-store' });
+    }
     if (res.status === 304) return null;
     let data = null;
     try { data = await res.json(); } catch (_) { /* bỏ qua */ }
@@ -390,9 +440,13 @@
     try {
       const data = await fetchTreeFromWorker(fresh);
       if (data) {
-        setOrnaments(normalizeOrnamentList(data.ornaments));
+        const next = normalizeOrnamentList(data.ornaments);
+        // Dữ liệu y hệt bản đang hiển thị (vd. vừa nạp từ bản đệm): bỏ qua dựng lại danh sách / bộ đệm 3D
+        if (!sameOrnaments(next, ornaments)) {
+          setOrnaments(next);
+          changed = true;
+        }
         scheduleCacheWrite();
-        changed = true;
       }
       lastSyncAt = Date.now();
       setSyncIndicator('online');
@@ -414,9 +468,12 @@
       });
       const data = await res.json();
       if (res.ok && data && data.ok && Array.isArray(data.ids)) {
+        const before = mineIds.size;
         data.ids.forEach((id) => mineIds.add(id));
-        renderWishList({ resetLimit: false });
-        refreshViewOwnership();
+        if (mineIds.size !== before) {
+          renderWishList({ resetLimit: false });
+          refreshViewOwnership();
+        }
       }
     } catch (_) { /* offline: giữ nguyên */ }
   }
@@ -1732,9 +1789,15 @@
     }
   }
 
-  function requestRedraw() {
-    forceRedraw = true;
+  // soft = true: chỉ đảm bảo vòng lặp đang chạy, KHÔNG ép vẽ ngoài nhịp fps (dùng cho pointermove / wheel:
+  // sự kiện chuột có thể bắn 120–1000 lần/giây, ép vẽ theo từng sự kiện sẽ vượt trần fps và làm nghẹt luồng chính)
+  function requestRedraw(soft) {
+    if (!soft) forceRedraw = true;
     if (!isActive()) return;
+    if (soft) {
+      if (!rafId && !timerId) rafId = requestAnimationFrame(tick);
+      return;
+    }
     if (timerId) { clearTimeout(timerId); timerId = 0; }
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
@@ -1769,7 +1832,7 @@
     const moving = isMoving();
     if (!moving && reducedMotion && !forceRedraw) return;
 
-    const interval = 1000 / (moving ? (isUserDriven() ? Q.fps : Math.min(Q.fps, 30)) : Q.idleFps);
+    const interval = 1000 / (moving ? (isUserDriven() ? Q.fps : Math.min(Q.fps, AUTO_ROTATE_MAX_FPS)) : Q.idleFps);
     const since = now - lastDrawT;
     if (!forceRedraw && since < interval - 2) {
       schedule(interval - since);
@@ -1964,7 +2027,7 @@
           camera.targetZoom = nextZoom;
         }
         hideTooltip();
-        requestRedraw();
+        requestRedraw(true);
         return;
       }
 
@@ -1986,7 +2049,7 @@
         lastDragX = e.clientX;
         lastDragY = e.clientY;
         hideTooltip();
-        requestRedraw();
+        requestRedraw(true);
         return;
       }
       return;
@@ -2055,7 +2118,7 @@
     const maxZ = getMaxZoomAt(camera.targetPanY);
     camera.targetZoom = clamp(camera.targetZoom * zoomFactor, MIN_ZOOM, maxZ);
     hideTooltip();
-    requestRedraw();
+    requestRedraw(true);
   }, { passive: false });
 
   viewport.addEventListener('keydown', (e) => {
@@ -2111,17 +2174,40 @@
    * 6. TOOLTIP, MODAL & QUẢN LÝ LỜI CHÚC TRÊN D1
    * ------------------------------------------------------------------------ */
   const tooltipEl = document.getElementById('hoverTooltip');
+  const tooltipAuthorEl = document.getElementById('tooltipAuthor');
+  const tooltipDeptEl = document.getElementById('tooltipDept');
+  const tooltipPreviewEl = document.getElementById('tooltipPreview');
+  let tooltipVisible = false;
+  let tooltipKey = '';
+  let tooltipPosX = NaN;
+  let tooltipPosY = NaN;
 
   function showTooltip(orn, px, py) {
-    document.getElementById('tooltipAuthor').textContent = orn.sender || t('anonymous');
-    document.getElementById('tooltipDept').textContent = getDeptDisplay(orn.dept);
-    document.getElementById('tooltipPreview').textContent = orn.text;
-    tooltipEl.style.left = `${Math.min(viewW - 275, Math.max(12, px))}px`;
-    tooltipEl.style.top = `${Math.min(viewH - 70, Math.max(50, py))}px`;
-    tooltipEl.classList.remove('hidden');
+    // Chỉ ghi DOM khi nội dung / vị trí thật sự đổi (hover có thể chạy mỗi khung hình)
+    const key = `${orn.id}|${lang}`;
+    if (key !== tooltipKey) {
+      tooltipKey = key;
+      tooltipAuthorEl.textContent = orn.sender || t('anonymous');
+      tooltipDeptEl.textContent = getDeptDisplay(orn.dept);
+      tooltipPreviewEl.textContent = orn.text;
+    }
+    const left = Math.min(viewW - 275, Math.max(12, px));
+    const top = Math.min(viewH - 70, Math.max(50, py));
+    if (left !== tooltipPosX || top !== tooltipPosY) {
+      tooltipPosX = left;
+      tooltipPosY = top;
+      tooltipEl.style.left = `${left}px`;
+      tooltipEl.style.top = `${top}px`;
+    }
+    if (!tooltipVisible) {
+      tooltipVisible = true;
+      tooltipEl.classList.remove('hidden');
+    }
   }
 
   function hideTooltip() {
+    if (!tooltipVisible) return;
+    tooltipVisible = false;
     tooltipEl.classList.add('hidden');
   }
 
@@ -2312,6 +2398,7 @@
     const q = CTEC.normText(document.getElementById('wishSearchInput').value);
     const deptFilter = document.getElementById('deptFilterSelect').value;
     const out = [];
+    if (q) ensureSearchIndex();
     for (let i = ornaments.length - 1; i >= 0; i--) {
       const orn = ornaments[i];
       if (deptFilter && deptFilter !== 'ALL' && orn.dept !== deptFilter) continue;
@@ -2513,6 +2600,7 @@
           const idx = next.findIndex((o) => o.id === editId);
           if (idx !== -1 && updated) next[idx] = updated;
           setOrnaments(next);
+          markLocalChange();
           scheduleCacheWrite();
           if (updated) focusOrnamentOnTree(updated);
           closeComposeModal();
@@ -2536,6 +2624,7 @@
         });
 
         setOrnaments(ornaments.concat(created));
+        markLocalChange();
         scheduleCacheWrite();
         pollDelay = POLL_MIN_MS;
         setSyncIndicator('online');
@@ -2577,6 +2666,7 @@
         if (activeOrnamentId === targetId) activeOrnamentId = null;
         viewedOrnamentId = null;
         setOrnaments(ornaments.filter((o) => o.id !== targetId));
+        markLocalChange();
         scheduleCacheWrite();
         closeViewModal();
         showToast(t('toastRemoved'));
@@ -2623,9 +2713,14 @@
    * 8. KHỞI TẠO
    * ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
-    setOrnaments(readCachedOrnaments());
     bindEvents();
+    // applyLanguage trước (danh sách còn rỗng nên rẻ), rồi nạp bản đệm đúng 1 lần → danh sách chỉ dựng 1 lần lúc khởi động
     applyLanguage(CTEC.getSavedLang());
+    const cached = readCachedOrnaments();
+    if (cached.length) {
+      lastEtag = readCachedEtag();
+      setOrnaments(cached);
+    }
     initEngine();
     syncFromD1();
     loadMineIds();
