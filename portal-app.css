@@ -3,11 +3,13 @@
   --ctec-fade: var(--ctec-surface, #ffffff); /* màu nền mà dải gradient hòa vào (light/dark tự đổi theo --ctec-surface) */
   --portal-fade-h: clamp(5rem, 10vw, 8rem);
   --portal-card-bg: rgba(255, 255, 255, 0.9);
+  --portal-card-bg-solid: rgba(255, 255, 255, 0.96);
   --portal-shade-top: rgba(2, 6, 23, 0.5);
   --portal-shade-bottom: rgba(2, 6, 23, 0.78);
 }
 html.dark {
   --portal-card-bg: rgba(15, 23, 42, 0.82);
+  --portal-card-bg-solid: rgba(15, 23, 42, 0.94);
   --portal-shade-top: rgba(2, 6, 23, 0.66);
   --portal-shade-bottom: rgba(2, 6, 23, 0.88);
 }
@@ -329,22 +331,82 @@ html.dark .portal-card[data-portal="workshop"] {
 }
 .portal-hint-dot { margin: 0 0.25rem; opacity: 0.6; }
 
+/* Nút Facebook */
+.portal-fb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 14px;
+  background: #1877f2;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -10px rgba(24, 119, 242, 0.7);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.portal-fb:hover, .portal-fb:focus-visible { background: #166fe5; transform: translateY(-2px); }
+.portal-fb:active { transform: scale(0.97); }
+.portal-fb-ext { font-size: 0.7rem; opacity: 0.85; }
+
 /* Desktop: card đang chọn nở ra, card còn lại mờ đi */
 @media (min-width: 768px) {
   .portal-stage.has-active .portal-card:not(.is-active) { opacity: 0.68; filter: saturate(0.75); }
 }
 
-/* Mobile: xếp dọc */
+/* Mobile: xếp dọc (chỉ ≤ 767.98px — máy tính không bị ảnh hưởng) */
 @media (max-width: 767.98px) {
-  .portal-stage { flex-direction: column; min-height: 0; }
-  .portal-card { padding: 1.4rem; gap: 1.25rem; }
-  .portal-card.is-active { flex-grow: 1; }
-  .portal-card-mark { font-size: 7rem; }
+  :root { --portal-fade-h: 4rem; }
+
+  .portal-main {
+    justify-content: flex-start;
+    gap: 1.35rem;
+    padding: 1.5rem 1rem var(--portal-fade-h);
+  }
+
+  .portal-eyebrow { margin-bottom: 0.7rem; font-size: 0.78rem; }
+  .portal-title { font-size: 1.75rem; }
+  .portal-sub { font-size: 0.9rem; }
+
+  .portal-stage { flex-direction: column; gap: 0.9rem; min-height: 0; }
+
+  /* Lỗi gốc: thẻ có flex: 1 1 0 + overflow: hidden nên trong cột bị ép xẹp còn ~ chiều cao padding.
+     Cho thẻ tự co theo nội dung. */
+  .portal-card {
+    flex: 0 0 auto;
+    padding: 1.15rem;
+    gap: 0.95rem;
+    border-radius: 20px;
+    /* Máy cũ: bỏ làm mờ nền tốn GPU, bù bằng nền đặc hơn */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--portal-card-bg-solid);
+  }
+  .portal-card.is-active { flex-grow: 0; transform: none; }
+  .portal-card:active { transform: scale(0.985); }
+
+  .portal-card-icon { width: 2.75rem; height: 2.75rem; border-radius: 12px; font-size: 1.1rem; }
+  .portal-pill { font-size: 0.66rem; }
+  .portal-card-title { margin-bottom: 0.35rem; font-size: 1.45rem; }
+  .portal-card-desc { font-size: 0.86rem; line-height: 1.5; }
+  .portal-chips { gap: 0.4rem; margin-top: 0.85rem; }
+  .portal-chips li { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+  .portal-building { margin-top: 0.85rem; }
+  .portal-card-action { padding-top: 0.8rem; font-size: 0.9rem; }
+  .portal-arrow { width: 2rem; height: 2rem; }
+  .portal-card-mark { font-size: 5.5rem; right: -0.75rem; bottom: -1rem; }
+
+  .portal-fb { width: 100%; max-width: 22rem; }
+  .portal-footer { padding: 1rem; }
 }
 
 /* ----- Hiệu ứng khi bấm vào ----- */
 .portal-main.is-leaving .portal-intro,
-.portal-main.is-leaving .portal-hint { opacity: 0; transform: translateY(-8px); }
+.portal-main.is-leaving .portal-hint,
+.portal-main.is-leaving .portal-fb { opacity: 0; transform: translateY(-8px); }
 .portal-stage.is-entering .portal-card { pointer-events: none; }
 .portal-stage.is-entering .portal-card.is-chosen { flex-grow: 1; transform: none; border-color: var(--c); }
 .portal-stage.is-entering .portal-card:not(.is-chosen) { opacity: 0; filter: blur(2px); transform: scale(0.96); }
@@ -391,6 +453,10 @@ html.dark .portal-card[data-portal="workshop"] {
   color: var(--ctec-text-secondary);
 }
 .portal-footer p { margin: 0; }
+.portal-footer p + p { margin-top: 0.25rem; }
+.portal-footer a { color: #1877f2; font-weight: 600; text-decoration: none; }
+.portal-footer a:hover, .portal-footer a:focus-visible { text-decoration: underline; }
+.portal-footer a i { margin-right: 0.35rem; }
 
 /* ----- Keyframes ----- */
 @keyframes portal-bg-settle { from { transform: scale(1.06); } }
