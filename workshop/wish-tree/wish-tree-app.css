@@ -260,10 +260,10 @@ html.dark .wt-danger-btn:hover {
   background: rgba(2, 6, 23, 0.66);
 }
 
+/* Không dùng backdrop-filter: canvas cây thông phía sau luôn chuyển động nên blur sẽ bị tính lại mỗi khung hình (rất tốn GPU) */
 @media (hover: hover) and (min-width: 900px) {
   .wt-modal-backdrop {
-    background: rgba(2, 6, 23, 0.62);
-    backdrop-filter: blur(4px);
+    background: rgba(2, 6, 23, 0.7);
   }
 }
 
