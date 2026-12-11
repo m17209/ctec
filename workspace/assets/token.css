@@ -1,0 +1,48 @@
+/* ============================================================================
+ * CTEC — Design Tokens
+ * ----------------------------------------------------------------------------
+ * 1) Khoảng cách: lưới 4px (mọi giá trị là bội số của 4).
+ * 2) Màu sắc theo quy tắc 60-30-10:
+ *      60% — nền trang      (--color-bg)
+ *      30% — thẻ, chữ, viền (--color-surface, --color-text, --color-border)
+ *      10% — màu nhấn CTEC  (--color-accent)  ← DUY NHẤT 1 màu nhấn
+ * 3) Dark mode theo class `html.dark` (đồng bộ với script ctec_theme hiện có).
+ *
+ * Chỉ KHAI BÁO biến, không có selector nào tác động trực tiếp lên giao diện.
+ * Tên biến mới (--space-*, --color-*) không trùng với --ctec-* / --page-bg
+ * trong ctec-core.css nên bố cục hiện tại giữ nguyên.
+ * ========================================================================== */
+
+:root {
+  /* ---- Khoảng cách (bội số của 4px) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ---- 60% · Nền ---- */
+  --color-bg: #FAF9F6;          /* nền giấy ấm */
+
+  /* ---- 30% · Thẻ, chữ, viền ---- */
+  --color-surface: #FFFFFF;     /* nền thẻ */
+  --color-text: #111827;        /* chữ chính */
+  --color-border: #E5E7EB;      /* viền mảnh */
+
+  /* ---- 10% · Màu nhấn CTEC (indigo) ---- */
+  --color-accent: #4F46E5;
+  --color-accent-soft: rgba(79, 70, 229, 0.12);  /* nền nhạt cho chip, hover, focus ring */
+  --color-on-accent: #FFFFFF;                    /* chữ/icon đặt trên nền màu nhấn */
+}
+
+html.dark {
+  --color-bg: #111827;
+  --color-surface: #1F2937;
+  --color-text: #F9FAFB;
+  --color-border: #374151;
+
+  --color-accent: #818CF8;      /* cùng tông indigo, sáng hơn để đủ tương phản trên nền tối */
+  --color-accent-soft: rgba(129, 140, 248, 0.18);
+  --color-on-accent: #111827;
+}
