@@ -49,10 +49,10 @@
   <!-- Font Awesome & Google Fonts: tải không chặn render (icon / chữ đổi font ngay khi về tới) -->
   <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/webfonts/fa-solid-900.woff2">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500&display=swap" media="print" onload="this.media='all'">
   <noscript>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500&display=swap">
   </noscript>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -60,9 +60,13 @@
   <header class="ctec-header shadow-md">
     <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <div class="ctec-header-left">
-        <a id="backBtn" href="../index.html" class="ctec-back-btn" data-ctec-back title="Quay lại Workshop CTEC" aria-label="Quay lại Workshop CTEC">
-          <i class="fa-solid fa-arrow-left"></i>
-        </a>
+        <nav class="ctec-crumbs" aria-label="Breadcrumb">
+          <a href="../../index.html" class="ctec-home-link" data-ctec-nav="home" title="Quay lại trang chủ" aria-label="Quay lại trang chủ">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="ctec-home-label">Trang chủ</span>
+          </a>
+          <span class="ctec-crumb-sep" aria-hidden="true">›</span>
+          <a href="../index.html" class="ctec-crumb" data-ctec-nav="workshop" title="Về Workshop">Workshop</a>
+        </nav>
         <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về Workshop CTEC" aria-label="CTEC Wish Tree">
           <span class="ctec-brand-logo">
             <img src="../../workspace/assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
@@ -91,7 +95,7 @@
               <i class="fa-solid fa-tree text-emerald-600"></i>
               <span data-i18n="heroBadge">Booth 01 · Không gian Tương tác Lễ Hội</span>
             </span>
-            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900" data-i18n="heroTitle">
+            <h1 class="ctec-display text-2xl sm:text-3xl lg:text-4xl text-slate-900" data-i18n="heroTitle">
               Cây Thông Lời Chúc CTEC
             </h1>
             <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed" data-i18n="heroDesc">
@@ -174,7 +178,7 @@
       <section aria-labelledby="wishesHeading" class="space-y-4">
         <div class="wt-toolbar-card">
           <div>
-            <h2 id="wishesHeading" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900" data-i18n="dirTitle">
+            <h2 id="wishesHeading" class="ctec-display text-lg sm:text-xl text-slate-900" data-i18n="dirTitle">
               Danh sách Lời chúc trên Cây
             </h2>
             <p class="text-xs text-slate-500 mt-0.5" data-i18n="dirSubtitle">
