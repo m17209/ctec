@@ -13,9 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'Cài đặt hệ thống',
       subtitle: 'Tùy chỉnh ngôn ngữ và giao diện áp dụng cho toàn bộ cổng thông tin CTEC.',
       langLabel: 'Ngôn ngữ hiển thị',
-      langDesc: 'Cuộn hoặc chạm để chuyển đổi Tiếng Việt / English trên tất cả phân hệ.',
+      langDesc: 'Chạm để chuyển đổi Tiếng Việt / English trên tất cả phân hệ.',
       themeLabel: 'Chế độ giao diện',
       themeDesc: 'Đồng bộ giao diện Sáng / Tối cho toàn bộ trang và các tab đang mở.',
+      themeLight: 'Sáng',
+      themeDark: 'Tối',
       saved: 'Đã lưu & áp dụng toàn web',
       footerText: 'Cổng thông tin chính thức CTEC | Thực hiện bởi Nhat Minh'
     },
@@ -25,9 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'System Settings',
       subtitle: 'Customize the language and appearance used across the entire CTEC portal.',
       langLabel: 'Display language',
-      langDesc: 'Scroll or tap to switch between Tiếng Việt / English on every module.',
+      langDesc: 'Tap to switch between Tiếng Việt / English on every module.',
       themeLabel: 'Appearance',
       themeDesc: 'Sync Light / Dark mode across all pages and open tabs.',
+      themeLight: 'Light',
+      themeDark: 'Dark',
       saved: 'Saved & applied site-wide',
       footerText: 'Official CTEC Information Portal | Crafted by Nhat Minh'
     }
@@ -45,7 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const ITEM_HEIGHT = 48;
   const toastEl = document.getElementById('setting-toast');
   let toastTimer = null;
 
@@ -56,134 +59,78 @@ document.addEventListener('DOMContentLoaded', () => {
     toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 1600);
   }
 
-  function createWheelPicker(containerId, initialValue, onChange) {
+  // Segmented control: chạm 1 lần là áp dụng ngay (role="radiogroup" + roving tabindex).
+  function createSegmented(containerId, initialValue, onChange) {
     const root = document.getElementById(containerId);
     if (!root) return null;
 
-    const track = root.querySelector('.ctec-wheel-track');
-    const items = Array.from(root.querySelectorAll('.ctec-wheel-item'));
-    let activeIndex = Math.max(0, items.findIndex((el) => el.dataset.value === initialValue));
-    let scrollEndTimer = null;
-    let isDragging = false;
-    let startY = 0;
-    let startScrollTop = 0;
+    const buttons = Array.from(root.querySelectorAll('.ctec-seg-btn'));
+    let activeIndex = Math.max(0, buttons.findIndex((b) => b.dataset.value === initialValue));
 
-    function updateVisual3D() {
-      const centerScroll = track.scrollTop;
-      items.forEach((item, idx) => {
-        const offset = (idx * ITEM_HEIGHT - centerScroll) / ITEM_HEIGHT;
-        const clamped = Math.max(-2, Math.min(2, offset));
-        const rotateX = -clamped * 26;
-        const scale = 1 - Math.abs(clamped) * 0.08;
-        const opacity = 1 - Math.abs(clamped) * 0.35;
-
-        item.style.transform = `rotateX(${rotateX}deg) scale(${scale})`;
-        item.style.opacity = `${Math.max(0.25, opacity)}`;
+    function render() {
+      root.style.setProperty('--seg-index', String(activeIndex));
+      buttons.forEach((btn, i) => {
+        const on = i === activeIndex;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
       });
     }
 
-    function commitIndex(idx, smooth = true, triggerCallback = true) {
-      const bounded = Math.max(0, Math.min(items.length - 1, idx));
-      activeIndex = bounded;
-
-      items.forEach((item, i) => {
-        const selected = i === bounded;
-        item.classList.toggle('is-active', selected);
-        item.setAttribute('aria-selected', selected ? 'true' : 'false');
-      });
-
-      track.scrollTo({
-        top: bounded * ITEM_HEIGHT,
-        behavior: smooth ? 'smooth' : 'instant'
-      });
-
-      updateVisual3D();
-
-      if (triggerCallback && items[bounded]) {
-        onChange(items[bounded].dataset.value);
+    function select(idx, opts) {
+      const { notify = true, focus = false } = opts || {};
+      const next = Math.max(0, Math.min(buttons.length - 1, idx));
+      const changed = next !== activeIndex;
+      activeIndex = next;
+      render();
+      if (focus) buttons[next].focus();
+      if (changed && notify) {
+        onChange(buttons[next].dataset.value);
         showSavedToast();
       }
     }
 
-    commitIndex(activeIndex, false, false);
-
-    track.addEventListener('scroll', () => {
-      updateVisual3D();
-      clearTimeout(scrollEndTimer);
-      scrollEndTimer = setTimeout(() => {
-        const snappedIdx = Math.round(track.scrollTop / ITEM_HEIGHT);
-        if (snappedIdx !== activeIndex) {
-          commitIndex(snappedIdx, true, true);
-        } else {
-          track.scrollTo({ top: activeIndex * ITEM_HEIGHT, behavior: 'smooth' });
-        }
-      }, 90);
-    }, { passive: true });
-
-    items.forEach((item, idx) => {
-      item.addEventListener('click', () => {
-        if (!isDragging) commitIndex(idx, true, true);
-      });
-    });
-
-    track.addEventListener('mousedown', (e) => {
-      isDragging = false;
-      startY = e.pageY;
-      startScrollTop = track.scrollTop;
-
-      const onMouseMove = (moveEvent) => {
-        const dy = moveEvent.pageY - startY;
-        if (Math.abs(dy) > 4) isDragging = true;
-        track.scrollTop = startScrollTop - dy;
-      };
-
-      const onMouseUp = () => {
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('mouseup', onMouseUp);
-        setTimeout(() => { isDragging = false; }, 0);
-      };
-
-      window.addEventListener('mousemove', onMouseMove);
-      window.addEventListener('mouseup', onMouseUp);
-    });
+    buttons.forEach((btn, i) => btn.addEventListener('click', () => select(i)));
 
     root.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        commitIndex(activeIndex + 1, true, true);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        commitIndex(activeIndex - 1, true, true);
-      }
+      let target = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') target = activeIndex + 1;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') target = activeIndex - 1;
+      else if (e.key === 'Home') target = 0;
+      else if (e.key === 'End') target = buttons.length - 1;
+      if (target === null) return;
+      e.preventDefault();
+      select(target, { focus: true });
     });
+
+    render();
+    // Bật hiệu ứng trượt sau lần vẽ đầu để thanh không "chạy" từ vị trí 0 khi mở trang
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));
 
     return {
       setValue(val) {
-        const idx = items.findIndex((el) => el.dataset.value === val);
-        if (idx !== -1 && idx !== activeIndex) {
-          commitIndex(idx, true, false);
-        }
+        const idx = buttons.findIndex((b) => b.dataset.value === val);
+        if (idx !== -1) select(idx, { notify: false });
       }
     };
   }
 
-  const langWheel = createWheelPicker('wheel-lang', Settings.getLang(), (newLang) => {
+  const langControl = createSegmented('seg-lang', Settings.getLang(), (newLang) => {
     Settings.setLang(newLang);
   });
 
-  const themeWheel = createWheelPicker('wheel-theme', Settings.getTheme(), (newTheme) => {
+  const themeControl = createSegmented('seg-theme', Settings.getTheme(), (newTheme) => {
     Settings.setTheme(newTheme);
   });
 
   applySettingLanguage(Settings.getLang());
 
-  // Đổi từ chính trang này hoặc từ tab khác (BroadcastChannel) đều cập nhật lại giao diện + bánh xe
+  // Đổi từ chính trang này hoặc từ tab khác (BroadcastChannel) đều cập nhật lại giao diện + nút chọn
   window.addEventListener('ctec:settingschange', (e) => {
     const d = (e && e.detail) || {};
     if (d.lang) {
       applySettingLanguage(d.lang);
-      if (langWheel) langWheel.setValue(d.lang);
+      if (langControl) langControl.setValue(d.lang);
     }
-    if (d.theme && themeWheel) themeWheel.setValue(d.theme);
+    if (d.theme && themeControl) themeControl.setValue(d.theme);
   });
 });
