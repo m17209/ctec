@@ -65,80 +65,104 @@
   line-height: 1.45;
 }
 
-/* ===== 3D WHEEL PICKER ===== */
-.ctec-wheel {
+/* ===== SEGMENTED CONTROL (chọn trực tiếp 1 chạm) ===== */
+.ctec-seg {
+  --seg-index: 0;
   position: relative;
-  height: 168px; /* 3.5 items * 48px */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
   border-radius: 14px;
   background: var(--ctec-surface-subtle);
   border: 1px solid var(--ctec-border);
-  overflow: hidden;
   user-select: none;
-  outline: none;
+  isolation: isolate;
 }
 
-.ctec-wheel:focus-visible {
-  box-shadow: 0 0 0 3px var(--ctec-accent-soft);
-  border-color: var(--ctec-accent);
-}
-
-.ctec-wheel-highlight {
+/* Thanh trượt đánh dấu lựa chọn hiện tại */
+.ctec-seg-thumb {
   position: absolute;
-  top: 50%;
-  left: 10px;
-  right: 10px;
-  height: 48px;
-  transform: translateY(-50%);
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 2);
   border-radius: 10px;
   background: var(--ctec-surface);
   border: 1.5px solid var(--ctec-accent);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  transform: translateX(calc(var(--seg-index) * 100%));
   pointer-events: none;
-  z-index: 1;
 }
 
-.ctec-wheel-track {
+.ctec-seg.is-ready .ctec-seg-thumb {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mỗi nút tối thiểu 44 x 44px (thực tế cao 48px, rộng bằng nửa thanh) */
+.ctec-seg-btn {
   position: relative;
-  z-index: 2;
-  height: 100%;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-  padding: 60px 0; /* (168 - 48) / 2 = 60px */
-  box-sizing: border-box;
-  perspective: 600px;
-}
-
-.ctec-wheel-track::-webkit-scrollbar {
-  display: none;
-}
-
-.ctec-wheel-item {
-  height: 48px;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  scroll-snap-align: center;
-  font-size: 0.98rem;
-  font-weight: 500;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--ctec-text-secondary);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
-  transform-style: preserve-3d;
-  transition: color 0.15s ease, font-weight 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease;
 }
 
-.ctec-wheel-item.is-active {
+.ctec-seg-btn:hover {
+  color: var(--ctec-text);
+}
+
+.ctec-seg-btn[aria-checked="true"] {
   color: var(--ctec-accent);
   font-weight: 700;
 }
 
-.ctec-wheel-overlay {
-  position: absolute;
-  inset: 0;
-  background: var(--ctec-wheel-mask);
-  pointer-events: none;
-  z-index: 3;
+.ctec-seg-btn:focus-visible {
+  outline: 2px solid var(--ctec-accent);
+  outline-offset: 2px;
+}
+
+.ctec-seg-btn i {
+  font-size: 0.95rem;
+}
+
+.ctec-seg-code {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+/* Màn hình hẹp: bỏ mã VI/EN để mỗi nút luôn gọn trên 1 dòng (tên ngôn ngữ vẫn hiển thị) */
+@media (max-width: 399.98px) {
+  .ctec-seg-code {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctec-seg.is-ready .ctec-seg-thumb,
+  .ctec-seg-btn {
+    transition: none;
+  }
 }
 
 .ctec-setting-toast {
