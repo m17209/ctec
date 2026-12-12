@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="./workspace/assets/ctec-core.css" />
   <!-- CSS riêng của trang Portal -->
   <link rel="stylesheet" href="./portal-app.css" />
+  <link rel="stylesheet" href="./workspace/assets/squircle.css" />
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
@@ -81,6 +82,7 @@
       <section id="portalStage" class="portal-stage" role="group" data-i18n-aria="stageAria" aria-label="Chọn không gian truy cập">
         <!-- 1. Workspace -->
         <a id="cardWorkspace" class="portal-card" data-portal="workspace" href="./workspace/index.html">
+          <i class="portal-card-mark fa-solid fa-table-columns" aria-hidden="true"></i>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-briefcase"></i></span>
             <span class="portal-card-meta">
@@ -105,6 +107,7 @@
 
         <!-- 2. Workshop (href được gắn bằng JS khi WORKSHOP_READY = true trong portal-app.js) -->
         <a id="cardWorkshop" class="portal-card" data-portal="workshop" role="link" tabindex="0" aria-disabled="true">
+          <i class="portal-card-mark fa-solid fa-lightbulb" aria-hidden="true"></i>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
             <span class="portal-card-meta">
