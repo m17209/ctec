@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="./workspace/assets/ctec-core.css" />
   <!-- CSS riêng của trang Portal -->
   <link rel="stylesheet" href="./portal-app.css" />
+  <link rel="stylesheet" href="./workspace/assets/squircle.css" />
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
@@ -73,16 +74,15 @@
       </div>
 
       <section class="portal-intro">
-        <p class="portal-eyebrow"><i id="portalGreetingIcon" class="fa-solid fa-sun"></i><span id="portalGreeting">Xin chào</span></p>
-        <h1 class="portal-title" data-i18n="title">Bạn muốn vào đâu hôm nay?</h1>
-        <p class="portal-sub" data-i18n="subtitle">Chọn một không gian bên dưới để tiếp tục vào hệ thống CTEC.</p>
+        <p class="portal-eyebrow"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="eyebrow">CLB Tiếng Anh THPT Châu Thành</span></p>
+        <h1 class="portal-title" data-i18n="title">Cổng thông tin chính thức CTEC</h1>
+        <p class="portal-sub" data-i18n="subtitle">Chọn không gian Workspace nội bộ hoặc Workshop sự kiện để bắt đầu.</p>
       </section>
 
       <section id="portalStage" class="portal-stage" role="group" data-i18n-aria="stageAria" aria-label="Chọn không gian truy cập">
         <!-- 1. Workspace -->
         <a id="cardWorkspace" class="portal-card" data-portal="workspace" href="./workspace/index.html">
           <span class="portal-card-glow" aria-hidden="true"></span>
-          <i class="portal-card-mark fa-solid fa-table-columns" aria-hidden="true"></i>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-briefcase"></i></span>
             <span class="portal-card-meta">
@@ -108,7 +108,6 @@
         <!-- 2. Workshop (href được gắn bằng JS khi WORKSHOP_READY = true trong portal-app.js) -->
         <a id="cardWorkshop" class="portal-card" data-portal="workshop" role="link" tabindex="0" aria-disabled="true">
           <span class="portal-card-glow" aria-hidden="true"></span>
-          <i class="portal-card-mark fa-solid fa-lightbulb" aria-hidden="true"></i>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
             <span class="portal-card-meta">
