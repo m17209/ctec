@@ -117,11 +117,8 @@ html.dark {
 }
 
 .portal-card {
-  --c: #4f46e5;
-  --c-ink: #4f46e5;
-  --c-on: #ffffff;
-  --c-soft: rgba(79, 70, 229, 0.12);
-  --c-shadow: rgba(79, 70, 229, 0.45);
+  --label-bg: #f3f4f6;
+  --label-ink: #4b5563;
   position: relative;
   flex: 1 1 0;
   min-width: 0;
@@ -131,11 +128,10 @@ html.dark {
   gap: 1.5rem;
   padding: 1.75rem;
   border-radius: 24px;
-  border: 1.5px solid var(--ctec-border);
+  border: 1px solid var(--color-border);
   background: var(--portal-card-bg);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
   backdrop-filter: blur(14px) saturate(1.1);
-  box-shadow: var(--ctec-shadow);
   color: var(--ctec-text);
   text-decoration: none;
   overflow: hidden;
@@ -144,59 +140,21 @@ html.dark {
   -webkit-tap-highlight-color: transparent;
   transition:
     flex-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease, box-shadow 0.3s ease,
-    opacity 0.35s ease, filter 0.35s ease, padding 0.45s ease;
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.35s ease, padding 0.45s ease;
 }
-.portal-card[data-portal="workshop"] {
-  --c: #d97706;
-  --c-ink: #b45309;
-  --c-soft: rgba(245, 158, 11, 0.16);
-  --c-shadow: rgba(217, 119, 6, 0.45);
-}
-html.dark .portal-card[data-portal="workspace"] {
-  --c: #818cf8; --c-ink: #a5b4fc; --c-on: #0b1120;
-  --c-soft: rgba(129, 140, 248, 0.18); --c-shadow: rgba(129, 140, 248, 0.5);
-}
-html.dark .portal-card[data-portal="workshop"] {
-  --c: #fbbf24; --c-ink: #fcd34d; --c-on: #0b1120;
-  --c-soft: rgba(251, 191, 36, 0.16); --c-shadow: rgba(251, 191, 36, 0.4);
-}
+html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
 
 .portal-stage > .portal-card:nth-child(1) { animation: portal-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
 .portal-stage > .portal-card:nth-child(2) { animation: portal-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
 
 .portal-card.is-active {
-  flex-grow: 1.35;
-  transform: translateY(-4px);
-  border-color: var(--c);
-  box-shadow: 0 24px 46px -24px var(--c-shadow), var(--ctec-shadow);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
 }
 .portal-card:active { transform: scale(0.985); }
-.portal-card:focus-visible { box-shadow: 0 0 0 3px var(--c-soft), 0 0 0 5px var(--c); }
-
-.portal-card-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), var(--c-soft), transparent 65%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.portal-card.is-active .portal-card-glow { opacity: 1; }
-
-.portal-card-mark {
-  position: absolute;
-  right: -1rem;
-  bottom: -1.4rem;
-  font-size: 9rem;
-  color: var(--c);
-  opacity: 0.07;
-  transform: rotate(-12deg);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-  pointer-events: none;
-}
-.portal-card.is-active .portal-card-mark { transform: rotate(-4deg) scale(1.1); opacity: 0.13; }
+.portal-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
 .portal-card-top,
 .portal-card-body,
@@ -211,24 +169,19 @@ html.dark .portal-card[data-portal="workshop"] {
   justify-content: center;
   border-radius: 14px;
   font-size: 1.3rem;
-  color: var(--c);
-  background: var(--c-soft);
-  border: 1px solid var(--c-soft);
-  transition: background-color 0.25s ease, color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--label-ink);
+  background: var(--label-bg);
 }
-.portal-card.is-active .portal-card-icon { background: var(--c); color: var(--c-on); transform: scale(1.06) rotate(-4deg); }
 
 .portal-card-meta { display: inline-flex; align-items: center; gap: 0.5rem; }
 .portal-pill {
-  padding: 0.28rem 0.65rem;
-  border-radius: 8px;
-  background: var(--c-soft);
-  color: var(--c-ink);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  background: var(--label-bg);
+  color: var(--label-ink);
+  font: 500 0.7rem var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  font-family: var(--font-mono);
 }
 .portal-shortcut, .portal-hint kbd {
   display: none;
@@ -253,19 +206,16 @@ html.dark .portal-card[data-portal="workshop"] {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--ctec-border);
-  background: var(--ctec-surface-subtle);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--ctec-text-secondary);
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  background: var(--label-bg);
+  color: var(--label-ink);
+  font: 500 0.74rem var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
 }
-.portal-chips li i { color: var(--c); }
 
 .portal-building { display: flex; align-items: center; gap: 0.55rem; margin-top: 1.1rem; font-size: 0.78rem; font-weight: 600; color: var(--ctec-text-muted); }
 .portal-building[hidden] { display: none; }
-.portal-building i { color: var(--c); }
+.portal-building i { color: var(--label-ink); }
 .portal-building-bar {
   position: relative;
   flex: 1;
@@ -281,7 +231,7 @@ html.dark .portal-card[data-portal="workshop"] {
   top: 0; bottom: 0; left: 0;
   width: 35%;
   border-radius: inherit;
-  background: var(--c);
+  background: var(--label-ink);
   animation: portal-slide 1.8s ease-in-out infinite;
 }
 
@@ -289,24 +239,15 @@ html.dark .portal-card[data-portal="workshop"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 1px solid var(--ctec-border);
+  padding: 0.8rem 1.1rem;
+  border-radius: 12px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--c-ink);
 }
-.portal-arrow {
-  width: 2.25rem;
-  height: 2.25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--c-soft);
-  font-size: 0.85rem;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
-}
-.portal-card.is-active .portal-arrow { transform: translateX(4px); background: var(--c); color: var(--c-on); }
+.portal-card[aria-disabled="true"] .portal-card-action { background: var(--label-bg); color: var(--label-ink); }
+.portal-arrow { display: inline-flex; font-size: 0.85rem; }
 
 /* Phím tắt chỉ hiện trên thiết bị có chuột */
 @media (hover: hover) and (pointer: fine) {
@@ -353,11 +294,6 @@ html.dark .portal-card[data-portal="workshop"] {
 .portal-fb:active { transform: scale(0.97); }
 .portal-fb-ext { font-size: 0.7rem; opacity: 0.85; }
 
-/* Desktop: card đang chọn nở ra, card còn lại mờ đi */
-@media (min-width: 768px) {
-  .portal-stage.has-active .portal-card:not(.is-active) { opacity: 0.68; filter: saturate(0.75); }
-}
-
 /* Mobile: xếp dọc (chỉ ≤ 767.98px — máy tính không bị ảnh hưởng) */
 @media (max-width: 767.98px) {
   :root { --portal-fade-h: 4rem; }
@@ -386,7 +322,6 @@ html.dark .portal-card[data-portal="workshop"] {
     backdrop-filter: none;
     background: var(--portal-card-bg-solid);
   }
-  .portal-card.is-active { flex-grow: 0; transform: none; }
   .portal-card:active { transform: scale(0.985); }
 
   .portal-card-icon { width: 2.75rem; height: 2.75rem; border-radius: 12px; font-size: 1.1rem; }
@@ -396,9 +331,7 @@ html.dark .portal-card[data-portal="workshop"] {
   .portal-chips { gap: 0.4rem; margin-top: 0.85rem; }
   .portal-chips li { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
   .portal-building { margin-top: 0.85rem; }
-  .portal-card-action { padding-top: 0.8rem; font-size: 0.9rem; }
-  .portal-arrow { width: 2rem; height: 2rem; }
-  .portal-card-mark { font-size: 5.5rem; right: -0.75rem; bottom: -1rem; }
+  .portal-card-action { padding: 0.7rem 0.95rem; font-size: 0.9rem; }
 
   .portal-fb { width: 100%; max-width: 22rem; }
   .portal-footer { padding: 1rem; }
@@ -409,8 +342,8 @@ html.dark .portal-card[data-portal="workshop"] {
 .portal-main.is-leaving .portal-hint,
 .portal-main.is-leaving .portal-fb { opacity: 0; transform: translateY(-8px); }
 .portal-stage.is-entering .portal-card { pointer-events: none; }
-.portal-stage.is-entering .portal-card.is-chosen { flex-grow: 1; transform: none; border-color: var(--c); }
-.portal-stage.is-entering .portal-card:not(.is-chosen) { opacity: 0; filter: blur(2px); transform: scale(0.96); }
+.portal-stage.is-entering .portal-card.is-chosen { flex-grow: 1; transform: none; border-color: var(--color-accent); }
+.portal-stage.is-entering .portal-card:not(.is-chosen) { opacity: 0; transform: scale(0.96); }
 @media (min-width: 768px) {
   .portal-stage.is-entering .portal-card:not(.is-chosen) { flex-grow: 0.0001; padding-left: 0; padding-right: 0; border-width: 0; }
 }
