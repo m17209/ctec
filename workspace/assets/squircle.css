@@ -1,0 +1,76 @@
+/* CTEC — góc Squircle (superellipse). Nạp SAU các file CSS của trang.
+ * Fallback được tính sẵn cho bán kính 28px (thẻ) và 14px (icon). */
+html .portal-card,
+html .ctec-module-card,
+html .ctec-banner,
+html .ctec-setting-card,
+html .rd-device {
+  border-radius: 28px;
+  corner-shape: squircle;
+}
+html .portal-card-icon,
+html .ctec-module-icon {
+  border-radius: 14px;
+  corner-shape: squircle;
+}
+
+@supports not (corner-shape: squircle) {
+  html .portal-card,
+  html .ctec-module-card,
+  html .ctec-banner,
+  html .ctec-setting-card,
+  html .rd-device,
+  html .portal-card-icon,
+  html .ctec-module-icon { border-radius: 0; }
+
+  html .portal-card,
+  html .ctec-module-card,
+  html .ctec-banner,
+  html .ctec-setting-card,
+  html .rd-device {
+    --sq-line: var(--ctec-border);
+    --sq-ring: polygon(evenodd, 0px 28.00px, 0px 23.57px, 0.08px 18.93px, 0.45px 13.96px, 1.67px 8.87px, 4.45px 4.45px, 8.87px 1.67px, 13.96px 0.45px, 18.93px 0.08px, 23.57px 0px, 28.00px 0px, calc(100% - 28.00px) 0px, calc(100% - 23.57px) 0px, calc(100% - 18.93px) 0.08px, calc(100% - 13.96px) 0.45px, calc(100% - 8.87px) 1.67px, calc(100% - 4.45px) 4.45px, calc(100% - 1.67px) 8.87px, calc(100% - 0.45px) 13.96px, calc(100% - 0.08px) 18.93px, 100% 23.57px, 100% 28.00px, 100% calc(100% - 28.00px), 100% calc(100% - 23.57px), calc(100% - 0.08px) calc(100% - 18.93px), calc(100% - 0.45px) calc(100% - 13.96px), calc(100% - 1.67px) calc(100% - 8.87px), calc(100% - 4.45px) calc(100% - 4.45px), calc(100% - 8.87px) calc(100% - 1.67px), calc(100% - 13.96px) calc(100% - 0.45px), calc(100% - 18.93px) calc(100% - 0.08px), calc(100% - 23.57px) 100%, calc(100% - 28.00px) 100%, 28.00px 100%, 23.57px 100%, 18.93px calc(100% - 0.08px), 13.96px calc(100% - 0.45px), 8.87px calc(100% - 1.67px), 4.45px calc(100% - 4.45px), 1.67px calc(100% - 8.87px), 0.45px calc(100% - 13.96px), 0.08px calc(100% - 18.93px), 0px calc(100% - 23.57px), 0px calc(100% - 28.00px), 0px 28.00px, 1.50px 28.00px, 1.50px 23.57px, 1.58px 18.98px, 1.94px 14.16px, 3.07px 9.41px, 5.52px 5.52px, 9.41px 3.07px, 14.16px 1.94px, 18.98px 1.58px, 23.57px 1.50px, 28.00px 1.50px, calc(100% - 28.00px) 1.50px, calc(100% - 23.57px) 1.50px, calc(100% - 18.98px) 1.58px, calc(100% - 14.16px) 1.94px, calc(100% - 9.41px) 3.07px, calc(100% - 5.52px) 5.52px, calc(100% - 3.07px) 9.41px, calc(100% - 1.94px) 14.16px, calc(100% - 1.58px) 18.98px, calc(100% - 1.50px) 23.57px, calc(100% - 1.50px) 28.00px, calc(100% - 1.50px) calc(100% - 28.00px), calc(100% - 1.50px) calc(100% - 23.57px), calc(100% - 1.58px) calc(100% - 18.98px), calc(100% - 1.94px) calc(100% - 14.16px), calc(100% - 3.07px) calc(100% - 9.41px), calc(100% - 5.52px) calc(100% - 5.52px), calc(100% - 9.41px) calc(100% - 3.07px), calc(100% - 14.16px) calc(100% - 1.94px), calc(100% - 18.98px) calc(100% - 1.58px), calc(100% - 23.57px) calc(100% - 1.50px), calc(100% - 28.00px) calc(100% - 1.50px), 28.00px calc(100% - 1.50px), 23.57px calc(100% - 1.50px), 18.98px calc(100% - 1.58px), 14.16px calc(100% - 1.94px), 9.41px calc(100% - 3.07px), 5.52px calc(100% - 5.52px), 3.07px calc(100% - 9.41px), 1.94px calc(100% - 14.16px), 1.58px calc(100% - 18.98px), 1.50px calc(100% - 23.57px), 1.50px calc(100% - 28.00px), 1.50px 28.00px);
+    position: relative;
+    border-width: 0;
+    clip-path: polygon(0px 28.00px, 0px 23.57px, 0.08px 18.93px, 0.45px 13.96px, 1.67px 8.87px, 4.45px 4.45px, 8.87px 1.67px, 13.96px 0.45px, 18.93px 0.08px, 23.57px 0px, 28.00px 0px, calc(100% - 28.00px) 0px, calc(100% - 23.57px) 0px, calc(100% - 18.93px) 0.08px, calc(100% - 13.96px) 0.45px, calc(100% - 8.87px) 1.67px, calc(100% - 4.45px) 4.45px, calc(100% - 1.67px) 8.87px, calc(100% - 0.45px) 13.96px, calc(100% - 0.08px) 18.93px, 100% 23.57px, 100% 28.00px, 100% calc(100% - 28.00px), 100% calc(100% - 23.57px), calc(100% - 0.08px) calc(100% - 18.93px), calc(100% - 0.45px) calc(100% - 13.96px), calc(100% - 1.67px) calc(100% - 8.87px), calc(100% - 4.45px) calc(100% - 4.45px), calc(100% - 8.87px) calc(100% - 1.67px), calc(100% - 13.96px) calc(100% - 0.45px), calc(100% - 18.93px) calc(100% - 0.08px), calc(100% - 23.57px) 100%, calc(100% - 28.00px) 100%, 28.00px 100%, 23.57px 100%, 18.93px calc(100% - 0.08px), 13.96px calc(100% - 0.45px), 8.87px calc(100% - 1.67px), 4.45px calc(100% - 4.45px), 1.67px calc(100% - 8.87px), 0.45px calc(100% - 13.96px), 0.08px calc(100% - 18.93px), 0px calc(100% - 23.57px), 0px calc(100% - 28.00px));
+  }
+
+  /* Viền được vẽ bằng một "vành" squircle phủ lên thẻ (ruột rỗng, giữ nguyên nền mờ) */
+  html .portal-card::after,
+  html .ctec-module-card::after,
+  html .ctec-banner::after,
+  html .ctec-setting-card::after,
+  html .rd-device::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--sq-line);
+    clip-path: var(--sq-ring);
+    transition: background-color 0.2s ease;
+  }
+
+  html .portal-card-icon,
+  html .ctec-module-icon {
+    border-width: 0;
+    clip-path: polygon(0px 14.00px, 0px 11.78px, 0.04px 9.46px, 0.23px 6.98px, 0.83px 4.43px, 2.23px 2.23px, 4.43px 0.83px, 6.98px 0.23px, 9.46px 0.04px, 11.78px 0px, 14.00px 0px, calc(100% - 14.00px) 0px, calc(100% - 11.78px) 0px, calc(100% - 9.46px) 0.04px, calc(100% - 6.98px) 0.23px, calc(100% - 4.43px) 0.83px, calc(100% - 2.23px) 2.23px, calc(100% - 0.83px) 4.43px, calc(100% - 0.23px) 6.98px, calc(100% - 0.04px) 9.46px, 100% 11.78px, 100% 14.00px, 100% calc(100% - 14.00px), 100% calc(100% - 11.78px), calc(100% - 0.04px) calc(100% - 9.46px), calc(100% - 0.23px) calc(100% - 6.98px), calc(100% - 0.83px) calc(100% - 4.43px), calc(100% - 2.23px) calc(100% - 2.23px), calc(100% - 4.43px) calc(100% - 0.83px), calc(100% - 6.98px) calc(100% - 0.23px), calc(100% - 9.46px) calc(100% - 0.04px), calc(100% - 11.78px) 100%, calc(100% - 14.00px) 100%, 14.00px 100%, 11.78px 100%, 9.46px calc(100% - 0.04px), 6.98px calc(100% - 0.23px), 4.43px calc(100% - 0.83px), 2.23px calc(100% - 2.23px), 0.83px calc(100% - 4.43px), 0.23px calc(100% - 6.98px), 0.04px calc(100% - 9.46px), 0px calc(100% - 11.78px), 0px calc(100% - 14.00px));
+  }
+
+  html .portal-card { --sq-line: var(--color-border); --sq-ring: polygon(evenodd, 0px 28.00px, 0px 23.57px, 0.08px 18.93px, 0.45px 13.96px, 1.67px 8.87px, 4.45px 4.45px, 8.87px 1.67px, 13.96px 0.45px, 18.93px 0.08px, 23.57px 0px, 28.00px 0px, calc(100% - 28.00px) 0px, calc(100% - 23.57px) 0px, calc(100% - 18.93px) 0.08px, calc(100% - 13.96px) 0.45px, calc(100% - 8.87px) 1.67px, calc(100% - 4.45px) 4.45px, calc(100% - 1.67px) 8.87px, calc(100% - 0.45px) 13.96px, calc(100% - 0.08px) 18.93px, 100% 23.57px, 100% 28.00px, 100% calc(100% - 28.00px), 100% calc(100% - 23.57px), calc(100% - 0.08px) calc(100% - 18.93px), calc(100% - 0.45px) calc(100% - 13.96px), calc(100% - 1.67px) calc(100% - 8.87px), calc(100% - 4.45px) calc(100% - 4.45px), calc(100% - 8.87px) calc(100% - 1.67px), calc(100% - 13.96px) calc(100% - 0.45px), calc(100% - 18.93px) calc(100% - 0.08px), calc(100% - 23.57px) 100%, calc(100% - 28.00px) 100%, 28.00px 100%, 23.57px 100%, 18.93px calc(100% - 0.08px), 13.96px calc(100% - 0.45px), 8.87px calc(100% - 1.67px), 4.45px calc(100% - 4.45px), 1.67px calc(100% - 8.87px), 0.45px calc(100% - 13.96px), 0.08px calc(100% - 18.93px), 0px calc(100% - 23.57px), 0px calc(100% - 28.00px), 0px 28.00px, 1.00px 28.00px, 1.00px 23.57px, 1.08px 18.96px, 1.44px 14.10px, 2.60px 9.23px, 5.16px 5.16px, 9.23px 2.60px, 14.10px 1.44px, 18.96px 1.08px, 23.57px 1.00px, 28.00px 1.00px, calc(100% - 28.00px) 1.00px, calc(100% - 23.57px) 1.00px, calc(100% - 18.96px) 1.08px, calc(100% - 14.10px) 1.44px, calc(100% - 9.23px) 2.60px, calc(100% - 5.16px) 5.16px, calc(100% - 2.60px) 9.23px, calc(100% - 1.44px) 14.10px, calc(100% - 1.08px) 18.96px, calc(100% - 1.00px) 23.57px, calc(100% - 1.00px) 28.00px, calc(100% - 1.00px) calc(100% - 28.00px), calc(100% - 1.00px) calc(100% - 23.57px), calc(100% - 1.08px) calc(100% - 18.96px), calc(100% - 1.44px) calc(100% - 14.10px), calc(100% - 2.60px) calc(100% - 9.23px), calc(100% - 5.16px) calc(100% - 5.16px), calc(100% - 9.23px) calc(100% - 2.60px), calc(100% - 14.10px) calc(100% - 1.44px), calc(100% - 18.96px) calc(100% - 1.08px), calc(100% - 23.57px) calc(100% - 1.00px), calc(100% - 28.00px) calc(100% - 1.00px), 28.00px calc(100% - 1.00px), 23.57px calc(100% - 1.00px), 18.96px calc(100% - 1.08px), 14.10px calc(100% - 1.44px), 9.23px calc(100% - 2.60px), 5.16px calc(100% - 5.16px), 2.60px calc(100% - 9.23px), 1.44px calc(100% - 14.10px), 1.08px calc(100% - 18.96px), 1.00px calc(100% - 23.57px), 1.00px calc(100% - 28.00px), 1.00px 28.00px); }
+  html .portal-card.is-active,
+  html .portal-card.is-chosen { --sq-line: var(--color-accent); }
+  html .ctec-module-card:hover,
+  html .ctec-module-card:focus-visible { --sq-line: var(--c); }
+  html .rd-device { --sq-line: rgba(148, 163, 184, 0.28); }
+
+  /* Thẻ "sắp ra mắt": giữ viền nét đứt */
+  html .ctec-module-card.is-soon::after {
+    background: repeating-linear-gradient(135deg, var(--sq-line) 0 6px, transparent 6px 10px);
+  }
+
+  /* outline / box-shadow bị clip-path cắt mất, nên vòng focus được vẽ bên trong */
+  html .portal-card:focus-visible { --sq-line: var(--color-accent); --sq-ring: polygon(evenodd, 0px 28.00px, 0px 23.57px, 0.08px 18.93px, 0.45px 13.96px, 1.67px 8.87px, 4.45px 4.45px, 8.87px 1.67px, 13.96px 0.45px, 18.93px 0.08px, 23.57px 0px, 28.00px 0px, calc(100% - 28.00px) 0px, calc(100% - 23.57px) 0px, calc(100% - 18.93px) 0.08px, calc(100% - 13.96px) 0.45px, calc(100% - 8.87px) 1.67px, calc(100% - 4.45px) 4.45px, calc(100% - 1.67px) 8.87px, calc(100% - 0.45px) 13.96px, calc(100% - 0.08px) 18.93px, 100% 23.57px, 100% 28.00px, 100% calc(100% - 28.00px), 100% calc(100% - 23.57px), calc(100% - 0.08px) calc(100% - 18.93px), calc(100% - 0.45px) calc(100% - 13.96px), calc(100% - 1.67px) calc(100% - 8.87px), calc(100% - 4.45px) calc(100% - 4.45px), calc(100% - 8.87px) calc(100% - 1.67px), calc(100% - 13.96px) calc(100% - 0.45px), calc(100% - 18.93px) calc(100% - 0.08px), calc(100% - 23.57px) 100%, calc(100% - 28.00px) 100%, 28.00px 100%, 23.57px 100%, 18.93px calc(100% - 0.08px), 13.96px calc(100% - 0.45px), 8.87px calc(100% - 1.67px), 4.45px calc(100% - 4.45px), 1.67px calc(100% - 8.87px), 0.45px calc(100% - 13.96px), 0.08px calc(100% - 18.93px), 0px calc(100% - 23.57px), 0px calc(100% - 28.00px), 0px 28.00px, 3.00px 28.00px, 3.00px 23.58px, 3.08px 19.03px, 3.43px 14.36px, 4.47px 9.94px, 6.58px 6.58px, 9.94px 4.47px, 14.36px 3.43px, 19.03px 3.08px, 23.58px 3.00px, 28.00px 3.00px, calc(100% - 28.00px) 3.00px, calc(100% - 23.58px) 3.00px, calc(100% - 19.03px) 3.08px, calc(100% - 14.36px) 3.43px, calc(100% - 9.94px) 4.47px, calc(100% - 6.58px) 6.58px, calc(100% - 4.47px) 9.94px, calc(100% - 3.43px) 14.36px, calc(100% - 3.08px) 19.03px, calc(100% - 3.00px) 23.58px, calc(100% - 3.00px) 28.00px, calc(100% - 3.00px) calc(100% - 28.00px), calc(100% - 3.00px) calc(100% - 23.58px), calc(100% - 3.08px) calc(100% - 19.03px), calc(100% - 3.43px) calc(100% - 14.36px), calc(100% - 4.47px) calc(100% - 9.94px), calc(100% - 6.58px) calc(100% - 6.58px), calc(100% - 9.94px) calc(100% - 4.47px), calc(100% - 14.36px) calc(100% - 3.43px), calc(100% - 19.03px) calc(100% - 3.08px), calc(100% - 23.58px) calc(100% - 3.00px), calc(100% - 28.00px) calc(100% - 3.00px), 28.00px calc(100% - 3.00px), 23.58px calc(100% - 3.00px), 19.03px calc(100% - 3.08px), 14.36px calc(100% - 3.43px), 9.94px calc(100% - 4.47px), 6.58px calc(100% - 6.58px), 4.47px calc(100% - 9.94px), 3.43px calc(100% - 14.36px), 3.08px calc(100% - 19.03px), 3.00px calc(100% - 23.58px), 3.00px calc(100% - 28.00px), 3.00px 28.00px); }
+  html .ctec-module-card:focus-visible { --sq-ring: polygon(evenodd, 0px 28.00px, 0px 23.57px, 0.08px 18.93px, 0.45px 13.96px, 1.67px 8.87px, 4.45px 4.45px, 8.87px 1.67px, 13.96px 0.45px, 18.93px 0.08px, 23.57px 0px, 28.00px 0px, calc(100% - 28.00px) 0px, calc(100% - 23.57px) 0px, calc(100% - 18.93px) 0.08px, calc(100% - 13.96px) 0.45px, calc(100% - 8.87px) 1.67px, calc(100% - 4.45px) 4.45px, calc(100% - 1.67px) 8.87px, calc(100% - 0.45px) 13.96px, calc(100% - 0.08px) 18.93px, 100% 23.57px, 100% 28.00px, 100% calc(100% - 28.00px), 100% calc(100% - 23.57px), calc(100% - 0.08px) calc(100% - 18.93px), calc(100% - 0.45px) calc(100% - 13.96px), calc(100% - 1.67px) calc(100% - 8.87px), calc(100% - 4.45px) calc(100% - 4.45px), calc(100% - 8.87px) calc(100% - 1.67px), calc(100% - 13.96px) calc(100% - 0.45px), calc(100% - 18.93px) calc(100% - 0.08px), calc(100% - 23.57px) 100%, calc(100% - 28.00px) 100%, 28.00px 100%, 23.57px 100%, 18.93px calc(100% - 0.08px), 13.96px calc(100% - 0.45px), 8.87px calc(100% - 1.67px), 4.45px calc(100% - 4.45px), 1.67px calc(100% - 8.87px), 0.45px calc(100% - 13.96px), 0.08px calc(100% - 18.93px), 0px calc(100% - 23.57px), 0px calc(100% - 28.00px), 0px 28.00px, 3.00px 28.00px, 3.00px 23.58px, 3.08px 19.03px, 3.43px 14.36px, 4.47px 9.94px, 6.58px 6.58px, 9.94px 4.47px, 14.36px 3.43px, 19.03px 3.08px, 23.58px 3.00px, 28.00px 3.00px, calc(100% - 28.00px) 3.00px, calc(100% - 23.58px) 3.00px, calc(100% - 19.03px) 3.08px, calc(100% - 14.36px) 3.43px, calc(100% - 9.94px) 4.47px, calc(100% - 6.58px) 6.58px, calc(100% - 4.47px) 9.94px, calc(100% - 3.43px) 14.36px, calc(100% - 3.08px) 19.03px, calc(100% - 3.00px) 23.58px, calc(100% - 3.00px) 28.00px, calc(100% - 3.00px) calc(100% - 28.00px), calc(100% - 3.00px) calc(100% - 23.58px), calc(100% - 3.08px) calc(100% - 19.03px), calc(100% - 3.43px) calc(100% - 14.36px), calc(100% - 4.47px) calc(100% - 9.94px), calc(100% - 6.58px) calc(100% - 6.58px), calc(100% - 9.94px) calc(100% - 4.47px), calc(100% - 14.36px) calc(100% - 3.43px), calc(100% - 19.03px) calc(100% - 3.08px), calc(100% - 23.58px) calc(100% - 3.00px), calc(100% - 28.00px) calc(100% - 3.00px), 28.00px calc(100% - 3.00px), 23.58px calc(100% - 3.00px), 19.03px calc(100% - 3.08px), 14.36px calc(100% - 3.43px), 9.94px calc(100% - 4.47px), 6.58px calc(100% - 6.58px), 4.47px calc(100% - 9.94px), 3.43px calc(100% - 14.36px), 3.08px calc(100% - 19.03px), 3.00px calc(100% - 23.58px), 3.00px calc(100% - 28.00px), 3.00px 28.00px); }
+  html .ctec-module-card.is-soon:focus-visible::after { background: var(--c); }
+}sq
