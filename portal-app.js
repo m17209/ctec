@@ -12,8 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
       homeTitle: 'Trang chủ CTEC',
       brandTitle: 'CTEC',
       brandSub: 'Portal',
-      title: 'Bạn muốn vào đâu hôm nay?',
-      subtitle: 'Chọn một không gian bên dưới để tiếp tục vào hệ thống CTEC.',
+      eyebrow: 'CLB Tiếng Anh THPT Châu Thành',
+      title: 'Cổng thông tin chính thức CTEC',
+      subtitle: 'Chọn không gian Workspace nội bộ hoặc Workshop sự kiện để bắt đầu.',
       stageAria: 'Chọn không gian truy cập',
       wsBadge: 'Nội bộ',
       wsTitle: 'Workspace',
@@ -43,8 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
       homeTitle: 'CTEC Home',
       brandTitle: 'CTEC',
       brandSub: 'Portal',
-      title: 'Where would you like to go today?',
-      subtitle: 'Pick a space below to continue into the CTEC system.',
+      eyebrow: 'Chau Thanh High School English Club',
+      title: 'Official CTEC Information Portal',
+      subtitle: 'Choose the internal Workspace or event Workshop to get started.',
       stageAria: 'Choose a space',
       wsBadge: 'Internal',
       wsTitle: 'Workspace',
@@ -120,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (v !== undefined) el.setAttribute('aria-label', v);
     });
     toastText.textContent = t.soonToast;
-    applyGreeting(t);
+    // CTEC-branded eyebrow handled via data-i18n
   }
 
   /* ================= TRẠNG THÁI THẺ WORKSHOP ================= */
