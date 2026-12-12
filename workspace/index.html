@@ -38,6 +38,19 @@
   <link rel="stylesheet" href="./assets/tokens.css" />
   <link rel="stylesheet" href="./assets/ctec-core.css">
   <link rel="stylesheet" href="./assets/squircle.css" />
+  <style>
+    .ctec-more-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 1.5rem 0 0;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.85);
+      text-shadow: 0 1px 10px rgba(2, 6, 23, 0.6);
+    }
+  </style>
 </head>
 <body class="ctec-skin min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
@@ -124,72 +137,12 @@
             <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
           </div>
         </a>
-
-        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot1Aria" aria-label="Dự án sắp triển khai số 1" class="ctec-module-card is-soon is-amber">
-          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
-          <div class="ctec-module-top">
-            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
-            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
-          </div>
-          <div class="ctec-module-body">
-            <h3 class="ctec-module-title" data-i18n="slot1Title">Dự án số 01</h3>
-            <p class="ctec-module-desc" data-i18n="slot1Desc">Vị trí dành cho các công cụ nội bộ và phân hệ quản lý sự kiện sắp tới của CTEC.</p>
-          </div>
-          <div class="ctec-module-action">
-            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
-            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </a>
-
-        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot2Aria" aria-label="Dự án sắp triển khai số 2" class="ctec-module-card is-soon is-sky">
-          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
-          <div class="ctec-module-top">
-            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
-            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
-          </div>
-          <div class="ctec-module-body">
-            <h3 class="ctec-module-title" data-i18n="slot2Title">Dự án số 02</h3>
-            <p class="ctec-module-desc" data-i18n="slot2Desc">Vị trí dành cho các sáng kiến câu lạc bộ, kho lưu trữ hoặc tài nguyên các ban trong tương lai.</p>
-          </div>
-          <div class="ctec-module-action">
-            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
-            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </a>
-
-        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot3Aria" aria-label="Dự án sắp triển khai số 3" class="ctec-module-card is-soon is-violet">
-          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
-          <div class="ctec-module-top">
-            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
-            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
-          </div>
-          <div class="ctec-module-body">
-            <h3 class="ctec-module-title" data-i18n="slot3Title">Dự án số 03</h3>
-            <p class="ctec-module-desc" data-i18n="slot3Desc">Vị trí dành cho các ứng dụng web và không gian hoạt động CTEC đang được phát triển.</p>
-          </div>
-          <div class="ctec-module-action">
-            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
-            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </a>
-
-        <a href="#modules" onclick="event.preventDefault()" data-i18n-aria="slot4Aria" aria-label="Dự án sắp triển khai số 4" class="ctec-module-card is-soon is-slate">
-          <i class="ctec-module-mark fa-solid fa-plus" aria-hidden="true"></i>
-          <div class="ctec-module-top">
-            <span class="ctec-module-icon"><i class="fa-solid fa-plus"></i></span>
-            <span class="ctec-module-pill" data-i18n="slotBadge">Sắp ra mắt</span>
-          </div>
-          <div class="ctec-module-body">
-            <h3 class="ctec-module-title" data-i18n="slot4Title">Dự án số 04</h3>
-            <p class="ctec-module-desc" data-i18n="slot4Desc">Vị trí dành cho ấn phẩm số, biểu mẫu hoặc công cụ thành viên CTEC sắp ra mắt.</p>
-          </div>
-          <div class="ctec-module-action">
-            <span data-i18n="slotPending">Đang cập nhật liên kết</span>
-            <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </a>
       </div>
 
+      <p class="ctec-more-note">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        <span data-i18n="moreNote">Các phân hệ mới sẽ sớm được bổ sung.</span>
+      </p>
     </main>
 
     <footer class="ctec-footer">
@@ -220,20 +173,7 @@
       card3Title: "Event Schedule",
       card3Desc: "View the club activity calendar, upcoming events and countdown timer to the nearest event.",
       card3Action: "View schedule",
-      slotBadge: "Upcoming",
-      slot1Aria: "Upcoming Project Slot 1",
-      slot1Title: "Project Slot 01",
-      slot1Desc: "Reserved for upcoming CTEC internal tools and event management modules.",
-      slot2Aria: "Upcoming Project Slot 2",
-      slot2Title: "Project Slot 02",
-      slot2Desc: "Reserved for future club initiatives, archives, or departmental resources.",
-      slot3Aria: "Upcoming Project Slot 3",
-      slot3Title: "Project Slot 03",
-      slot3Desc: "Reserved for additional CTEC web apps and activity workspaces in development.",
-      slot4Aria: "Upcoming Project Slot 4",
-      slot4Title: "Project Slot 04",
-      slot4Desc: "Reserved for upcoming CTEC digital publications, forms, or member tools.",
-      slotPending: "Link pending",
+      moreNote: "More modules will be added soon.",
       footerText: "Official CTEC Workspace | Crafted by Nhat Minh"
     };
     let VI = null;
