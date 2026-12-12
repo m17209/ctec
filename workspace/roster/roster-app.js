@@ -6,7 +6,7 @@ const ROSTER_I18N = {
     refreshFull: "Làm mới dữ liệu",
     refreshShort: "ĐỒNG BỘ",
     quickSearchLabel: "Tìm kiếm nhanh",
-    searchPlaceholder: "Tìm theo tên thành viên...",
+    searchPlaceholder: "Tìm theo tên (gõ có dấu hoặc không dấu)...",
     filterDeptLabel: "Lọc theo ban:",
     wheelHint: "Kéo hoặc cuộn",
     wheelDone: "Xong",
@@ -52,7 +52,7 @@ const ROSTER_I18N = {
     refreshFull: "Refresh Data",
     refreshShort: "SYNC",
     quickSearchLabel: "Quick Search",
-    searchPlaceholder: "Search by member name...",
+    searchPlaceholder: "Search by name (accents optional)...",
     filterDeptLabel: "Filter by Department:",
     wheelHint: "Drag or scroll",
     wheelDone: "Done",
@@ -121,8 +121,8 @@ function translateRole(rawRole, lang) {
 
 function translateStatus(rawStatus, lang) {
   const t = ROSTER_I18N[lang] || ROSTER_I18N.vi;
-  const k = String(rawStatus ?? "").trim().toLowerCase();
-  return t.statusLabels[k] || rawStatus;
+  const key = CTEC.memberStatusKey(rawStatus);
+  return t.statusLabels[key] || String(rawStatus ?? "");
 }
 
 let rawMembers = [];
@@ -181,13 +181,12 @@ async function loadMembers() {
       const status = String(m.status ?? "Official").trim();
       return {
         name,
-        nameLower: name.toLowerCase(),
+        nameKey: CTEC.searchKey(name),
         dept,
         deptKey: CTEC.canonDept(dept, CTEC.DEFAULT_DEPT),
         role,
         roleLower: role.toLowerCase(),
-        status,
-        statusLower: status.toLowerCase()
+        status
       };
     }).filter(m => m.name.length > 0);
 
@@ -303,25 +302,20 @@ const getRoleHtml = (m, lang) => {
   return `<span class="text-slate-600">${label}</span>`;
 };
 
-const getStatusHtml = (m, lang) => {
-  const label = CTEC.escapeHtml(translateStatus(m.status, lang));
-  const ok = m.statusLower.includes("official") || m.statusLower.includes("chính thức");
-  const cls = ok
-    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-    : "bg-amber-50 text-amber-700 border-amber-200";
-  return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}">${label}</span>`;
-};
+// Trạng thái: màu + icon + chữ (CTEC.renderStatusPill) để người khó phân biệt màu vẫn đọc được
+const getStatusHtml = (m, lang) => CTEC.renderStatusPill(m.status, translateStatus(m.status, lang));
 
 function renderTable() {
   const lang = CTEC.getSavedLang();
   const t = ROSTER_I18N[lang] || ROSTER_I18N.vi;
-  const searchVal = document.getElementById("searchInput").value.toLowerCase().trim();
+  // Không phân biệt dấu / hoa-thường, tự gộp khoảng trắng thừa; mỗi từ khóa phải có trong tên (không cần đúng thứ tự)
+  const searchVal = CTEC.searchKey(document.getElementById("searchInput").value);
   const rows = [];
   let idx = 0;
 
   for (const m of rawMembers) {
     if (currentFilter !== "ALL" && m.deptKey !== currentFilter) continue;
-    if (searchVal && !m.nameLower.includes(searchVal)) continue;
+    if (searchVal && !CTEC.matchesSearch(m.nameKey, searchVal)) continue;
 
     idx++;
     const deptDisplay = t.deptLabels[m.deptKey] || m.dept;
