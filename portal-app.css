@@ -124,7 +124,7 @@ html.dark {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1.5rem;
   padding: 1.75rem;
   border-radius: 24px;
@@ -155,6 +155,17 @@ html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
 }
 .portal-card:active { transform: scale(0.985); }
 .portal-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+.portal-card-mark {
+  position: absolute;
+  right: -1rem;
+  bottom: -1.4rem;
+  font-size: 9rem;
+  color: var(--color-accent);
+  opacity: 0.07;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
 
 .portal-card-top,
 .portal-card-body,
@@ -238,7 +249,9 @@ html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
 .portal-card-action {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  align-self: flex-start;
+  gap: 1rem;
+  margin-top: auto;
   padding: 0.8rem 1.1rem;
   border-radius: 12px;
   background: var(--color-accent);
@@ -332,6 +345,7 @@ html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
   .portal-chips li { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
   .portal-building { margin-top: 0.85rem; }
   .portal-card-action { padding: 0.7rem 0.95rem; font-size: 0.9rem; }
+  .portal-card-mark { font-size: 5.5rem; right: -0.75rem; bottom: -1rem; }
 
   .portal-fb { width: 100%; max-width: 22rem; }
   .portal-footer { padding: 1rem; }
