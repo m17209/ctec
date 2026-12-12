@@ -592,8 +592,8 @@ function renderTable() {
       const debtHtml = key === "DEBT"
         ? renderArrearsBadge(deadlineDay, lang)
         : (key === "PAID"
-          ? `<span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">${CTEC.escapeHtml(t.clearedText)}</span>`
-          : `<span class="text-xs font-semibold text-amber-600 dark:text-amber-400">${CTEC.escapeHtml(t.pendingText)}</span>`);
+          ? `<span class="ctec-label text-xs font-semibold text-emerald-600 dark:text-emerald-400">${CTEC.escapeHtml(t.clearedText)}</span>`
+          : `<span class="ctec-label text-xs font-semibold text-amber-600 dark:text-amber-400">${CTEC.escapeHtml(t.pendingText)}</span>`);
 
       rows.push(
         `${prefix}` +
