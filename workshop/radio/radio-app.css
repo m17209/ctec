@@ -32,7 +32,7 @@
 }
 .rd-onair {
   display: inline-flex; align-items: center; gap: .45rem;
-  font-size: .68rem; font-weight: 800; letter-spacing: .14em; color: #64748b;
+  font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .14em; color: #64748b;
   transition: color .2s;
 }
 .rd-led { width: 9px; height: 9px; border-radius: 50%; background: #475569; box-shadow: 0 0 0 2px rgba(255,255,255,.06); transition: background .2s, box-shadow .2s; }
@@ -49,12 +49,12 @@
   background: linear-gradient(180deg, #07101f, #0a1628);
   border: 1px solid rgba(56, 189, 248, .22);
   box-shadow: inset 0 2px 14px rgba(0,0,0,.55);
-  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 .rd-display-row { display: flex; align-items: center; gap: .7rem; }
 .rd-chnum {
   padding: .15rem .55rem; border-radius: .45rem;
-  font-size: .78rem; font-weight: 800; letter-spacing: .08em;
+  font-family: var(--font-mono); font-size: .78rem; font-weight: 700; letter-spacing: .04em;
   color: #0b1324; background: var(--rd-amber);
 }
 .rd-spacer { flex: 1; min-width: 0; }
@@ -84,7 +84,7 @@
   color: #94a3b8; font-size: .72rem; font-weight: 600; cursor: pointer; transition: color .2s, background .2s;
 }
 .rd-st-word { font-size: .66rem; letter-spacing: .02em; }
-.rd-station b { font-size: 1.05rem; font-weight: 800; }
+.rd-station b { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; }
 .rd-station:hover { background: rgba(148,163,184,.1); }
 .rd-station.is-active { color: var(--rd-amber); }
 .rd-station:focus-visible { outline: 2px solid var(--rd-sky); outline-offset: 2px; }
@@ -105,7 +105,7 @@
 .rd-ticks { position: absolute; inset: -18%; width: 136%; height: 136%; pointer-events: none; overflow: visible; }
 .rd-ticks line { stroke: rgba(148,163,184,.55); stroke-width: 2; stroke-linecap: round; }
 .rd-ticks line.is-major { stroke: rgba(226,232,240,.85); stroke-width: 3; }
-.rd-ticks text { fill: #94a3b8; font: 700 11px 'Plus Jakarta Sans', system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.rd-ticks text { fill: #94a3b8; font: 700 11px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .rd-knob-cap {
   position: absolute; inset: 0; border-radius: 50%;
   background:
@@ -118,7 +118,7 @@
 .rd-knob.is-drag .rd-knob-cap { transition: none; }
 .rd-knob-mark { position: absolute; left: 50%; top: 9%; width: 5px; height: 22%; margin-left: -2.5px; border-radius: 3px; background: var(--rd-amber); box-shadow: 0 0 8px rgba(251,191,36,.7); }
 .rd-knob-label { display: inline-flex; align-items: center; gap: .4rem; font-size: .76rem; font-weight: 700; color: #94a3b8; letter-spacing: .03em; }
-.rd-knob-label b { color: #f8fafc; min-width: 1.6ch; text-align: right; }
+.rd-knob-label b { font-family: var(--font-mono); color: #f8fafc; min-width: 1.6ch; text-align: right; }
 
 .rd-hint { margin-top: 1.1rem; text-align: center; font-size: .78rem; opacity: .85; }
 
