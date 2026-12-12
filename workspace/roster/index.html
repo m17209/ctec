@@ -151,25 +151,25 @@
       </div>
 
       <!-- Gợi ý vuốt ngang trên Mobile -->
-      <div class="flex md:hidden items-center justify-end gap-1.5 text-xs text-slate-500 mb-2">
+      <div class="ctec-swipe-hint flex md:hidden items-center justify-end gap-1.5 text-xs text-slate-500 mb-2">
         <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
         <span data-i18n="mobileSwipeHint">Vuốt ngang để xem đầy đủ cột (cột Tên được ghim)</span>
       </div>
 
       <!-- Bảng danh sách thành viên -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="ctec-roster-wrap bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto relative">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-900 text-white text-xs font-bold uppercase tracking-wider">
-                <th class="py-3.5 px-3 sm:px-4 text-center w-14 border-r border-slate-800" data-i18n="colNo">STT</th>
-                <th class="sticky-name-col bg-slate-900 py-3.5 px-4 sm:px-6 border-r border-slate-700 min-w-[165px] sm:min-w-[200px]" data-i18n="colName">Họ và tên</th>
-                <th class="py-3.5 px-5 sm:px-6 border-r border-slate-800 min-w-[210px]" data-i18n="colDept">Ban</th>
-                <th class="py-3.5 px-5 sm:px-6 text-center border-r border-slate-800 min-w-[165px]" data-i18n="colRole">Chức vụ</th>
-                <th class="py-3.5 px-5 sm:px-6 text-center min-w-[135px]" data-i18n="colStatus">Trạng thái</th>
+          <table class="ctec-roster-table w-full text-left border-collapse" role="table">
+            <thead role="rowgroup">
+              <tr role="row" class="bg-slate-900 text-white text-xs font-bold uppercase tracking-wider">
+                <th role="columnheader" class="py-3.5 px-3 sm:px-4 text-center w-14 border-r border-slate-800" data-i18n="colNo">STT</th>
+                <th role="columnheader" class="sticky-name-col bg-slate-900 py-3.5 px-4 sm:px-6 border-r border-slate-700 min-w-[165px] sm:min-w-[200px]" data-i18n="colName">Họ và tên</th>
+                <th role="columnheader" class="py-3.5 px-5 sm:px-6 border-r border-slate-800 min-w-[210px]" data-i18n="colDept">Ban</th>
+                <th role="columnheader" class="py-3.5 px-5 sm:px-6 text-center border-r border-slate-800 min-w-[165px]" data-i18n="colRole">Chức vụ</th>
+                <th role="columnheader" class="py-3.5 px-5 sm:px-6 text-center min-w-[135px]" data-i18n="colStatus">Trạng thái</th>
               </tr>
             </thead>
-            <tbody id="tableBody" class="divide-y divide-slate-100 text-sm font-medium"></tbody>
+            <tbody id="tableBody" role="rowgroup" class="divide-y divide-slate-100 text-sm font-medium"></tbody>
           </table>
         </div>
 
