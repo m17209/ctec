@@ -1168,3 +1168,198 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
     line-height: 1.25;
   }
 }
+
+/* ===================================================================
+ * ĐIỆN THOẠI < 640px — VÙNG CHẠM TỐI THIỂU 44×44px
+ * Chỉ nằm trong media query nên giao diện từ 640px trở lên không đổi.
+ * Tiền tố `html body` để thắng các class Tailwind (h-8, w-8, py-1…) vì
+ * Tailwind CDN được chèn SAU file này; chỉ dùng min-width / min-height
+ * nên không đè lên width/height cố định của từng nút.
+ * ================================================================= */
+@media (max-width: 639.98px) {
+  /* Nút, ô nhập, ô chọn */
+  html body :is(
+    button, [role="button"], summary, select,
+    input:not([type]),
+    input:is([type="text"], [type="search"], [type="number"], [type="email"], [type="password"],
+             [type="url"], [type="tel"], [type="date"], [type="time"], [type="datetime-local"],
+             [type="month"], [type="button"], [type="submit"], [type="reset"])
+  ) {
+    min-height: 44px;
+  }
+
+  html body :is(button, [role="button"], summary) {
+    min-width: 44px;
+  }
+
+  /* Liên kết dạng nút (kể cả <a class="px-5 py-2.5 rounded-xl"> của Tailwind) */
+  html body :is(a.portal-fb, a[role="button"], a[class*="rounded"]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Thanh điều hướng: ghi đè mức 40px của khối ≤ 767px phía trên */
+  html body :is(.ctec-settings-link, .ctec-back-btn) {
+    width: 44px;
+    height: 44px;
+  }
+
+  html body .ctec-nav-btn {
+    min-height: 44px;
+  }
+
+  html body .ctec-home-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Thanh header chỉ cao 44px nên không xếp được 2 liên kết 44px chồng lên nhau.
+     Crumb thứ hai ("Workspace"/"Workshop") trùng đích với logo CTEC ở giữa (logo cao ~57px) → ẩn trên điện thoại. */
+  html body :is(.ctec-crumb, .ctec-crumb-sep) {
+    display: none;
+  }
+
+  /* Liên kết văn bản đứng riêng một dòng (địa chỉ Facebook ở chân trang) */
+  html body a[href^="https://www.facebook.com/"]:not([class*="rounded"]):not(.portal-fb) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Ô tích chọn nằm một mình trong ô bảng: cả ô là vùng chạm (JS ở cuối ctec-core.js chuyển cú chạm vào ô thành tích chọn) */
+  html body :is(td, th):has(> input[type="checkbox"]:only-child) {
+    min-width: 44px;
+    min-height: 44px;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+}
+
+/* ===================================================================
+ * ĐIỆN THOẠI < 640px — DANH SÁCH THÀNH VIÊN (Roster) DẠNG THẺ DỌC
+ * Bảng 5 cột → mỗi thành viên là một thẻ, không còn kéo ngang.
+ * Từ 640px trở lên vẫn là bảng như cũ.
+ * ================================================================= */
+@media (max-width: 639.98px) {
+  /* Gợi ý "vuốt ngang" không còn đúng nữa */
+  html body .ctec-swipe-hint {
+    display: none;
+  }
+
+  /* Khung ngoài của bảng: bỏ nền/viền, để các thẻ tự có nền riêng */
+  html body .ctec-roster-wrap {
+    background: transparent !important;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  html body .ctec-roster-wrap > .overflow-x-auto {
+    overflow: visible;
+  }
+
+  html body .ctec-roster-table,
+  html body .ctec-roster-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  /* Tiêu đề cột: ẩn khỏi mắt nhưng vẫn cho trình đọc màn hình */
+  html body .ctec-roster-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  html body .ctec-roster-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  html body .ctec-roster-table tbody > tr {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    align-items: start;
+    padding: 0.875rem 1rem;
+    background: var(--ctec-surface);
+    border: 1px solid var(--ctec-border);
+    border-radius: 16px;
+    box-shadow: var(--ctec-shadow);
+  }
+
+  html body .ctec-roster-table tbody > tr > td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    position: static;
+    box-shadow: none;
+    background: transparent !important;
+  }
+
+  /* Bỏ cột "ghim" của bảng (cả chế độ tối, đang có !important) */
+  html.dark body .ctec-roster-table tbody > tr > td.sticky-name-col,
+  html.dark body .ctec-roster-table tbody > tr.group:hover > td.sticky-name-col {
+    background: transparent !important;
+    box-shadow: none;
+  }
+
+  /* Dòng 1:  ① Họ tên ............ [Trạng thái] */
+  html body .ctec-roster-table td.ctec-rc-no {
+    grid-column: 1;
+    grid-row: 1;
+    width: 2rem;
+    height: 2rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ctec-surface-subtle) !important;
+    color: var(--ctec-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  html body .ctec-roster-table td.ctec-rc-name {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    font-size: 1rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--ctec-text);
+    overflow-wrap: anywhere;
+  }
+
+  html body .ctec-roster-table td.ctec-rc-status {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+  }
+
+  /* Dòng 2: chức vụ — Dòng 3: ban */
+  html body .ctec-roster-table td.ctec-rc-role {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  html body .ctec-roster-table td.ctec-rc-dept {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    margin-top: 0.25rem;
+  }
+}
