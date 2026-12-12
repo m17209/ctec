@@ -320,12 +320,12 @@ function renderTable() {
     idx++;
     const deptDisplay = t.deptLabels[m.deptKey] || m.dept;
     rows.push(
-      `<tr class="group hover:bg-slate-50 transition duration-150">` +
-        `<td class="py-3.5 px-3 sm:px-4 text-center text-xs font-semibold text-slate-400 border-r border-slate-100">${idx}</td>` +
-        `<td class="sticky-name-col bg-white group-hover:bg-slate-50 py-3.5 px-4 sm:px-6 font-semibold text-slate-800 border-r border-slate-200 whitespace-nowrap transition duration-150">${CTEC.escapeHtml(m.name)}</td>` +
-        `<td class="py-3.5 px-5 sm:px-6 border-r border-slate-100 whitespace-nowrap">${CTEC.renderDeptBadge(m.deptKey, deptDisplay)}</td>` +
-        `<td class="py-3.5 px-5 sm:px-6 text-center border-r border-slate-100 whitespace-nowrap">${getRoleHtml(m, lang)}</td>` +
-        `<td class="py-3.5 px-5 sm:px-6 text-center whitespace-nowrap">${getStatusHtml(m, lang)}</td>` +
+      `<tr role="row" class="ctec-roster-row group hover:bg-slate-50 transition duration-150">` +
+        `<td role="cell" class="ctec-rc-no py-3.5 px-3 sm:px-4 text-center text-xs font-semibold text-slate-400 border-r border-slate-100">${idx}</td>` +
+        `<td role="cell" class="ctec-rc-name sticky-name-col bg-white group-hover:bg-slate-50 py-3.5 px-4 sm:px-6 font-semibold text-slate-800 border-r border-slate-200 whitespace-nowrap transition duration-150">${CTEC.escapeHtml(m.name)}</td>` +
+        `<td role="cell" class="ctec-rc-dept py-3.5 px-5 sm:px-6 border-r border-slate-100 whitespace-nowrap">${CTEC.renderDeptBadge(m.deptKey, deptDisplay)}</td>` +
+        `<td role="cell" class="ctec-rc-role py-3.5 px-5 sm:px-6 text-center border-r border-slate-100 whitespace-nowrap">${getRoleHtml(m, lang)}</td>` +
+        `<td role="cell" class="ctec-rc-status py-3.5 px-5 sm:px-6 text-center whitespace-nowrap">${getStatusHtml(m, lang)}</td>` +
       `</tr>`
     );
   }
