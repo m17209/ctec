@@ -41,7 +41,6 @@
   <link rel="stylesheet" href="./workspace/assets/ctec-core.css" />
   <!-- CSS riêng của trang Portal -->
   <link rel="stylesheet" href="./portal-app.css" />
-  <link rel="stylesheet" href="./workspace/assets/squircle.css" />
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
@@ -74,16 +73,15 @@
       </div>
 
       <section class="portal-intro">
-        <h1 class="portal-title" data-i18n-html="title">
-          <span class="portal-title-line">Nói tiếng Anh tự tin,</span>
-          <span class="portal-title-line portal-title-accent">cùng CT English Club.</span>
-        </h1>
+        <p class="portal-eyebrow"><i id="portalGreetingIcon" class="fa-solid fa-sun"></i><span id="portalGreeting">Xin chào</span></p>
+        <h1 class="portal-title" data-i18n="title">Bạn muốn vào đâu hôm nay?</h1>
         <p class="portal-sub" data-i18n="subtitle">Chọn một không gian bên dưới để tiếp tục vào hệ thống CTEC.</p>
       </section>
 
       <section id="portalStage" class="portal-stage" role="group" data-i18n-aria="stageAria" aria-label="Chọn không gian truy cập">
         <!-- 1. Workspace -->
         <a id="cardWorkspace" class="portal-card" data-portal="workspace" href="./workspace/index.html">
+          <span class="portal-card-glow" aria-hidden="true"></span>
           <i class="portal-card-mark fa-solid fa-table-columns" aria-hidden="true"></i>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-briefcase"></i></span>
@@ -109,6 +107,7 @@
 
         <!-- 2. Workshop (href được gắn bằng JS khi WORKSHOP_READY = true trong portal-app.js) -->
         <a id="cardWorkshop" class="portal-card" data-portal="workshop" role="link" tabindex="0" aria-disabled="true">
+          <span class="portal-card-glow" aria-hidden="true"></span>
           <i class="portal-card-mark fa-solid fa-lightbulb" aria-hidden="true"></i>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
@@ -139,15 +138,19 @@
         <kbd>Enter</kbd><span data-i18n="hintOpen">để vào</span>
       </p>
 
+      <a class="portal-fb" href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-facebook-f"></i>
+        <span data-i18n="fbBtn">Facebook CTEC</span>
+        <i class="fa-solid fa-arrow-up-right-from-square portal-fb-ext" aria-hidden="true"></i>
+      </a>
     </main>
 
     <footer class="portal-footer">
       <p data-i18n="footerText">Cổng thông tin chính thức CTEC | Thực hiện bởi Nhat Minh</p>
       <p class="portal-footer-fb">
-        <a class="portal-fb-outline" href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer" aria-label="Facebook CTEC">
-          <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
-          <span>Facebook CTEC</span>
-          <i class="fa-solid fa-arrow-up-right-from-square portal-fb-ext" aria-hidden="true"></i>
+        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-facebook"></i>
+          <span>facebook.com/CTEC.CTEnglishclub</span>
         </a>
       </p>
     </footer>
