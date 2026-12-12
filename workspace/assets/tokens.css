@@ -3,14 +3,19 @@
  * ----------------------------------------------------------------------------
  * 1) Khoảng cách: lưới 4px (mọi giá trị là bội số của 4).
  * 2) Màu sắc theo quy tắc 60-30-10:
- *      60% — nền trang      (--color-bg)
+ *      60% — nền trang      (--color-bg)      Warm Ivory
  *      30% — thẻ, chữ, viền (--color-surface, --color-text, --color-border)
- *      10% — màu nhấn CTEC  (--color-accent)  ← DUY NHẤT 1 màu nhấn
+ *      10% — màu nhấn CTEC  (--color-accent)  Iris Plum
+ *    Màu phụ dùng tiết chế (huy hiệu, trạng thái, điểm nhấn nhỏ):
+ *      --color-olive, --color-gold
  * 3) Dark mode theo class `html.dark` (đồng bộ với script ctec_theme hiện có).
+ *    Tương phản đã kiểm tra (WCAG):
+ *      Light: chữ/nền 15.8:1 · nhấn/nền 8.2:1 · chữ trắng trên nhấn 8.7:1
+ *      Dark : chữ/nền 17.5:1 · nhấn/nền 6.8:1 · chữ tối trên nhấn 6.8:1
  *
  * Chỉ KHAI BÁO biến, không có selector nào tác động trực tiếp lên giao diện.
  * Tên biến mới (--space-*, --color-*) không trùng với --ctec-* / --page-bg
- * trong ctec-core.css nên bố cục hiện tại giữ nguyên.
+ * trong ctec-core.css; ctec-core.css trỏ các biến cũ về các biến này.
  * ========================================================================== */
 
 :root {
@@ -23,26 +28,33 @@
   --space-8: 32px;
 
   /* ---- 60% · Nền ---- */
-  --color-bg: #FAF9F6;          /* nền giấy ấm */
+  --color-bg: #FAF8EE;          /* Warm Ivory — nền giấy kem ấm */
 
   /* ---- 30% · Thẻ, chữ, viền ---- */
   --color-surface: #FFFFFF;     /* nền thẻ */
-  --color-text: #111827;        /* chữ chính */
-  --color-border: #E5E7EB;      /* viền mảnh */
+  --color-text: #1E1D1A;        /* Charcoal Ink — chữ chính */
+  --color-border: #DDD6C5;      /* viền mảnh, ngả kem */
 
-  /* ---- 10% · Màu nhấn CTEC (indigo) ---- */
-  --color-accent: #4F46E5;
-  --color-accent-soft: rgba(79, 70, 229, 0.12);  /* nền nhạt cho chip, hover, focus ring */
-  --color-on-accent: #FFFFFF;                    /* chữ/icon đặt trên nền màu nhấn */
+  /* ---- 10% · Màu nhấn CTEC (Iris Plum) ---- */
+  --color-accent: #5B3E7A;
+  --color-accent-soft: #EDE6F5;  /* Soft Lavender — nền nhạt cho chip, hover, focus ring */
+  --color-on-accent: #FFFFFF;    /* chữ/icon đặt trên nền màu nhấn */
+
+  /* ---- Màu phụ (dùng tiết chế) ---- */
+  --color-olive: #6E7812;
+  --color-gold: #F6CC3B;
 }
 
 html.dark {
-  --color-bg: #111827;
-  --color-surface: #1F2937;
-  --color-text: #F9FAFB;
-  --color-border: #374151;
+  --color-bg: #141218;          /* tím than rất tối, dịu mắt */
+  --color-surface: #1E1A26;
+  --color-text: #FAF8EE;
+  --color-border: #2F2A3A;
 
-  --color-accent: #818CF8;      /* cùng tông indigo, sáng hơn để đủ tương phản trên nền tối */
-  --color-accent-soft: rgba(129, 140, 248, 0.18);
-  --color-on-accent: #111827;
+  --color-accent: #A78BFA;      /* tím sáng: 6.8:1 trên nền tối */
+  --color-accent-soft: rgba(167, 139, 250, 0.16);
+  --color-on-accent: #141218;
+
+  --color-olive: #A8B33A;       /* olive sáng hơn để đạt ≥ 4.5:1 trên nền tối */
+  --color-gold: #F6CC3B;
 }
