@@ -128,3 +128,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rd-device, .rd-knob-cap, .rd-needle, }
+
+/* ---- Điện thoại < 640px: mỗi nút kênh tối thiểu 44×44px ----
+ * Cho các kênh xuống dòng thay vì ép tất cả vào một hàng (15 kênh = ~26px/nút). */
+@media (max-width: 639.98px) {
+  html .rd-stations { grid-template-columns: repeat(auto-fit, minmax(max(44px, 23%), 1fr)); row-gap: .25rem; }
+  html .rd-stations.is-dense { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+  html .rd-station { min-height: 44px; min-width: 44px; justify-content: center; }
+}
