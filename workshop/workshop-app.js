@@ -2,8 +2,9 @@
  * CTEC Workshop — trang danh sách booth
  * ----------------------------------------------------------------------------
  * CÁCH MỞ MỘT BOOTH: điền đường dẫn vào trường `url` của booth tương ứng trong BOOTHS
- * (ví dụ url: './booth-01/index.html' hoặc một link ngoài https://...). Booth có `url`
- * sẽ thành thẻ bấm được; booth để trống là thẻ "đang cập nhật liên kết".
+ * (ví dụ url: './booth-01/index.html' hoặc một link ngoài https://...). Chỉ booth có `url`
+ * được vẽ thành thẻ trong lưới; booth để trống KHÔNG hiện thẻ, chỉ được tính vào badge
+ * "N booth đang chuẩn bị" ở đầu trang.
  * Muốn đặt tên/mô tả riêng cho booth, thêm title / desc dạng { vi: '...', en: '...' }.
  * Muốn thêm booth mới: thêm một dòng vào BOOTHS (color: indigo|emerald|amber|sky|violet|slate).
  * ========================================================================== */
@@ -27,14 +28,11 @@
       heroTitle: 'Workshop CLB Tiếng Anh THPT Châu Thành',
       heroDesc: 'Không gian dành cho các buổi workshop của CTEC. Chọn một booth bên dưới để bắt đầu — các booth còn lại sẽ lần lượt mở.',
       dirTitle: 'Danh sách booth',
-      status: 'Đã mở {open}/{total} booth',
+      status: '{soon} booth đang chuẩn bị',
       boothName: 'Booth {n}',
-      boothDesc: 'Vị trí dành cho hoạt động và trò chơi của booth {n}. Nội dung chi tiết sẽ được cập nhật khi booth sẵn sàng.',
-      badgeSoon: 'Sắp mở',
+      boothDesc: 'Hoạt động và trò chơi của booth {n}.',
       badgeOpen: 'Đang mở',
-      actionSoon: 'Đang cập nhật liên kết',
       actionOpen: 'Vào booth',
-      boothAria: 'Booth {n} chưa mở liên kết',
       fbBannerTitle: 'Kết nối với Chau Thanh English Club trên Facebook',
       fbBannerDesc: 'Theo dõi thông báo, sự kiện và cập nhật mới nhất trên fanpage chính thức.',
       fbBannerBtn: 'Ghé thăm Facebook CTEC',
@@ -47,14 +45,12 @@
       heroTitle: 'Chau Thanh High School English Club Workshop',
       heroDesc: 'A space for CTEC workshops. Pick a booth below to begin — the rest will open one by one.',
       dirTitle: 'Booth directory',
-      status: '{open}/{total} booths open',
+      status: '{soon} booths in preparation',
+      statusOne: '1 booth in preparation',
       boothName: 'Booth {n}',
-      boothDesc: 'Reserved for the activities and games of booth {n}. Details will be added when the booth is ready.',
-      badgeSoon: 'Coming soon',
+      boothDesc: 'Activities and games of booth {n}.',
       badgeOpen: 'Open',
-      actionSoon: 'Link pending',
       actionOpen: 'Enter booth',
-      boothAria: 'Booth {n} link is not open yet',
       fbBannerTitle: 'Connect with Chau Thanh English Club on Facebook',
       fbBannerDesc: 'Follow announcements, events, and updates on our official fanpage.',
       fbBannerBtn: 'Visit CTEC Facebook',
@@ -74,45 +70,61 @@
     return value || fallback;
   }
 
+  // Lưới 2 thẻ: căn giữa, cân đối (chỉ áp dụng khi ít hơn 3 booth đang mở; từ 3 trở lên dùng lưới gốc)
+  function injectGridStyle() {
+    if ($('boothGridStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'boothGridStyle';
+    st.textContent =
+      '#boothGrid.is-centered{display:flex;flex-wrap:wrap;justify-content:center}' +
+      '#boothGrid.is-centered>.ctec-module-card{flex:1 1 18rem;max-width:30rem}';
+    document.head.appendChild(st);
+  }
+
   function renderBooths() {
     const t = I18N[lang] || I18N.vi;
     const grid = $('boothGrid');
     if (!grid) return;
 
-    let open = 0;
-    grid.innerHTML = BOOTHS.map((b) => {
-      const n = pad(b.id);
-      const isOpen = !!String(b.url || '').trim();
-      if (isOpen) open++;
+    // Chỉ vẽ booth đã có url; booth chưa có url chỉ được đếm vào badge "đang chuẩn bị"
+    const hasUrl = (b) => !!String(b.url || '').trim();
+    const openBooths = BOOTHS.filter(hasUrl);
+    const soon = BOOTHS.length - openBooths.length;
 
+    grid.classList.toggle('is-centered', openBooths.length < 3);
+    grid.innerHTML = openBooths.map((b) => {
+      const n = pad(b.id);
       const title = pick(b.title, fill(t.boothName, { n }));
       const desc = pick(b.desc, fill(t.boothDesc, { n }));
       const color = `is-${esc(b.color || 'slate')}`;
       const icon = esc(b.icon || 'fa-plus');
-      const external = /^https?:\/\//i.test(b.url || '');
+      const external = /^https?:\/\//i.test(b.url);
 
-      const inner = `
+      return `<a href="${esc(b.url)}" class="ctec-module-card ${color}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
         <i class="ctec-module-mark fa-solid ${icon}" aria-hidden="true"></i>
         <div class="ctec-module-top">
           <span class="ctec-module-icon"><i class="fa-solid ${icon}"></i></span>
-          <span class="ctec-module-pill">${esc(isOpen ? t.badgeOpen : t.badgeSoon)}</span>
+          <span class="ctec-module-pill">${esc(t.badgeOpen)}</span>
         </div>
         <div class="ctec-module-body">
           <h3 class="ctec-module-title">${esc(title)}</h3>
           <p class="ctec-module-desc">${esc(desc)}</p>
         </div>
         <div class="ctec-module-action">
-          <span>${esc(isOpen ? t.actionOpen : t.actionSoon)}</span>
+          <span>${esc(t.actionOpen)}</span>
           <span class="ctec-module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-        </div>`;
-
-      return isOpen
-        ? `<a href="${esc(b.url)}" class="ctec-module-card ${color}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`
-        : `<a href="#booths" data-pending class="ctec-module-card is-soon ${color}" role="link" aria-disabled="true" aria-label="${esc(fill(t.boothAria, { n }))}">${inner}</a>`;
+        </div>
+      </a>`;
     }).join('');
 
+    // Badge gọn: số booth đang chuẩn bị (ẩn khi không còn booth nào chờ)
     const status = $('boothStatus');
-    if (status) status.textContent = fill(t.status, { open, total: BOOTHS.length });
+    if (status) {
+      const label = soon === 1 && t.statusOne ? t.statusOne : fill(t.status, { soon });
+      status.textContent = label;
+      const wrap = status.closest('p');
+      if (wrap) wrap.hidden = soon === 0;
+    }
   }
 
   function applyLanguage(nextLang) {
@@ -132,10 +144,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    // Thẻ booth chưa có liên kết: không cuộn/nhảy trang khi bấm
-    $('boothGrid')?.addEventListener('click', (e) => {
-      if (e.target.closest('[data-pending]')) e.preventDefault();
-    });
+    injectGridStyle();
     window.addEventListener('ctec:langchange', (e) => applyLanguage(e.detail.lang));
     applyLanguage(CTEC.getSavedLang());
   });
