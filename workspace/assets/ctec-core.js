@@ -231,8 +231,33 @@ window.CTEC = (() => {
     });
   }
 
+  /* ================= NHÃN ĐIỀU HƯỚNG (Trang chủ › Workspace / Workshop) ================= */
+  const NAV_LABELS = {
+    home: { vi: 'Trang chủ', en: 'Home', titleVi: 'Quay lại trang chủ', titleEn: 'Back to home' },
+    workspace: { vi: 'Workspace', en: 'Workspace', titleVi: 'Về Workspace', titleEn: 'Back to Workspace' },
+    workshop: { vi: 'Workshop', en: 'Workshop', titleVi: 'Về Workshop', titleEn: 'Back to Workshop' }
+  };
+
+  function syncNavLabels(lang) {
+    const isEn = lang === 'en';
+    document.querySelectorAll('[data-ctec-nav]').forEach((el) => {
+      const item = NAV_LABELS[el.getAttribute('data-ctec-nav')];
+      if (!item) return;
+      const label = el.querySelector('.ctec-home-label') || el;
+      label.textContent = isEn ? item.en : item.vi;
+      const title = isEn ? item.titleEn : item.titleVi;
+      el.title = title;
+      el.setAttribute('aria-label', title);
+    });
+  }
+
+  window.addEventListener('ctec:langchange', (e) => {
+    syncNavLabels((e && e.detail && e.detail.lang) || getSavedLang());
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     syncLangButtons(getSavedLang());
+    syncNavLabels(getSavedLang());
     syncThemeButtons(getSavedTheme());
     initBrandTabInteraction();
     initBackButtons();
@@ -1049,6 +1074,154 @@ window.CTEC = (() => {
   const getDeptLabelsMap = (lang = getSavedLang(), short = false) =>
     Object.fromEntries(DEPARTMENTS.map((d) => [d.value, getDeptLabel(d.value, lang, short)]));
 
+  /* ------------------------------------------------------------------
+   * Tìm kiếm không phân biệt dấu / hoa-thường / khoảng trắng thừa
+   *   searchKey("  Nguyễn   VĂN  Đạt ") → "nguyen van dat"
+   *   matchesSearch(searchKey(tên), "dat nguyen") → true (mỗi từ khóa phải xuất hiện, không cần đúng thứ tự)
+   * ---------------------------------------------------------------- */
+  const searchKey = (str) =>
+    normText(String(str ?? '').replace(/[\u00A0\u200B-\u200D\u2060\uFEFF]/g, ' '));
+
+  const matchesSearch = (hayKey, rawQuery) => {
+    const q = searchKey(rawQuery);
+    if (!q) return true;
+    for (const tok of q.split(' ')) if (!hayKey.includes(tok)) return false;
+    return true;
+  };
+
+  /* ------------------------------------------------------------------
+   * Trạng thái thành viên: luôn có MÀU + ICON + CHỮ (không chỉ dựa vào màu)
+   * ---------------------------------------------------------------- */
+  const MEMBER_STATUS_META = {
+    official: { icon: 'fa-circle-check', vi: 'Chính thức', en: 'Official' },
+    probationary: { icon: 'fa-hourglass-half', vi: 'Thử việc', en: 'Probationary' },
+    inactive: { icon: 'fa-circle-pause', vi: 'Tạm nghỉ', en: 'Inactive' },
+    other: { icon: 'fa-circle-question', vi: '', en: '' }
+  };
+
+  const memberStatusKey = (raw) => {
+    const n = normText(raw);
+    if (!n) return 'official';
+    if (n.includes('official') || n.includes('chinh thuc')) return 'official';
+    if (n.includes('probation') || n.includes('thu viec')) return 'probationary';
+    if (n.includes('inactive') || n.includes('tam nghi') || n === 'nghi') return 'inactive';
+    return 'other';
+  };
+
+  const renderStatusIcon = (key) => {
+    const m = MEMBER_STATUS_META[key] || MEMBER_STATUS_META.other;
+    return `<span class="ctec-status-ico ctec-status--${key}" aria-hidden="true"><i class="fa-solid ${m.icon}"></i></span>`;
+  };
+
+  const renderStatusPill = (raw, label) => {
+    const key = memberStatusKey(raw);
+    const m = MEMBER_STATUS_META[key];
+    const text = label || m[getSavedLang()] || String(raw ?? '');
+    return `<span class="ctec-status ctec-label ctec-status--${key}"><i class="fa-solid ${m.icon}" aria-hidden="true"></i><span>${escapeHtml(text)}</span></span>`;
+  };
+
+  /* ------------------------------------------------------------------
+   * Hộp thoại xác nhận dùng chung (thay window.confirm / window.prompt)
+   *   const ok = await CTEC.confirmDialog({
+   *     title, message, confirmLabel, cancelLabel,
+   *     tone: 'danger' | 'primary',     // danger = đỏ cảnh báo, nút Hủy được focus sẵn
+   *     requireText: 'RESET'            // (tuỳ chọn) bắt gõ đúng từ này mới bật nút xác nhận
+   *   });
+   * ---------------------------------------------------------------- */
+  let activeConfirm = null;
+
+  function confirmDialog(opts = {}) {
+    if (activeConfirm) activeConfirm(false);
+
+    const vi = getSavedLang() !== 'en';
+    const tone = opts.tone === 'primary' ? 'primary' : 'danger';
+    const title = opts.title || (vi ? 'Xác nhận thao tác' : 'Confirm action');
+    const confirmLabel = opts.confirmLabel || (tone === 'danger' ? (vi ? 'Xóa' : 'Delete') : (vi ? 'Đồng ý' : 'OK'));
+    const cancelLabel = opts.cancelLabel || (vi ? 'Hủy' : 'Cancel');
+    const requireText = String(opts.requireText || '');
+    const uid = 'ctecCfm' + Math.random().toString(36).slice(2, 8);
+    const prevFocus = document.activeElement;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ctec-confirm-backdrop';
+    wrap.innerHTML = `
+      <div class="ctec-confirm ctec-confirm--${tone}" role="alertdialog" aria-modal="true"
+           aria-labelledby="${uid}t" aria-describedby="${uid}m">
+        <div class="ctec-confirm-head">
+          <span class="ctec-confirm-icon" aria-hidden="true"><i class="fa-solid ${tone === 'danger' ? 'fa-triangle-exclamation' : 'fa-circle-question'}"></i></span>
+          <h3 id="${uid}t" class="ctec-confirm-title"></h3>
+        </div>
+        <p id="${uid}m" class="ctec-confirm-msg"></p>
+        ${requireText ? `<label class="ctec-confirm-field"><span class="ctec-confirm-hint"></span>
+          <input type="text" autocomplete="off" spellcheck="false" class="ctec-confirm-input"></label>` : ''}
+        <div class="ctec-confirm-actions">
+          <button type="button" class="ctec-btn-cancel" data-cancel></button>
+          <button type="button" class="${tone === 'danger' ? 'ctec-btn-danger' : 'ctec-btn-primary'}" data-ok>
+            ${tone === 'danger' ? '<i class="fa-solid fa-trash-can" aria-hidden="true"></i>' : ''}<span></span>
+          </button>
+        </div>
+      </div>`;
+
+    wrap.querySelector('.ctec-confirm-title').textContent = title;
+    wrap.querySelector('.ctec-confirm-msg').textContent = opts.message || '';
+    wrap.querySelector('[data-cancel]').textContent = cancelLabel;
+    wrap.querySelector('[data-ok] span').textContent = confirmLabel;
+
+    const okBtn = wrap.querySelector('[data-ok]');
+    const cancelBtn = wrap.querySelector('[data-cancel]');
+    const input = wrap.querySelector('.ctec-confirm-input');
+
+    if (input) {
+      wrap.querySelector('.ctec-confirm-hint').textContent =
+        (vi ? 'Gõ ' : 'Type ') + requireText + (vi ? ' để xác nhận:' : ' to confirm:');
+      okBtn.disabled = true;
+      input.addEventListener('input', () => {
+        okBtn.disabled = input.value.trim().toUpperCase() !== requireText.toUpperCase();
+      });
+    }
+
+    return new Promise((resolve) => {
+      const finish = (result) => {
+        if (activeConfirm !== finish) return;
+        activeConfirm = null;
+        document.removeEventListener('keydown', onKey, true);
+        wrap.remove();
+        document.documentElement.classList.remove('ctec-modal-open');
+        if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true });
+        resolve(result);
+      };
+
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(false);
+        } else if (e.key === 'Enter' && input && document.activeElement === input && !okBtn.disabled) {
+          e.preventDefault();
+          finish(true);
+        } else if (e.key === 'Tab') {
+          const items = [...wrap.querySelectorAll('input, button')].filter((el) => !el.disabled);
+          if (!items.length) return;
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      };
+
+      activeConfirm = finish;
+      okBtn.addEventListener('click', () => { if (!okBtn.disabled) finish(true); });
+      cancelBtn.addEventListener('click', () => finish(false));
+      wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) finish(false); });
+      document.addEventListener('keydown', onKey, true);
+
+      document.documentElement.classList.add('ctec-modal-open');
+      document.body.appendChild(wrap);
+      // Thao tác nguy hiểm: focus vào "Hủy" (hoặc ô gõ xác nhận) để Enter lỡ tay không xóa dữ liệu
+      (input || (tone === 'danger' ? cancelBtn : okBtn)).focus({ preventScroll: true });
+    });
+  }
+
   return {
     API_BASE_URL,
     DEPARTMENTS,
@@ -1068,6 +1241,12 @@ window.CTEC = (() => {
     toggleTheme,
     escapeHtml,
     normText,
+    searchKey,
+    matchesSearch,
+    memberStatusKey,
+    renderStatusIcon,
+    renderStatusPill,
+    confirmDialog,
     canonDept,
     normalizeDeptKey,
     normalizeMemberName,
