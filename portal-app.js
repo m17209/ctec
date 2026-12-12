@@ -26,17 +26,14 @@ document.addEventListener('DOMContentLoaded', () => {
       wkBadgeSoon: 'Sắp ra mắt',
       wkBadgeReady: 'Mới',
       wkTitle: 'Workshop',
-      wkDesc: 'Không gian dành cho các buổi workshop của CLB. Nội dung chi tiết sẽ được cập nhật khi trang ra mắt.',
-      wkBuilding: 'Đang xây dựng',
+      wkDesc: 'Cùng CTEC vui chơi và sáng tạo: gửi một điều ước lên Cây Điều Ước 3D hoặc vặn tần số CTEC Radio để tìm giai điệu hợp tâm trạng bạn. Vào khám phá ngay nhé!',
+      wkChip1: 'Cây Điều Ước 3D',
+      wkChip2: 'CTEC Radio',
       wkActionSoon: 'Sắp ra mắt',
       wkActionReady: 'Vào Workshop',
       soonToast: 'Workshop sắp ra mắt — trang này đang được xây dựng.',
       hintMove: 'để chọn',
       hintOpen: 'để vào',
-      greetMorning: 'Chào buổi sáng',
-      greetNoon: 'Chào buổi trưa',
-      greetAfternoon: 'Chào buổi chiều',
-      greetEvening: 'Chào buổi tối',
       footerText: 'Cổng thông tin chính thức CTEC | Thực hiện bởi Nhat Minh'
     },
     en: {
@@ -58,17 +55,14 @@ document.addEventListener('DOMContentLoaded', () => {
       wkBadgeSoon: 'Coming soon',
       wkBadgeReady: 'New',
       wkTitle: 'Workshop',
-      wkDesc: 'A space for the club’s workshops. Details will be added when the page launches.',
-      wkBuilding: 'Under construction',
+      wkDesc: 'Come play and create with CTEC: send a wish to the 3D Wish Tree or tune in to CTEC Radio to find a song that fits your mood. Jump in and explore!',
+      wkChip1: '3D Wish Tree',
+      wkChip2: 'CTEC Radio',
       wkActionSoon: 'Coming soon',
       wkActionReady: 'Enter Workshop',
       soonToast: 'Workshop is coming soon — this page is under construction.',
       hintMove: 'to choose',
       hintOpen: 'to enter',
-      greetMorning: 'Good morning',
-      greetNoon: 'Good midday',
-      greetAfternoon: 'Good afternoon',
-      greetEvening: 'Good evening',
       footerText: 'Official CTEC Information Portal | Crafted by Nhat Minh'
     }
   };
@@ -94,17 +88,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function applyGreeting(t) {
-    const h = new Date().getHours();
-    let text = t.greetEvening;
-    let icon = 'fa-moon';
-    if (h >= 5 && h < 11) { text = t.greetMorning; icon = 'fa-sun'; }
-    else if (h >= 11 && h < 13) { text = t.greetNoon; icon = 'fa-sun'; }
-    else if (h >= 13 && h < 18) { text = t.greetAfternoon; icon = 'fa-cloud-sun'; }
-    $('portalGreeting').textContent = text;
-    $('portalGreetingIcon').className = 'fa-solid ' + icon;
-  }
-
   function applyLanguage(nextLang) {
     lang = nextLang === 'en' ? 'en' : 'vi';
     const t = getText();
@@ -122,24 +105,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (v !== undefined) el.setAttribute('aria-label', v);
     });
     toastText.textContent = t.soonToast;
-    // CTEC-branded eyebrow handled via data-i18n
   }
 
   /* ================= TRẠNG THÁI THẺ WORKSHOP ================= */
   function initWorkshopCard() {
-    const building = $('portalBuilding');
     if (WORKSHOP_READY) {
       workshopCard.setAttribute('href', WORKSHOP_URL);
       workshopCard.removeAttribute('role');
       workshopCard.removeAttribute('aria-disabled');
       workshopCard.removeAttribute('tabindex');
-      building.hidden = true;
     } else {
       workshopCard.removeAttribute('href');
       workshopCard.setAttribute('role', 'link');
       workshopCard.setAttribute('aria-disabled', 'true');
       workshopCard.tabIndex = 0;
-      building.hidden = false;
     }
   }
 
