@@ -92,6 +92,7 @@ html.dark {
 .portal-eyebrow i { color: #f59e0b; }
 .portal-title {
   margin: 0 0 0.6rem;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
   font-size: clamp(1.9rem, 5vw, 3rem);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -129,9 +130,7 @@ html.dark {
   padding: 1.75rem;
   border-radius: 24px;
   border: 1px solid var(--color-border);
-  background: var(--portal-card-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(1.1);
-  backdrop-filter: blur(14px) saturate(1.1);
+  background: var(--portal-card-bg-solid);
   color: var(--ctec-text);
   text-decoration: none;
   overflow: hidden;
@@ -155,17 +154,6 @@ html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
 }
 .portal-card:active { transform: scale(0.985); }
 .portal-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
-
-.portal-card-mark {
-  position: absolute;
-  right: -1rem;
-  bottom: -1.4rem;
-  font-size: 9rem;
-  color: var(--color-accent);
-  opacity: 0.07;
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
 
 .portal-card-top,
 .portal-card-body,
@@ -209,7 +197,7 @@ html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
   font: 600 0.72rem var(--font-mono);
 }
 
-.portal-card-title { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; color: var(--ctec-text); }
+.portal-card-title { margin: 0 0 0.5rem; font-family: "Newsreader", Georgia, "Times New Roman", serif; font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; color: var(--ctec-text); }
 .portal-card-desc { margin: 0; max-width: 30rem; font-size: 0.95rem; line-height: 1.55; color: var(--ctec-text-secondary); }
 
 .portal-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
@@ -294,16 +282,16 @@ html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
   gap: 0.55rem;
   padding: 0.65rem 1.25rem;
   border-radius: 14px;
-  background: #1877f2;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
   font-size: 0.88rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 10px 24px -10px rgba(24, 119, 242, 0.7);
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.portal-fb:hover, .portal-fb:focus-visible { background: #166fe5; transform: translateY(-2px); }
+.portal-fb:hover, .portal-fb:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.65); transform: translateY(-2px); }
 .portal-fb:active { transform: scale(0.97); }
 .portal-fb-ext { font-size: 0.7rem; opacity: 0.85; }
 
@@ -345,8 +333,6 @@ html.dark .portal-card { --label-bg: #374151; --label-ink: #d1d5db; }
   .portal-chips li { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
   .portal-building { margin-top: 0.85rem; }
   .portal-card-action { padding: 0.7rem 0.95rem; font-size: 0.9rem; }
-  .portal-card-mark { font-size: 5.5rem; right: -0.75rem; bottom: -1rem; }
-
   .portal-fb { width: 100%; max-width: 22rem; }
   .portal-footer { padding: 1rem; }
 }
