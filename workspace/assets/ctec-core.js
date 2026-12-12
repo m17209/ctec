@@ -1289,3 +1289,22 @@ window.CTECSettings = {
   getTheme: () => window.CTEC.getSavedTheme(),
   setTheme: (theme) => window.CTEC.applyTheme(theme, true)
 };
+
+/* ================= VÙNG CHẠM Ô TÍCH CHỌN (điện thoại < 640px) =================
+ * Ô tích chọn gốc chỉ ~16px. Khi ô bảng chỉ chứa đúng một ô tích chọn, chạm vào bất kỳ
+ * chỗ nào của ô (CSS đã đặt tối thiểu 44×44px) sẽ bật/tắt ô tích chọn đó.
+ */
+(function () {
+  const mq = window.matchMedia ? window.matchMedia('(max-width: 639.98px)') : null;
+  if (!mq) return;
+  document.addEventListener('click', (e) => {
+    if (!mq.matches || e.defaultPrevented) return;
+    const t = e.target;
+    if (!(t instanceof Element) || t.closest('input, button, a, select, textarea, label')) return;
+    const cell = t.closest('td, th');
+    if (!cell) return;
+    const box = cell.querySelector(':scope > input[type="checkbox"]');
+    if (!box || box.disabled || cell.children.length !== 1) return;
+    box.click();
+  });
+})();
