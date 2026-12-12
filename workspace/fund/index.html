@@ -6,7 +6,18 @@
   <title>CTEC Workspace - Fund Management</title>
   <script>
     tailwind = window.tailwind || {};
-    tailwind.config = { darkMode: 'class' };
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
     (function () {
       const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -21,7 +32,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ctec-core.css">
   <style>
     body {
@@ -232,15 +243,24 @@
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
     <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về trang chủ CTEC" aria-label="CTEC Workspace - Fund Management">
-        <span class="ctec-brand-logo">
-          <img src="../assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
-        </span>
-        <span class="ctec-brand-text-wrap">
-          <span class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC Workspace</span>
-          <span class="text-[10px] font-medium text-emerald-300 tracking-wide leading-tight">Fund Management</span>
-        </span>
-      </a>
+      <div class="ctec-header-left">
+        <nav class="ctec-crumbs" aria-label="Breadcrumb">
+          <a href="../../index.html" class="ctec-home-link" data-ctec-nav="home" title="Quay lại trang chủ" aria-label="Quay lại trang chủ">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="ctec-home-label">Trang chủ</span>
+          </a>
+          <span class="ctec-crumb-sep" aria-hidden="true">›</span>
+          <a href="../index.html" class="ctec-crumb" data-ctec-nav="workspace" title="Về Workspace">Workspace</a>
+        </nav>
+        <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về trang chủ CTEC" aria-label="CTEC Workspace - Fund Management">
+          <span class="ctec-brand-logo">
+            <img src="../assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
+          </span>
+          <span class="ctec-brand-text-wrap">
+            <span class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC Workspace</span>
+            <span class="text-[10px] font-medium text-emerald-300 tracking-wide leading-tight">Fund Management</span>
+          </span>
+        </a>
+      </div>
 
       <div class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="reloadBtn" type="button" onclick="refreshAllData()" class="ctec-nav-btn px-2.5 sm:px-3 py-1.5 bg-slate-800/90 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed text-slate-200 hover:text-white text-xs font-semibold rounded-lg border border-slate-700/80 shadow-sm transition flex items-center gap-1.5 cursor-pointer" data-i18n-title="syncTitle">
@@ -314,7 +334,7 @@
                 <i class="fa-solid fa-users"></i>
               </span>
             </div>
-            <div class="font-display text-2xl font-extrabold text-indigo-800 dark:text-white mt-3 leading-none" id="totalCount">0</div>
+            <div class="ctec-num text-2xl font-extrabold text-indigo-800 dark:text-white mt-3 leading-none" id="totalCount">0</div>
           </div>
 
           <div id="statCardPaid" class="flex-1 bg-emerald-50 border border-emerald-200 p-5 rounded-xl flex flex-col justify-between">
@@ -322,7 +342,7 @@
               <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase" data-i18n="statPaidLabel">ĐÃ ĐÓNG</span>
               <span id="selectedPeriodLabel1" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100/80 text-emerald-700 border border-emerald-200/80 shrink-0 leading-tight">CẢ KỲ</span>
             </div>
-            <div class="font-display text-2xl font-extrabold text-emerald-700 dark:text-white mt-3 leading-none" id="cntPaid">0</div>
+            <div class="ctec-num text-2xl font-extrabold text-emerald-700 dark:text-white mt-3 leading-none" id="cntPaid">0</div>
           </div>
         </div>
 
@@ -332,7 +352,7 @@
               <span class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase" data-i18n="statRateLabel">Tỷ lệ hoàn thành</span>
               <span id="selectedPeriodLabel3" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100/80 text-sky-700 border border-sky-200/80 shrink-0 leading-tight">CẢ KỲ</span>
             </div>
-            <div class="font-display text-2xl font-extrabold text-sky-700 dark:text-white mt-3 leading-none" id="completionRate">0%</div>
+            <div class="ctec-num text-2xl font-extrabold text-sky-700 dark:text-white mt-3 leading-none" id="completionRate">0%</div>
           </div>
 
           <div id="statCardUnpaid" class="flex-1 bg-amber-50 border border-amber-200 p-5 rounded-xl flex flex-col justify-between">
@@ -340,7 +360,7 @@
               <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase" data-i18n="statUnpaidLabel">Chưa đóng / Quá hạn</span>
               <span id="selectedPeriodLabel2" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100/80 text-amber-700 border border-amber-200/80 shrink-0 leading-tight">CẢ KỲ</span>
             </div>
-            <div class="font-display text-2xl font-extrabold text-amber-700 dark:text-white mt-3 leading-none" id="cntUnpaid">0</div>
+            <div class="ctec-num text-2xl font-extrabold text-amber-700 dark:text-white mt-3 leading-none" id="cntUnpaid">0</div>
           </div>
         </div>
       </div>
