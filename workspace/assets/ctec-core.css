@@ -1,9 +1,10 @@
 :root {
-  --page-bg: #f8fafc;
-  --surface-bg: #ffffff;
-  --text-primary: #0f172a;
+  /* Đồng bộ với tokens.css (60-30-10). Dark mode tự đổi vì html.dark ghi đè --color-* */
+  --page-bg: var(--color-bg);
+  --surface-bg: var(--color-surface);
+  --text-primary: var(--color-text);
   --text-secondary: #475569;
-  --border-subtle: #e2e8f0;
+  --border-subtle: var(--color-border);
   --hero-gradient-start: #e0f2fe;
   --hero-gradient-mid: #f0f9ff;
   --hero-gradient-end: var(--page-bg);
@@ -12,15 +13,15 @@
   --ctec-tab-bg: #0b1324;
   --ctec-header-bg: linear-gradient(135deg, #0b1324 0%, #111c35 58%, #1e1b4b 100%);
   --ctec-header-text: #ffffff;
-  --ctec-surface: #ffffff;
+  --ctec-surface: var(--color-surface);
   --ctec-surface-muted: #f8fafc;
-  --ctec-border: #e2e8f0;
-  --ctec-text: #0f172a;
+  --ctec-border: var(--color-border);
+  --ctec-text: var(--color-text);
   --ctec-text-muted: #64748b;
   --ctec-text-secondary: #475569;
   --ctec-surface-subtle: #f1f5f9;
-  --ctec-accent: #4f46e5;
-  --ctec-accent-soft: rgba(79, 70, 229, 0.12);
+  --ctec-accent: var(--color-accent);
+  --ctec-accent-soft: var(--color-accent-soft);
   --ctec-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
   --ctec-wheel-mask: linear-gradient(180deg, #f1f5f9 0%, rgba(241, 245, 249, 0) 32%, rgba(241, 245, 249, 0) 68%, #f1f5f9 100%);
 }
@@ -33,39 +34,51 @@
 }
 
 html.dark {
-  --page-bg: #0b1120;
-  --surface-bg: #111827;
-  --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --border-subtle: #1e293b;
   --hero-gradient-start: #0f2942;
   --hero-gradient-mid: #0d192e;
   --hero-gradient-end: var(--page-bg);
   --ctec-tab-bg: #09101f;
   --ctec-header-bg: linear-gradient(135deg, #070d19 0%, #0d162a 60%, #17183b 100%);
   --ctec-header-text: #f8fafc;
-  --ctec-surface: #0f172a;
   --ctec-surface-muted: #1e293b;
-  --ctec-border: #334155;
-  --ctec-text: #f1f5f9;
   --ctec-text-muted: #94a3b8;
   --ctec-text-secondary: #94a3b8;
   --ctec-surface-subtle: #1e293b;
-  --ctec-accent: #818cf8;
-  --ctec-accent-soft: rgba(129, 140, 248, 0.18);
   --ctec-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
   --ctec-wheel-mask: linear-gradient(180deg, #1e293b 0%, rgba(30, 41, 59, 0) 32%, rgba(30, 41, 59, 0) 68%, #1e293b 100%);
 }
 
 html,
 body {
-  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
   background-color: var(--page-bg);
   color: var(--ctec-text);
 }
 
-h1, h2, h3, .ctec-brand-title, .font-display {
-  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
+/* Tailwind CDN (preflight) được chèn SAU file này và đặt lại font/line-height cho html, body
+   → tăng độ ưu tiên để Inter + line-height 1.6 luôn thắng. */
+html body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+/* Serif (Cormorant Garamond) chỉ cho tiêu đề H1/H2; H3, tên thương hiệu, số hiển thị dùng Inter */
+h1, h2 {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+}
+
+h3, .ctec-brand-title, .font-display {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Nút bấm và ô nhập dùng Inter (kế thừa từ body) */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 /* Header & Navigation Bar with Expandable Rounded-Rectangle Brand Tab */
@@ -226,7 +239,7 @@ html.dark tr.group:hover .sticky-name-col {
 html.dark,
 html.dark body {
   background-color: var(--page-bg) !important;
-  color: #e2e8f0;
+  color: var(--ctec-text);
 }
 
 html.dark .bg-white {
@@ -418,8 +431,8 @@ html.dark textarea::placeholder {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  padding: 7px 12px;
+  border-radius: 6px;
   border: 1px solid var(--ctec-border);
   background: var(--ctec-surface-muted);
   font-size: 0.8125rem;
@@ -435,7 +448,7 @@ html.dark textarea::placeholder {
   z-index: 40;
   margin-top: 0.375rem;
   min-width: 14rem;
-  border-radius: 0.75rem;
+  border-radius: 10px;
   background: var(--ctec-surface);
   border: 1px solid var(--ctec-border);
   box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.25);
@@ -490,12 +503,8 @@ html.dark textarea::placeholder {
 }
 
 .wheel-item.active-item {
-  color: #4f46e5;
+  color: var(--color-accent);
   font-weight: 700;
-}
-
-html.dark .wheel-item.active-item {
-  color: #818cf8;
 }
 
 .wheel-footer {
@@ -510,12 +519,12 @@ html.dark .wheel-item.active-item {
 }
 
 .wheel-confirm-btn {
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.5rem;
+  padding: 7px 12px;
+  border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  background: #4f46e5;
-  color: #ffffff;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   cursor: pointer;
 }
 
@@ -601,7 +610,7 @@ html.dark #badgeRosterCount {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 0.5rem;
+  border-radius: 6px;
   border: 1px solid rgba(51, 65, 85, 0.8);
   background: rgba(30, 41, 59, 0.9);
   color: #e2e8f0;
@@ -657,6 +666,10 @@ html.dark #badgeRosterCount {
  * Dùng: <body class="ctec-skin">
  * ================================================================= */
 :root {
+  /* Ảnh nền của skin: đường dẫn tương đối so với file CSS này (workspace/assets/).
+     Trang có thể đổi ảnh bằng class modifier (vd. .ctec-skin--workshop bên dưới). */
+  --ctec-skin-bg: url("./bg-workspace.jpg");
+  --ctec-skin-filter: none;
   --skin-card-bg: rgba(255, 255, 255, 0.92);
   --skin-shade-top: rgba(2, 6, 23, 0.55);
   --skin-shade-bottom: rgba(2, 6, 23, 0.82);
@@ -682,7 +695,16 @@ body.ctec-skin::before {
   background:
     radial-gradient(ellipse at 50% 40%, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.35) 100%),
     linear-gradient(180deg, var(--skin-shade-top) 0%, var(--skin-shade-bottom) 100%),
-    #0b1324 url("./DSC00205-1600.jpg") center 55% / cover no-repeat;
+    #0b1324 var(--ctec-skin-bg) center 55% / cover no-repeat;
+  filter: var(--ctec-skin-filter);
+}
+
+/* Workshop (workshop/index.html, workshop/radio/index.html): ảnh bgworkshop + giảm bão hòa nhẹ,
+   thêm tông ấm dịu để hòa hợp nền kem. Khai báo ngay trong file CSS này để đường dẫn ảnh
+   luôn đúng bất kể trang nằm ở thư mục nào. */
+body.ctec-skin--workshop {
+  --ctec-skin-bg: url("./bg-workshop.jpg");
+  --ctec-skin-filter: saturate(0.82) sepia(0.14) brightness(1.02);
 }
 
 /* Chữ nằm trực tiếp trên ảnh nền */
@@ -737,11 +759,11 @@ body.ctec-skin::before {
 }
 
 .ctec-module-card {
-  --c: #4f46e5;
-  --c-ink: #4f46e5;
-  --c-on: #ffffff;
-  --c-soft: rgba(79, 70, 229, 0.12);
-  --c-shadow: rgba(79, 70, 229, 0.45);
+  --c: var(--color-accent);
+  --c-ink: var(--color-accent);
+  --c-on: var(--color-on-accent);
+  --c-soft: var(--color-accent-soft);
+  --c-shadow: rgba(91, 62, 122, 0.45);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -749,8 +771,8 @@ body.ctec-skin::before {
   gap: 1.25rem;
   min-width: 0;
   padding: 1.5rem;
-  border-radius: 22px;
-  border: 1.5px solid var(--ctec-border);
+  border-radius: 10px;
+  border: 1px solid var(--ctec-border);
   background: var(--skin-card-bg);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
   backdrop-filter: blur(14px) saturate(1.1);
@@ -773,7 +795,7 @@ body.ctec-skin::before {
 .ctec-module-card.is-slate   { --c: #475569; --c-ink: #334155; --c-soft: rgba(100, 116, 139, 0.16); --c-shadow: rgba(71, 85, 105, 0.4); }
 
 html.dark .ctec-module-card { --c-on: #0b1120; }
-html.dark .ctec-module-card.is-indigo { --c: #818cf8; --c-ink: #a5b4fc; --c-soft: rgba(129, 140, 248, 0.18); --c-shadow: rgba(129, 140, 248, 0.5); }
+html.dark .ctec-module-card.is-indigo { --c: var(--color-accent); --c-ink: var(--color-accent); --c-soft: var(--color-accent-soft); --c-shadow: rgba(167, 139, 250, 0.5); }
 html.dark .ctec-module-card.is-emerald { --c: #34d399; --c-ink: #6ee7b7; --c-soft: rgba(52, 211, 153, 0.16); --c-shadow: rgba(52, 211, 153, 0.4); }
 html.dark .ctec-module-card.is-amber { --c: #fbbf24; --c-ink: #fcd34d; --c-soft: rgba(251, 191, 36, 0.16); --c-shadow: rgba(251, 191, 36, 0.4); }
 html.dark .ctec-module-card.is-sky { --c: #38bdf8; --c-ink: #7dd3fc; --c-soft: rgba(56, 189, 248, 0.16); --c-shadow: rgba(56, 189, 248, 0.4); }
@@ -828,7 +850,7 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: 8px;
   font-size: 1.2rem;
   color: var(--c);
   background: var(--c-soft);
@@ -930,8 +952,8 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
   align-items: stretch;
   gap: 1rem;
   padding: 1.25rem;
-  border-radius: 22px;
-  border: 1.5px solid var(--ctec-border);
+  border-radius: 10px;
+  border: 1px solid var(--ctec-border);
   background: var(--skin-card-bg);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
   backdrop-filter: blur(14px) saturate(1.1);
@@ -1069,7 +1091,7 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
   .ctec-module-card {
     padding: 1.15rem;
     gap: 1rem;
-    border-radius: 20px;
+    border-radius: 10px;
   }
 
   .ctec-module-icon {
@@ -1098,7 +1120,7 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
   .ctec-banner {
     padding: 1rem;
     gap: 0.875rem;
-    border-radius: 20px;
+    border-radius: 10px;
   }
 
   /* Bộ chọn dạng bánh xe: mở thành "bảng trượt" ở đáy màn hình.
@@ -1117,7 +1139,7 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
     min-width: 0;
     margin: 0 auto;
     z-index: 70;
-    border-radius: 1rem;
+    border-radius: 10px;
     box-shadow: 0 -10px 36px -8px rgba(2, 6, 23, 0.5), 0 0 0 1px rgba(2, 6, 23, 0.08);
   }
 
@@ -1127,7 +1149,7 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
   }
 
   .wheel-confirm-btn {
-    padding: 0.45rem 1.1rem;
+    padding: 7px 12px;
     font-size: 0.8125rem;
   }
 }
@@ -1293,7 +1315,7 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
     padding: 0.875rem 1rem;
     background: var(--ctec-surface);
     border: 1px solid var(--ctec-border);
-    border-radius: 16px;
+    border-radius: 10px;
     box-shadow: var(--ctec-shadow);
   }
 
