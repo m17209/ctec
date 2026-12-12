@@ -390,3 +390,10 @@ html.dark .wt-owner-pill {
     transition: none;
   }
 }
+
+/* Nhãn / số liệu: JetBrains Mono + tabular-nums */
+.wt-stat-pill,
+.wt-owner-pill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
