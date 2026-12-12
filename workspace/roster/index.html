@@ -6,7 +6,18 @@
   <title>CTEC Workspace - Roster Report</title>
   <script>
     tailwind = window.tailwind || {};
-    tailwind.config = { darkMode: 'class' };
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
     (function () {
       const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -22,21 +33,30 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ctec-core.css">
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
     <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về trang chủ CTEC" aria-label="CTEC Workspace - Roster Report">
-        <span class="ctec-brand-logo">
-          <img src="../assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
-        </span>
-        <span class="ctec-brand-text-wrap">
-          <span class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC Workspace</span>
-          <span class="text-[10px] font-medium text-indigo-300 tracking-wide leading-tight">Roster Report</span>
-        </span>
-      </a>
+      <div class="ctec-header-left">
+        <nav class="ctec-crumbs" aria-label="Breadcrumb">
+          <a href="../../index.html" class="ctec-home-link" data-ctec-nav="home" title="Quay lại trang chủ" aria-label="Quay lại trang chủ">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="ctec-home-label">Trang chủ</span>
+          </a>
+          <span class="ctec-crumb-sep" aria-hidden="true">›</span>
+          <a href="../index.html" class="ctec-crumb" data-ctec-nav="workspace" title="Về Workspace">Workspace</a>
+        </nav>
+        <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về trang chủ CTEC" aria-label="CTEC Workspace - Roster Report">
+          <span class="ctec-brand-logo">
+            <img src="../assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
+          </span>
+          <span class="ctec-brand-text-wrap">
+            <span class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC Workspace</span>
+            <span class="text-[10px] font-medium text-indigo-300 tracking-wide leading-tight">Roster Report</span>
+          </span>
+        </a>
+      </div>
 
       <div class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="reloadBtn" type="button" onclick="loadMembers()" class="ctec-nav-btn px-2.5 sm:px-3 py-1.5 bg-slate-800/90 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed text-slate-200 hover:text-white text-xs font-semibold rounded-lg border border-slate-700/80 shadow-sm transition flex items-center gap-1.5 cursor-pointer" data-i18n-title="syncTitle">
@@ -68,7 +88,7 @@
               <canvas id="deptChart"></canvas>
               <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                 <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="headcountLabel">Số thành viên</span>
-                <span id="totalCount" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">0</span>
+                <span id="totalCount" class="ctec-num text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">0</span>
               </div>
             </div>
           </div>
@@ -76,27 +96,27 @@
           <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
             <button type="button" onclick="setFilter('EXCUTIVE BOARD')" class="text-left p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 hover:shadow-sm transition cursor-pointer">
               <div class="text-xs font-bold text-indigo-700 truncate" data-i18n="deptExecShort">Ban Chủ nhiệm</div>
-              <div id="cntExec" class="font-display text-xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="cntExec" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
             </button>
             <button type="button" onclick="setFilter('DESIGN')" class="text-left p-3.5 rounded-xl bg-red-50 border border-red-200 hover:shadow-sm transition cursor-pointer">
               <div class="text-xs font-bold text-red-700 truncate" data-i18n="deptDesignShort">Ban Thiết kế</div>
-              <div id="cntDesign" class="font-display text-xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="cntDesign" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
             </button>
             <button type="button" onclick="setFilter('CONTENT')" class="text-left p-3.5 rounded-xl bg-amber-50 border border-amber-200 hover:shadow-sm transition cursor-pointer">
               <div class="text-xs font-bold text-amber-700 truncate" data-i18n="deptContentShort">Ban Nội dung</div>
-              <div id="cntContent" class="font-display text-xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="cntContent" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
             </button>
             <button type="button" onclick="setFilter('PUBLIC RELATIONS')" class="text-left p-3.5 rounded-xl bg-sky-50 border border-sky-200 hover:shadow-sm transition cursor-pointer">
               <div class="text-xs font-bold text-sky-700 truncate" data-i18n="deptPrShort">Ban Truyền thông</div>
-              <div id="cntPr" class="font-display text-xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="cntPr" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
             </button>
             <button type="button" onclick="setFilter('EVENT & EXTERNAL RELATIONS')" class="text-left p-3.5 rounded-xl bg-pink-50 border border-pink-200 hover:shadow-sm transition cursor-pointer">
               <div class="text-xs font-bold text-pink-700 truncate" data-i18n="deptEventShort">Ban Đối ngoại</div>
-              <div id="cntEvent" class="font-display text-xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="cntEvent" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
             </button>
             <button type="button" onclick="setFilter('HUMAN RESOURCES')" class="text-left p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:shadow-sm transition cursor-pointer">
               <div class="text-xs font-bold text-emerald-700 truncate" data-i18n="deptHrShort">Ban Nhân sự</div>
-              <div id="cntHr" class="font-display text-xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="cntHr" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
             </button>
           </div>
         </div>
@@ -106,7 +126,7 @@
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
         <div class="relative w-full sm:w-80">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên thành viên..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+          <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên (gõ có dấu hoặc không dấu)..." autocomplete="off" spellcheck="false" enterkeyhint="search" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
         </div>
 
         <div class="flex items-center justify-between sm:justify-end gap-2">
