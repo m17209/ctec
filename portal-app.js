@@ -144,7 +144,6 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ================= TƯƠNG TÁC THẺ ================= */
   function setActive(card) {
     cards.forEach((c) => c.classList.toggle('is-active', c === card));
-    stage.classList.toggle('has-active', !!card);
   }
 
   function isKeyboardFocused(el) {
@@ -191,12 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   cards.forEach((card) => {
     card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setActive(card); });
-    card.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
     card.addEventListener('focus', () => { if (card.matches(':focus-visible')) setActive(card); });
     card.addEventListener('blur', () => { if (!stage.matches(':hover')) setActive(null); });
     card.addEventListener('click', (e) => activate(card, e));
