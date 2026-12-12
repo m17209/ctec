@@ -37,7 +37,6 @@
   border: 1px solid var(--ctec-border);
   border-radius: 16px;
   padding: 1.5rem;
-  box-shadow: var(--ctec-shadow);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
