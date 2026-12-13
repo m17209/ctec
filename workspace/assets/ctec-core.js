@@ -952,6 +952,82 @@ window.CTEC = (() => {
 
   document.addEventListener('click', closeAllWheels);
 
+  /* ================= FILTER CHIPS (thay Wheel Picker chọn ban) =================
+   *   CTEC.createFilterChips({ id, options: [{ value, label }], value, label, onSelect })
+   *   CTEC.setChipValue(id, value)        → đổi chip đang chọn từ bên ngoài (vd. bấm thẻ thống kê)
+   *   CTEC.updateChipOptions(id, options) → đổi nhãn khi đổi ngôn ngữ (giữ nguyên lựa chọn)
+   * Chip là <button aria-pressed>; dãy chip cuộn ngang trên điện thoại (CSS: .ctec-chip-row). */
+  const chipInstances = {};
+
+  function createFilterChips({ id, options, value = 'ALL', label = '', onSelect }) {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    let opts = options.slice();
+    let current = value;
+
+    root.classList.add('ctec-chip-row');
+    root.setAttribute('role', 'group');
+    if (label) root.setAttribute('aria-label', label);
+
+    function paint(centerActive) {
+      let active = null;
+      root.querySelectorAll('[data-chip-value]').forEach((chip) => {
+        const on = chip.getAttribute('data-chip-value') === current;
+        chip.classList.toggle('is-active', on);
+        chip.setAttribute('aria-pressed', String(on));
+        if (on) active = chip;
+      });
+      // Tự cuộn ngang để chip đang chọn nằm giữa (chỉ cuộn trong dãy chip, không cuộn cả trang)
+      if (centerActive && active && root.scrollWidth > root.clientWidth) {
+        const left = active.offsetLeft - (root.clientWidth - active.offsetWidth) / 2;
+        root.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
+    }
+
+    function build() {
+      root.innerHTML = opts
+        .map((o) => `<button type="button" class="ctec-chip" data-chip-value="${escapeHtml(o.value)}" aria-pressed="false">${escapeHtml(o.label)}</button>`)
+        .join('');
+      paint(false);
+    }
+
+    root.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-chip-value]');
+      if (!chip || !root.contains(chip)) return;
+      const next = chip.getAttribute('data-chip-value');
+      if (next === current) return;
+      current = next;
+      paint(true);
+      if (typeof onSelect === 'function') onSelect(next);
+    });
+
+    build();
+
+    chipInstances[id] = {
+      setValue(val) {
+        if (val === current) { paint(true); return; }
+        current = val;
+        paint(true);
+      },
+      updateOptions(nextOptions, nextLabel) {
+        opts = nextOptions.slice();
+        if (typeof nextLabel === 'string' && nextLabel) root.setAttribute('aria-label', nextLabel);
+        const keepScroll = root.scrollLeft;
+        build();
+        root.scrollLeft = keepScroll;
+      }
+    };
+  }
+
+  function setChipValue(id, val) {
+    chipInstances[id]?.setValue(val);
+  }
+
+  function updateChipOptions(id, nextOptions, nextLabel) {
+    chipInstances[id]?.updateOptions(nextOptions, nextLabel);
+  }
+
   /* ================= PARSE CSV & TSV (GOOGLE SHEETS) ================= */
   function parseDelimitedRows(text, delimiter = ',') {
     const src = String(text ?? '').replace(/^\uFEFF/, '');
@@ -1270,6 +1346,9 @@ window.CTEC = (() => {
     closeAllWheels,
     setWheelValue,
     updateWheelOptions,
+    createFilterChips,
+    setChipValue,
+    updateChipOptions,
     parseCsvRows,
     parseSheetPasteText,
     copyTSV,
