@@ -6,19 +6,6 @@
   <title>CTEC Radio - Chau Thanh High School English Club (CTEC)</title>
   <link rel="icon" type="image/png" href="../../workspace/assets/logoctec-192.png?v=2">
   <script>
-    tailwind = window.tailwind || {};
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
-            serif: ['"Cormorant Garamond"', 'Georgia', '"Times New Roman"', 'serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
     (function () {
       const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -29,7 +16,6 @@
       document.documentElement.lang = l ? l[1] : 'vi';
     })();
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://nameless-mud-298a.minhlesynhat.workers.dev" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +25,9 @@
   <link rel="stylesheet" href="../../workspace/assets/ctec-core.css">
   <link rel="stylesheet" href="./radio-app.css">
   <link rel="stylesheet" href="../../workspace/assets/squircle.css" />
+  <!-- Tailwind đã build sẵn (thay cho cdn.tailwindcss.com). Đặt SAU mọi CSS khác để giữ nguyên thứ tự cascade như bản CDN cũ.
+       Khi thêm / đổi class Tailwind: chạy tools/build-ctec-css.sh để build lại. -->
+  <link rel="stylesheet" href="../../workspace/assets/ctec-tw.css">
 </head>
 <body class="ctec-skin ctec-skin--workshop min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
