@@ -80,6 +80,7 @@
       selectAllTitle: 'Chọn tất cả dòng đang hiển thị',
       colNo: 'STT',
       colFullName: 'Họ và tên',
+      colMemberCode: 'Mã thành viên',
       colDeptFull: 'Ban (Department)',
       colRoleFull: 'Chức vụ (Role)',
       colStatus: 'Trạng thái',
@@ -213,6 +214,7 @@
       selectAllTitle: 'Select all visible rows',
       colNo: 'No.',
       colFullName: 'Full name',
+      colMemberCode: 'Member code',
       colDeptFull: 'Department',
       colRoleFull: 'Role',
       colStatus: 'Status',
@@ -808,11 +810,51 @@
   /* ======================================================================
    * 9. TAB 1 — ROSTER
    * ==================================================================== */
+  /* Mã thành viên = <mã ban 2 ký tự> + <chữ cái đầu từng từ trong họ tên>, trùng thì thêm 2, 3, …
+   * PHẢI khớp withMemberCodes() trong worker.js. Tính trên bảng nháp nên đổi tên/ban là thấy ngay. */
+  const DEPT_CODE_PREFIX = {
+    'EXCUTIVE BOARD': 'EB',
+    'DESIGN': 'DE',
+    'PUBLIC RELATIONS': 'PR',
+    'CONTENT': 'CT',
+    'EVENT & EXTERNAL RELATIONS': 'ER',
+    'HUMAN RESOURCES': 'HR'
+  };
+
+  function memberCodeMap() {
+    const used = new Set();
+    const codes = new Map();
+    for (const r of S.roster) {
+      if (!r.name.trim()) continue; // dòng chưa có tên không được lưu nên chưa có mã
+      const initials = CTEC.normText(r.name)
+        .split(' ')
+        .map((w) => (w.match(/[a-z0-9]/) || [''])[0])
+        .join('')
+        .toUpperCase();
+      const base = (DEPT_CODE_PREFIX[r.dept] || '') + initials;
+      let code = base;
+      for (let k = 2; used.has(code); k++) code = base + k;
+      used.add(code);
+      codes.set(r.uid, code);
+    }
+    return codes;
+  }
+
+  // Cập nhật tại chỗ, không vẽ lại bảng (giữ con trỏ khi đang gõ tên)
+  function refreshMemberCodes() {
+    const codes = memberCodeMap();
+    $('rosterEditorBody')?.querySelectorAll('tr[data-uid]').forEach((tr) => {
+      const cell = tr.querySelector('[data-member-code]');
+      if (cell) cell.textContent = codes.get(tr.dataset.uid) || '—';
+    });
+  }
+
   function visibleRoster() {
     const q = CTEC.normText($('rosterSearchInput')?.value || '');
     if (!q) return S.roster;
+    const codes = memberCodeMap();
     return S.roster.filter((r) => {
-      const hay = CTEC.normText(`${r.name} ${CTEC.getDeptLabel(r.dept, 'vi')} ${CTEC.getDeptLabel(r.dept, 'en')}`);
+      const hay = CTEC.normText(`${r.name} ${codes.get(r.uid) || ''} ${CTEC.getDeptLabel(r.dept, 'vi')} ${CTEC.getDeptLabel(r.dept, 'en')}`);
       return hay.includes(q);
     });
   }
@@ -846,6 +888,7 @@
       <td class="sticky-name-col bg-white py-1 px-2 border-r border-slate-100 min-w-[175px] sm:min-w-[210px]">
         <input type="text" data-field="name" value="${esc(r.name)}" class="sheet-cell-input font-semibold" autocomplete="off">
       </td>
+      <td data-member-code class="py-1 px-4 border-r border-slate-100 min-w-[130px] font-mono text-xs font-bold tracking-wider text-slate-600 whitespace-nowrap select-all"></td>
       <td class="py-1 px-2 border-r border-slate-100 min-w-[240px]">
         <select data-field="dept" class="sheet-cell-input">${deptOptionsHtml(r.dept)}</select>${warn}
       </td>
@@ -865,6 +908,7 @@
   }
 
   function updateRosterStats() {
+    refreshMemberCodes();
     const people = S.roster.filter((r) => r.name.trim()).map((r) => ({ name: r.name, deptKey: r.dept }));
     const hs = CTEC.getHeadcountStats(people);
     const pill = $('rosterStatsPill');
@@ -886,7 +930,7 @@
     const vis = visibleRoster();
     if (!vis.length) {
       const msg = S.roster.length ? t('emptySearch') : (S.rosterLoaded ? t('emptyRoster') : t('loading'));
-      body.innerHTML = `<tr class="admin-empty-row"><td colspan="7">${esc(msg)}</td></tr>`;
+      body.innerHTML = `<tr class="admin-empty-row"><td colspan="8">${esc(msg)}</td></tr>`;
     } else {
       const indexOf = new Map(S.roster.map((r, i) => [r.uid, i]));
       body.innerHTML = vis.map((r) => rosterRowHtml(r, indexOf.get(r.uid))).join('');
