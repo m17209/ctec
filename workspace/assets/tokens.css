@@ -1,21 +1,12 @@
 /* ============================================================================
- * CTEC — Design Tokens
+ * CTEC — Design Tokens (Neo-Brutalism · 60-30-10 · Dual-Tone Light/Dark)
  * ----------------------------------------------------------------------------
- * 1) Khoảng cách: lưới 4px (mọi giá trị là bội số của 4).
- * 2) Màu sắc theo quy tắc 60-30-10:
- *      60% — nền trang      (--color-bg)      Warm Ivory
- *      30% — thẻ, chữ, viền (--color-surface, --color-text, --color-border)
- *      10% — màu nhấn CTEC  (--color-accent)  Iris Plum
- *    Màu phụ dùng tiết chế (huy hiệu, trạng thái, điểm nhấn nhỏ):
- *      --color-olive, --color-gold
- * 3) Dark mode theo class `html.dark` (đồng bộ với script ctec_theme hiện có).
- *    Tương phản đã kiểm tra (WCAG):
- *      Light: chữ/nền 15.8:1 · nhấn/nền 8.2:1 · chữ trắng trên nhấn 8.7:1
- *      Dark : chữ/nền 17.5:1 · nhấn/nền 6.8:1 · chữ tối trên nhấn 6.8:1
- *
- * Chỉ KHAI BÁO biến, không có selector nào tác động trực tiếp lên giao diện.
- * Tên biến mới (--space-*, --color-*) không trùng với --ctec-* / --page-bg
- * trong ctec-core.css; ctec-core.css trỏ các biến cũ về các biến này.
+ * 1) Khoảng cách: lưới 4px (bội số của 4).
+ * 2) Màu sắc theo quy tắc 60-30-10 (CTEC Brand Guideline Neo-Brutalism):
+ *      60% — Nền trung tính   (--color-bg, --color-surface, --color-surface-alt)
+ *      30% — Xanh & Vàng      (--color-text, --color-brand-sky, --color-brand-teal, --color-brand-gold)
+ *      10% — Cam điểm nhấn    (--color-accent: #FB8500, CTA & điểm hút mắt)
+ * 3) Dark mode theo class `html.dark` (đồng bộ cookie ctec_theme).
  * ========================================================================== */
 
 :root {
@@ -27,34 +18,78 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  /* ---- 60% · Nền ---- */
-  --color-bg: #FAF8EE;          /* Warm Ivory — nền giấy kem ấm */
+  /* ---- Typography (100% Sans-serif) ---- */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* ---- 30% · Thẻ, chữ, viền ---- */
-  --color-surface: #FFFFFF;     /* nền thẻ */
-  --color-text: #1E1D1A;        /* Charcoal Ink — chữ chính */
-  --color-border: #DDD6C5;      /* viền mảnh, ngả kem */
+  /* ---- 60% · Nền trung tính & Bề mặt (Light Mode) ---- */
+  --color-bg: #FAF9F6;           /* Off-White — nền chính */
+  --color-bg-alt: #F4F2E7;       /* Warm Paper — nền phụ */
+  --color-surface: #FFFFFF;      /* Trắng — bề mặt Card chính */
+  --color-surface-alt: #E2F1F9;  /* Ice Blue — bề mặt Card phụ */
 
-  /* ---- 10% · Màu nhấn CTEC (Iris Plum) ---- */
-  --color-accent: #5B3E7A;
-  --color-accent-soft: #EDE6F5;  /* Soft Lavender — nền nhạt cho chip, hover, focus ring */
-  --color-on-accent: #FFFFFF;    /* chữ/icon đặt trên nền màu nhấn */
+  /* ---- 30% · Xanh – Vàng chủ đạo & Chữ ---- */
+  --color-text: #023047;         /* Prussian Navy — chữ chính */
+  --color-text-muted: #002060;   /* Deep Royal — chữ phụ */
+  --color-brand-sky: #8ECAE6;    /* Sky Cyan — khối nổi bật */
+  --color-brand-teal: #219EBC;   /* Cerulean Teal — nút phụ, liên kết, icon */
+  --color-brand-gold: #FFB703;   /* Amber Gold — thanh tiêu đề, nhãn nổi bật */
+  --color-border: #000000;       /* Viền đen Neo-Brutalism */
 
-  /* ---- Màu phụ (dùng tiết chế) ---- */
+  /* ---- 10% · Cam điểm nhấn (CTA) ---- */
+  --color-accent: #FB8500;       /* Vibrant Orange — CTA chính */
+  --color-accent-hover: #E07600;
+  --color-accent-blue: #0A6CFF;  /* Electric Blue — CTA/link phụ */
+  --color-accent-soft: #F1E3B8;  /* Sand — nền chip/hover nhẹ */
+  --color-on-accent: #000000;    /* Chữ đen trên nền #FB8500 / #FFB703 (WCAG ≥ 7:1) */
+
+  /* ---- Extended Component Palette (Trạng thái & Huy hiệu) ---- */
   --color-olive: #6E7812;
-  --color-gold: #F6CC3B;
+  --color-gold: #FFB703;
+  --badge-mint: #96EABC;         /* Mở đăng ký / Xác nhận */
+  --badge-sand: #F1E3B8;         /* Nổi bật / Cảnh báo nhẹ */
+  --badge-coral: #EEA8AD;        /* Sắp hết hạn / Lỗi */
+  --badge-sky: #A5DFFE;          /* Thông tin / Chuyên mục */
+  --badge-success: #00B050;
+  --badge-warning: #FFC71F;
+  --badge-danger: #EB0015;
+  --badge-ink: #000000;
+
+  /* ---- Neo-Brutalism Structure ---- */
+  --nb-border-w: 2.5px;
+  --nb-border-color: #000000;
+  --nb-shadow-color: #000000;
+  --nb-shadow: 4px 4px 0 var(--nb-shadow-color);
+  --nb-shadow-sm: 2px 2px 0 var(--nb-shadow-color);
+  --nb-radius-sm: 2px;
 }
 
 html.dark {
-  --color-bg: #141218;          /* tím than rất tối, dịu mắt */
-  --color-surface: #1E1A26;
-  --color-text: #FAF8EE;
-  --color-border: #2F2A3A;
+  /* ---- 60% · Nền tối Prussian Navy & Deep Royal ---- */
+  --color-bg: #023047;           /* Prussian Navy — nền chính */
+  --color-bg-alt: #012436;
+  --color-surface: #002060;      /* Deep Royal — bề mặt Card chính */
+  --color-surface-alt: #000000;  /* Đen — khối nhấn */
 
-  --color-accent: #A78BFA;      /* tím sáng: 6.8:1 trên nền tối */
-  --color-accent-soft: rgba(167, 139, 250, 0.16);
-  --color-on-accent: #141218;
+  /* ---- 30% · Chữ sáng & Viền Sky Cyan ---- */
+  --color-text: #FAF9F6;         /* Off-White — chữ chính */
+  --color-text-muted: #8ECAE6;   /* Sky Cyan — chữ phụ */
+  --color-brand-sky: #8ECAE6;
+  --color-brand-teal: #219EBC;
+  --color-brand-gold: #FFB703;
+  --color-border: #8ECAE6;       /* Viền Card nổi bật trên nền tối */
 
-  --color-olive: #A8B33A;       /* olive sáng hơn để đạt ≥ 4.5:1 trên nền tối */
-  --color-gold: #F6CC3B;
+  /* ---- 10% · Cam & Vàng CTA ---- */
+  --color-accent: #FB8500;
+  --color-accent-hover: #FFC71F;
+  --color-accent-blue: #A5DFFE;
+  --color-accent-soft: rgba(142, 202, 230, 0.16);
+  --color-on-accent: #000000;
+
+  /* ---- Neo-Brutalism Dark Mode ---- */
+  --nb-border-color: #8ECAE6;
+  --nb-shadow-color: #FFB703;
+  --nb-shadow: 4px 4px 0 var(--nb-shadow-color);
+  --nb-shadow-sm: 2px 2px 0 var(--nb-shadow-color);
 }
