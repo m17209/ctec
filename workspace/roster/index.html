@@ -25,6 +25,133 @@
   <link rel="stylesheet" href="../assets/ctec-core.css">
   <!-- Tailwind đã build sẵn (thay cho cdn.tailwindcss.com). Đặt SAU mọi CSS khác để giữ nguyên thứ tự cascade như bản CDN cũ.
        Khi thêm / đổi class Tailwind: chạy tools/build-ctec-css.sh để build lại. -->
+  <style>
+    /* ===== Roster Neo-Brutalism & High Contrast ===== */
+    .nb-dept-stat {
+      border: 2px solid #000000 !important;
+      border-radius: 3px !important;
+      box-shadow: 3px 3px 0 #000000 !important;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .nb-dept-stat:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #000000 !important;
+    }
+    .nb-dept-stat:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #000000 !important;
+    }
+    .nb-dept-stat.is-exec { background-color: #B1CAF0 !important; }
+    .nb-dept-stat.is-design { background-color: #EEA8AD !important; }
+    .nb-dept-stat.is-content { background-color: #F1E3B8 !important; }
+    .nb-dept-stat.is-pr { background-color: #A5DFFE !important; }
+    .nb-dept-stat.is-event { background-color: #F8BBD0 !important; }
+    .nb-dept-stat.is-hr { background-color: #96EABC !important; }
+    .nb-dept-stat .nb-dept-label,
+    .nb-dept-stat .nb-dept-count {
+      color: #000000 !important;
+    }
+    html.dark .nb-dept-stat {
+      border-color: #000000 !important;
+      box-shadow: 3px 3px 0 #FFB703 !important;
+    }
+    html.dark .nb-dept-stat:hover {
+      box-shadow: 4px 4px 0 #FFB703 !important;
+    }
+
+    .nb-roster-label { color: #023047 !important; }
+    .nb-roster-muted { color: #002060 !important; }
+    .nb-roster-num { color: #023047 !important; }
+    html.dark .nb-roster-label { color: #FAF9F6 !important; }
+    html.dark .nb-roster-muted { color: #8ECAE6 !important; }
+    html.dark .nb-roster-num { color: #FAF9F6 !important; }
+
+    /* Bảng Roster Neo-Brutalism */
+    .ctec-roster-table thead tr,
+    .ctec-roster-table thead th {
+      background-color: #023047 !important;
+      color: #FAF9F6 !important;
+      border-color: #000000 !important;
+      font-family: var(--font-display, 'Space Grotesk', sans-serif);
+    }
+    .ctec-roster-table thead tr {
+      border-bottom: 2.5px solid #000000 !important;
+    }
+    .ctec-roster-table tbody tr {
+      background-color: #FFFFFF !important;
+      border-bottom: 1.5px solid #023047 !important;
+    }
+    .ctec-roster-table tbody tr:nth-child(even) {
+      background-color: #FAF9F6 !important;
+    }
+    .ctec-roster-table tbody tr:hover,
+    .ctec-roster-table tbody tr:hover td.sticky-name-col {
+      background-color: #E2F1F9 !important;
+    }
+    .ctec-roster-table tbody td {
+      border-color: #023047 !important;
+    }
+    .ctec-roster-table tbody td.sticky-name-col {
+      background-color: #FFFFFF !important;
+      border-right: 2px solid #000000 !important;
+    }
+    .ctec-roster-table tbody tr:nth-child(even) td.sticky-name-col {
+      background-color: #FAF9F6 !important;
+    }
+    .ctec-roster-table td.ctec-rc-no {
+      color: #023047 !important;
+      font-family: var(--font-mono, monospace);
+    }
+    .ctec-roster-table td.ctec-rc-name {
+      color: #023047 !important;
+    }
+
+    html.dark .ctec-roster-table thead tr,
+    html.dark .ctec-roster-table thead th {
+      background-color: #000000 !important;
+      color: #FFB703 !important;
+      border-color: #8ECAE6 !important;
+    }
+    html.dark .ctec-roster-table thead tr {
+      border-bottom: 2.5px solid #8ECAE6 !important;
+    }
+    html.dark .ctec-roster-table tbody tr {
+      background-color: #002060 !important;
+      border-bottom: 1.5px solid #8ECAE6 !important;
+    }
+    html.dark .ctec-roster-table tbody tr:nth-child(even) {
+      background-color: #012436 !important;
+    }
+    html.dark .ctec-roster-table tbody tr:hover,
+    html.dark .ctec-roster-table tbody tr:hover td.sticky-name-col {
+      background-color: #023047 !important;
+    }
+    html.dark .ctec-roster-table tbody td {
+      border-color: rgba(142, 202, 230, 0.35) !important;
+    }
+    html.dark .ctec-roster-table tbody td.sticky-name-col {
+      background-color: #002060 !important;
+      border-right: 2px solid #8ECAE6 !important;
+    }
+    html.dark .ctec-roster-table tbody tr:nth-child(even) td.sticky-name-col {
+      background-color: #012436 !important;
+    }
+    html.dark .ctec-roster-table td.ctec-rc-no {
+      color: #8ECAE6 !important;
+    }
+    html.dark .ctec-roster-table td.ctec-rc-name {
+      color: #FAF9F6 !important;
+    }
+
+    .nb-roster-footer {
+      border-top: 2.5px solid #000000 !important;
+      color: #023047 !important;
+    }
+    html.dark .nb-roster-footer {
+      border-top-color: #8ECAE6 !important;
+      color: #FAF9F6 !important;
+    }
+  </style>
   <link rel="stylesheet" href="../assets/ctec-tw.css">
 </head>
 <body class="min-h-screen flex flex-col">
@@ -65,10 +192,10 @@
   <div class="ctec-page-shell flex-grow">
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-8 pb-8">
       <!-- Thống kê biểu đồ & quân số từng ban -->
-      <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-slate-200 mb-6">
+      <div class="nb-card p-4 sm:p-6 mb-6">
         <div class="flex items-center justify-between gap-2 mb-5">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-            <i class="fa-solid fa-chart-pie text-indigo-600"></i>
+          <h2 class="text-sm font-bold uppercase tracking-wider nb-roster-label flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie" style="color: var(--color-accent);"></i>
             <span data-i18n="chartTitle">Phân bổ nhân sự &amp; Thống kê theo ban</span>
           </h2>
         </div>
@@ -78,50 +205,50 @@
             <div class="relative w-44 h-44 sm:w-48 sm:h-48">
               <canvas id="deptChart"></canvas>
               <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="headcountLabel">Số thành viên</span>
-                <span id="totalCount" class="ctec-num text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">0</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider nb-roster-muted" data-i18n="headcountLabel">Số thành viên</span>
+                <span id="totalCount" class="ctec-num text-2xl sm:text-3xl font-extrabold nb-roster-num leading-tight">0</span>
               </div>
             </div>
           </div>
 
           <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <button type="button" onclick="setFilter('EXCUTIVE BOARD')" class="text-left p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 hover:shadow-sm transition cursor-pointer">
-              <div class="text-xs font-bold text-indigo-700 truncate" data-i18n="deptExecShort">Ban Chủ nhiệm</div>
-              <div id="cntExec" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
+            <button type="button" onclick="setFilter('EXCUTIVE BOARD')" class="nb-dept-stat is-exec text-left p-3.5 cursor-pointer">
+              <div class="nb-dept-label text-xs font-bold truncate" data-i18n="deptExecShort">Ban Chủ nhiệm</div>
+              <div id="cntExec" class="nb-dept-count ctec-num text-xl font-extrabold mt-1">0</div>
             </button>
-            <button type="button" onclick="setFilter('DESIGN')" class="text-left p-3.5 rounded-xl bg-red-50 border border-red-200 hover:shadow-sm transition cursor-pointer">
-              <div class="text-xs font-bold text-red-700 truncate" data-i18n="deptDesignShort">Ban Thiết kế</div>
-              <div id="cntDesign" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
+            <button type="button" onclick="setFilter('DESIGN')" class="nb-dept-stat is-design text-left p-3.5 cursor-pointer">
+              <div class="nb-dept-label text-xs font-bold truncate" data-i18n="deptDesignShort">Ban Thiết kế</div>
+              <div id="cntDesign" class="nb-dept-count ctec-num text-xl font-extrabold mt-1">0</div>
             </button>
-            <button type="button" onclick="setFilter('CONTENT')" class="text-left p-3.5 rounded-xl bg-amber-50 border border-amber-200 hover:shadow-sm transition cursor-pointer">
-              <div class="text-xs font-bold text-amber-700 truncate" data-i18n="deptContentShort">Ban Nội dung</div>
-              <div id="cntContent" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
+            <button type="button" onclick="setFilter('CONTENT')" class="nb-dept-stat is-content text-left p-3.5 cursor-pointer">
+              <div class="nb-dept-label text-xs font-bold truncate" data-i18n="deptContentShort">Ban Nội dung</div>
+              <div id="cntContent" class="nb-dept-count ctec-num text-xl font-extrabold mt-1">0</div>
             </button>
-            <button type="button" onclick="setFilter('PUBLIC RELATIONS')" class="text-left p-3.5 rounded-xl bg-sky-50 border border-sky-200 hover:shadow-sm transition cursor-pointer">
-              <div class="text-xs font-bold text-sky-700 truncate" data-i18n="deptPrShort">Ban Truyền thông</div>
-              <div id="cntPr" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
+            <button type="button" onclick="setFilter('PUBLIC RELATIONS')" class="nb-dept-stat is-pr text-left p-3.5 cursor-pointer">
+              <div class="nb-dept-label text-xs font-bold truncate" data-i18n="deptPrShort">Ban Truyền thông</div>
+              <div id="cntPr" class="nb-dept-count ctec-num text-xl font-extrabold mt-1">0</div>
             </button>
-            <button type="button" onclick="setFilter('EVENT & EXTERNAL RELATIONS')" class="text-left p-3.5 rounded-xl bg-pink-50 border border-pink-200 hover:shadow-sm transition cursor-pointer">
-              <div class="text-xs font-bold text-pink-700 truncate" data-i18n="deptEventShort">Ban Đối ngoại</div>
-              <div id="cntEvent" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
+            <button type="button" onclick="setFilter('EVENT & EXTERNAL RELATIONS')" class="nb-dept-stat is-event text-left p-3.5 cursor-pointer">
+              <div class="nb-dept-label text-xs font-bold truncate" data-i18n="deptEventShort">Ban Đối ngoại</div>
+              <div id="cntEvent" class="nb-dept-count ctec-num text-xl font-extrabold mt-1">0</div>
             </button>
-            <button type="button" onclick="setFilter('HUMAN RESOURCES')" class="text-left p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:shadow-sm transition cursor-pointer">
-              <div class="text-xs font-bold text-emerald-700 truncate" data-i18n="deptHrShort">Ban Nhân sự</div>
-              <div id="cntHr" class="ctec-num text-xl font-extrabold text-slate-900 mt-1">0</div>
+            <button type="button" onclick="setFilter('HUMAN RESOURCES')" class="nb-dept-stat is-hr text-left p-3.5 cursor-pointer">
+              <div class="nb-dept-label text-xs font-bold truncate" data-i18n="deptHrShort">Ban Nhân sự</div>
+              <div id="cntHr" class="nb-dept-count ctec-num text-xl font-extrabold mt-1">0</div>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Thanh tìm kiếm & lọc ban (Filter Chips) -->
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col gap-3">
+      <div class="nb-card p-4 mb-6 flex flex-col gap-3">
         <div class="relative w-full sm:w-80">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên (gõ có dấu hoặc không dấu)..." autocomplete="off" spellcheck="false" enterkeyhint="search" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 nb-roster-muted text-sm"></i>
+          <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên (gõ có dấu hoặc không dấu)..." autocomplete="off" spellcheck="false" enterkeyhint="search" class="nb-input w-full pl-10 pr-4 py-2 text-sm transition">
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <span class="text-xs font-semibold text-slate-500 uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Lọc theo ban:</span></span>
+          <span class="text-xs font-bold nb-roster-muted uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Lọc theo ban:</span></span>
           <div id="deptChips" class="w-full sm:flex-1"></div>
         </div>
       </div>
@@ -133,7 +260,7 @@
       </div>
 
       <!-- Bảng danh sách thành viên -->
-      <div class="ctec-roster-wrap bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="ctec-roster-wrap nb-card overflow-hidden">
         <div class="overflow-x-auto relative">
           <table class="ctec-roster-table w-full text-left border-collapse" role="table">
             <thead role="rowgroup">
@@ -166,8 +293,8 @@
         </div>
       </div>
 
-      <footer class="mt-8 pt-6 border-t border-slate-200 text-center text-xs text-slate-500">
-        <p class="font-medium text-slate-700" data-i18n="footerText">Báo cáo nhân sự chính thức CTEC | Thực hiện bởi Nhat Minh</p>
+      <footer class="nb-roster-footer mt-8 pt-6 text-center text-xs">
+        <p class="font-semibold nb-roster-label" data-i18n="footerText">Báo cáo nhân sự chính thức CTEC | Thực hiện bởi Nhat Minh</p>
       </footer>
     </main>
   </div>
