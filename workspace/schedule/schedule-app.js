@@ -533,7 +533,7 @@
     if (!selectedDate) {
       if (badgeEl) badgeEl.textContent = '--';
       bodyEl.innerHTML =
-        `<p class="text-sm text-slate-400 py-6 text-center">${esc(t('selectDayHint'))}</p>`;
+        `<p class="text-sm font-medium nb-sched-muted py-6 text-center">${esc(t('selectDayHint'))}</p>`;
       return;
     }
 
@@ -543,16 +543,16 @@
     if (!dayEvents.length) {
       bodyEl.innerHTML =
         `<div class="py-5 text-center space-y-1.5">` +
-          `<div class="text-xs font-semibold text-slate-500">${esc(formatDisplayDate(selectedDate))}</div>` +
-          `<p class="text-sm text-slate-400">${esc(t('noEventOnDay'))}</p>` +
+          `<div class="text-xs font-bold nb-sched-muted">${esc(formatDisplayDate(selectedDate))}</div>` +
+          `<p class="text-sm font-medium nb-sched-ink">${esc(t('noEventOnDay'))}</p>` +
         `</div>`;
       return;
     }
 
     const headerHtml =
       `<div class="flex items-center justify-between gap-2 mb-3">` +
-        `<span class="text-xs font-semibold text-slate-500">${esc(formatDisplayDate(selectedDate))}</span>` +
-        `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 shrink-0">` +
+        `<span class="text-xs font-bold nb-sched-muted">${esc(formatDisplayDate(selectedDate))}</span>` +
+        `<span class="nb-pill-gold px-2 py-0.5 text-[11px] font-bold shrink-0">` +
           `${esc(t('eventsOnDayCount', { n: dayEvents.length }))}` +
         `</span>` +
       `</div>`;
@@ -561,9 +561,9 @@
       .map((ev) => {
         const desc = ev.description
           ? `<div class="mt-2 text-xs sm:text-sm ctec-event-card-desc ctec-event-desc-scroll" tabindex="0" role="region" aria-label="${esc(ev.title)}">${esc(ev.description)}</div>`
-          : `<p class="mt-1.5 text-xs italic text-slate-400">${esc(t('noDescription'))}</p>`;
+          : `<p class="mt-1.5 text-xs italic nb-sched-muted">${esc(t('noDescription'))}</p>`;
         return (
-          `<article class="ctec-event-card p-3.5 sm:p-4 rounded-xl min-w-0 overflow-hidden">` +
+          `<article class="ctec-event-card p-3.5 sm:p-4 min-w-0 overflow-hidden">` +
             `<h4 class="text-sm sm:text-base font-bold ctec-event-card-title leading-snug break-words">${esc(ev.title)}</h4>` +
             desc +
           `</article>`
@@ -587,7 +587,7 @@
 
     if (!upcoming.length) {
       listEl.innerHTML =
-        `<p class="text-xs sm:text-sm text-slate-400 py-5 text-center">${esc(t('noUpcoming'))}</p>`;
+        `<p class="text-xs sm:text-sm font-medium nb-sched-muted py-5 text-center">${esc(t('noUpcoming'))}</p>`;
       return;
     }
 
@@ -597,14 +597,14 @@
         const selectedCls = isSelected ? ' is-selected' : '';
         return (
           `<button type="button" data-jump-date="${esc(ev.date)}" ` +
-                  `class="ctec-event-card${selectedCls} w-full text-left p-3 rounded-xl flex items-start justify-between gap-3 cursor-pointer">` +
+                  `class="ctec-event-card${selectedCls} w-full text-left p-3 flex items-start justify-between gap-3 cursor-pointer">` +
             `<div class="min-w-0 flex-1">` +
               `<div class="text-xs sm:text-sm font-bold ctec-event-card-title truncate">${esc(ev.title)}</div>` +
               (ev.description
                 ? `<div class="text-xs ctec-event-card-desc truncate mt-0.5">${esc(ev.description)}</div>`
                 : '') +
             `</div>` +
-            `<span class="ctec-event-date-pill px-2 py-0.5 rounded-md text-[11px] font-mono font-bold shrink-0">` +
+            `<span class="ctec-event-date-pill px-2 py-0.5 text-[11px] font-mono font-bold shrink-0">` +
               `${esc(ev.date)}` +
             `</span>` +
           `</button>`
