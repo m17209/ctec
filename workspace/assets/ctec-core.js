@@ -212,21 +212,7 @@ window.CTEC = (() => {
   // <a data-ctec-back href="..."> : nếu người dùng vừa đi từ một trang CTEC khác sang
   // thì quay lại đúng trang đó; còn mở trực tiếp (không có lịch sử) thì đi theo href dự phòng.
   function initBackButtons() {
-    document.querySelectorAll('[data-ctec-back]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        let sameSite = false;
-        try {
-          sameSite = !!document.referrer && new URL(document.referrer).origin === window.location.origin;
-        } catch (_) {
-          sameSite = false;
-        }
-        if (sameSite && window.history.length > 1) {
-          e.preventDefault();
-          window.history.back();
-        }
-      });
-    });
+    // Luôn đi theo href phân cấp (trang cha trực tiếp của trang hiện tại)
   }
 
   /* ================= NHÃN ĐIỀU HƯỚNG (Trang chủ › Workspace / Workshop) ================= */
@@ -256,7 +242,7 @@ window.CTEC = (() => {
 
   document.addEventListener('DOMContentLoaded', () => {
     initHeaderLeft();
-    initQuickToggles();
+    // Quick toggles removed: theme & lang are adjusted in setting/index.html only.
     syncLangButtons(getSavedLang());
     syncNavLabels(getSavedLang());
     syncThemeButtons(getSavedTheme());
