@@ -9,15 +9,15 @@
 }
 
 .rd-device {
-  --rd-amber: #fbbf24;
-  --rd-sky: #38bdf8;
+  --rd-amber: #FFB703;
+  --rd-sky: #8ECAE6;
   position: relative;
   padding: clamp(1rem, 3vw, 1.6rem);
   border-radius: 1.75rem;
   color: #e2e8f0;
   background:
     linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 22%),
-    linear-gradient(160deg, #1b2740 0%, #0f1a30 55%, #0b1324 100%);
+    linear-gradient(160deg, #002060 0%, #023047 60%, #011c2b 100%);
   border: 1px solid rgba(148, 163, 184, .28);
   box-shadow: 0 30px 60px -28px rgba(2, 6, 23, .85), inset 0 1px 0 rgba(255,255,255,.12);
   animation: rd-rise .6s cubic-bezier(.22,1,.36,1) backwards;
@@ -46,8 +46,8 @@
 .rd-display {
   padding: 1rem 1.1rem;
   border-radius: 1rem;
-  background: linear-gradient(180deg, #07101f, #0a1628);
-  border: 1px solid rgba(56, 189, 248, .22);
+  background: #023047;
+  border: 2px solid #8ECAE6;
   box-shadow: inset 0 2px 14px rgba(0,0,0,.55);
   font-family: var(--font-sans);
 }
