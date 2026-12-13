@@ -1,29 +1,29 @@
 :root {
-  /* Đồng bộ với tokens.css (60-30-10). Dark mode tự đổi vì html.dark ghi đè --color-* */
+  /* Đồng bộ với tokens.css (60-30-10 Neo-Brutalism). Dark mode tự đổi vì html.dark ghi đè --color-* */
   --page-bg: var(--color-bg);
   --surface-bg: var(--color-surface);
   --text-primary: var(--color-text);
-  --text-secondary: #475569;
+  --text-secondary: #002060;
   --border-subtle: var(--color-border);
-  --hero-gradient-start: #e0f2fe;
-  --hero-gradient-mid: #f0f9ff;
+  --hero-gradient-start: #E2F1F9;
+  --hero-gradient-mid: #FAF9F6;
   --hero-gradient-end: var(--page-bg);
-  --ctec-bar-h: 44px;
+  --ctec-bar-h: 46px;
   --ctec-tab-drop: 13px;
-  --ctec-tab-bg: #0b1324;
-  --ctec-header-bg: linear-gradient(135deg, #0b1324 0%, #111c35 58%, #1e1b4b 100%);
-  --ctec-header-text: #ffffff;
+  --ctec-tab-bg: #023047;
+  --ctec-header-bg: #023047;
+  --ctec-header-text: #FAF9F6;
   --ctec-surface: var(--color-surface);
-  --ctec-surface-muted: #f8fafc;
+  --ctec-surface-muted: #F4F2E7;
   --ctec-border: var(--color-border);
   --ctec-text: var(--color-text);
-  --ctec-text-muted: #64748b;
-  --ctec-text-secondary: #475569;
-  --ctec-surface-subtle: #f1f5f9;
+  --ctec-text-muted: #002060;
+  --ctec-text-secondary: #002060;
+  --ctec-surface-subtle: #E2F1F9;
   --ctec-accent: var(--color-accent);
   --ctec-accent-soft: var(--color-accent-soft);
-  --ctec-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
-  --ctec-wheel-mask: linear-gradient(180deg, #f1f5f9 0%, rgba(241, 245, 249, 0) 32%, rgba(241, 245, 249, 0) 68%, #f1f5f9 100%);
+  --ctec-shadow: var(--nb-shadow, 4px 4px 0 #000000);
+  --ctec-wheel-mask: linear-gradient(180deg, #E2F1F9 0%, rgba(226, 241, 249, 0) 32%, rgba(226, 241, 249, 0) 68%, #E2F1F9 100%);
 }
 
 @media (min-width: 640px) {
@@ -34,19 +34,19 @@
 }
 
 html.dark {
-  --text-secondary: #94a3b8;
-  --hero-gradient-start: #0f2942;
-  --hero-gradient-mid: #0d192e;
+  --text-secondary: #8ECAE6;
+  --hero-gradient-start: #002060;
+  --hero-gradient-mid: #023047;
   --hero-gradient-end: var(--page-bg);
-  --ctec-tab-bg: #09101f;
-  --ctec-header-bg: linear-gradient(135deg, #070d19 0%, #0d162a 60%, #17183b 100%);
-  --ctec-header-text: #f8fafc;
-  --ctec-surface-muted: #1e293b;
-  --ctec-text-muted: #94a3b8;
-  --ctec-text-secondary: #94a3b8;
-  --ctec-surface-subtle: #1e293b;
-  --ctec-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-  --ctec-wheel-mask: linear-gradient(180deg, #1e293b 0%, rgba(30, 41, 59, 0) 32%, rgba(30, 41, 59, 0) 68%, #1e293b 100%);
+  --ctec-tab-bg: #000000;
+  --ctec-header-bg: #002060;
+  --ctec-header-text: #FAF9F6;
+  --ctec-surface-muted: #012436;
+  --ctec-text-muted: #8ECAE6;
+  --ctec-text-secondary: #8ECAE6;
+  --ctec-surface-subtle: #012436;
+  --ctec-shadow: var(--nb-shadow, 4px 4px 0 #FFB703);
+  --ctec-wheel-mask: linear-gradient(180deg, #002060 0%, rgba(0, 32, 96, 0) 32%, rgba(0, 32, 96, 0) 68%, #002060 100%);
 }
 
 html,
@@ -64,9 +64,10 @@ html body {
   line-height: 1.6;
 }
 
-/* Serif (Cormorant Garamond) chỉ cho tiêu đề H1/H2; H3, tên thương hiệu, số hiển thị dùng Inter */
-h1, h2 {
-  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+/* 100% Sans-serif theo Brand Guideline: Space Grotesk cho H1/H2/Display; Inter cho nội dung & UI */
+h1, h2, .font-display {
+  font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 700;
 }
 
 h3, .ctec-brand-title, .font-display {
@@ -88,7 +89,7 @@ textarea {
   height: var(--ctec-bar-h);
   background: var(--ctec-header-bg);
   color: var(--ctec-header-text);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 2.5px solid #000000;
   overflow: visible;
 }
 
@@ -145,7 +146,8 @@ textarea {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 6px;
-  background: #FAF8EE;
+  border: 2px solid #000000;
+  background: #FAF9F6;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -232,15 +234,15 @@ html.dark body {
 }
 
 html.dark .bg-white {
-  background-color: #0f172a !important;
+  background-color: #002060 !important;
 }
 
 html.dark .bg-white\/90 {
-  background-color: rgba(15, 23, 42, 0.92) !important;
+  background-color: rgba(0, 32, 96, 0.94) !important;
 }
 
 html.dark .bg-slate-50 {
-  background-color: #1e293b !important;
+  background-color: #012436 !important;
 }
 
 /* Biến thể có độ trong suốt (vd. thẻ kênh Radio dùng bg-slate-50/70) — Tailwind sinh class riêng nên
@@ -307,65 +309,65 @@ html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
   border-color: #1e293b !important;
 }
 
-/* Dark Mode Badges & Status Pills */
+/* Dark Mode Badges & Status Pills — Brand Guideline: Pastel sáng + chữ #000000 */
 html.dark .bg-indigo-50 {
-  background-color: rgba(79, 70, 229, 0.22) !important;
+  background-color: #B1CAF0 !important;
 }
 html.dark .text-indigo-700, html.dark .text-indigo-600, html.dark .text-indigo-900 {
-  color: #a5b4fc !important;
+  color: #000000 !important;
 }
 html.dark .border-indigo-200, html.dark .border-indigo-100 {
-  border-color: rgba(99, 102, 241, 0.38) !important;
+  border-color: #000000 !important;
 }
 
 html.dark .bg-sky-50 {
-  background-color: rgba(2, 132, 199, 0.22) !important;
+  background-color: #A5DFFE !important;
 }
 html.dark .text-sky-700, html.dark .text-sky-600 {
-  color: #7dd3fc !important;
+  color: #000000 !important;
 }
 html.dark .border-sky-200, html.dark .border-sky-100 {
-  border-color: rgba(14, 165, 233, 0.38) !important;
+  border-color: #000000 !important;
 }
 
 html.dark .bg-red-50 {
-  background-color: rgba(220, 38, 38, 0.22) !important;
+  background-color: #EEA8AD !important;
 }
 html.dark .text-red-700, html.dark .text-red-600 {
-  color: #fca5a5 !important;
+  color: #000000 !important;
 }
 html.dark .border-red-200 {
-  border-color: rgba(239, 68, 68, 0.38) !important;
+  border-color: #000000 !important;
 }
 
 html.dark .bg-amber-50 {
-  background-color: rgba(217, 119, 6, 0.22) !important;
+  background-color: #F1E3B8 !important;
 }
 html.dark .text-amber-800, html.dark .text-amber-700, html.dark .text-amber-600, html.dark .text-amber-900 {
-  color: #fcd34d !important;
+  color: #000000 !important;
 }
 html.dark .border-amber-200, html.dark .border-amber-100 {
-  border-color: rgba(245, 158, 11, 0.38) !important;
+  border-color: #000000 !important;
 }
 
 html.dark .bg-emerald-50 {
-  background-color: rgba(5, 150, 105, 0.22) !important;
+  background-color: #96EABC !important;
 }
 html.dark .text-emerald-700, html.dark .text-emerald-600, html.dark .text-emerald-900 {
-  color: #6ee7b7 !important;
+  color: #000000 !important;
 }
 html.dark .border-emerald-200, html.dark .border-emerald-100 {
-  border-color: rgba(16, 185, 129, 0.38) !important;
+  border-color: #000000 !important;
 }
 
 html.dark .bg-pink-50 {
-  background-color: rgba(219, 39, 119, 0.22) !important;
+  background-color: #EEA8AD !important;
 }
 html.dark .text-pink-700 {
-  color: #f9a8d4 !important;
+  color: #000000 !important;
 }
 html.dark .border-pink-200 {
-  border-color: rgba(236, 72, 153, 0.38) !important;
+  border-color: #000000 !important;
 }
 
 html.dark .bg-violet-50 {
@@ -600,13 +602,15 @@ html.dark #badgeRosterCount {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 6px;
-  border: 1px solid rgba(51, 65, 85, 0.8);
-  background: rgba(30, 41, 59, 0.9);
-  color: #e2e8f0;
+  border-radius: 4px;
+  border: 2px solid #000000;
+  background: #FAF9F6;
+  color: #023047;
   font-size: 0.8125rem;
+  font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  box-shadow: 2px 2px 0 #000000;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .ctec-settings-link:hover,
@@ -616,8 +620,10 @@ html.dark #badgeRosterCount {
 .ctec-back-btn:focus-visible,
 .ctec-quick-btn:hover,
 .ctec-quick-btn:focus-visible {
-  background: #334155;
-  color: #fcd34d;
+  background: #FFB703;
+  color: #000000;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #000000;
 }
 
 .ctec-settings-link i {
@@ -744,13 +750,13 @@ html.dark #badgeRosterCount {
      Trang có thể đổi ảnh bằng class modifier (vd. .ctec-skin--workshop bên dưới). */
   --ctec-skin-bg: url("./bg-workspace.jpg");
   --ctec-skin-filter: none;
-  --skin-card-bg: rgba(255, 255, 255, 0.92);
+  --skin-card-bg: #FFFFFF;
   --skin-shade-top: rgba(2, 6, 23, 0.55);
   --skin-shade-bottom: rgba(2, 6, 23, 0.82);
 }
 
 html.dark {
-  --skin-card-bg: rgba(15, 23, 42, 0.84);
+  --skin-card-bg: #002060;
   --skin-shade-top: rgba(2, 6, 23, 0.68);
   --skin-shade-bottom: rgba(2, 6, 23, 0.9);
 }
@@ -862,19 +868,20 @@ body.ctec-skin--workshop {
     box-shadow 0.3s ease;
 }
 
-.ctec-module-card.is-emerald { --c: #059669; --c-ink: #047857; --c-soft: rgba(16, 185, 129, 0.14); --c-shadow: rgba(5, 150, 105, 0.45); }
-.ctec-module-card.is-amber   { --c: #d97706; --c-ink: #b45309; --c-soft: rgba(245, 158, 11, 0.16); --c-shadow: rgba(217, 119, 6, 0.45); }
-.ctec-module-card.is-sky     { --c: #0284c7; --c-ink: #0369a1; --c-soft: rgba(14, 165, 233, 0.14); --c-shadow: rgba(2, 132, 199, 0.45); }
-.ctec-module-card.is-violet  { --c: #7c3aed; --c-ink: #6d28d9; --c-soft: rgba(139, 92, 246, 0.14); --c-shadow: rgba(124, 58, 237, 0.45); }
-.ctec-module-card.is-slate   { --c: #475569; --c-ink: #334155; --c-soft: rgba(100, 116, 139, 0.16); --c-shadow: rgba(71, 85, 105, 0.4); }
+.ctec-module-card.is-emerald { --c: #00B050; --c-ink: #023047; --c-on: #000000; --c-soft: #96EABC; --c-shadow: #000000; }
+.ctec-module-card.is-amber   { --c: #FFB703; --c-ink: #023047; --c-on: #000000; --c-soft: #F1E3B8; --c-shadow: #000000; }
+.ctec-module-card.is-sky     { --c: #219EBC; --c-ink: #023047; --c-on: #000000; --c-soft: #A5DFFE; --c-shadow: #000000; }
+.ctec-module-card.is-violet  { --c: #FB8500; --c-ink: #023047; --c-on: #000000; --c-soft: #F1E3B8; --c-shadow: #000000; }
+.ctec-module-card.is-indigo  { --c: #0A6CFF; --c-ink: #002060; --c-on: #FFFFFF; --c-soft: #B1CAF0; --c-shadow: #000000; }
+.ctec-module-card.is-slate   { --c: #023047; --c-ink: #023047; --c-on: #FAF9F6; --c-soft: #E2F1F9; --c-shadow: #000000; }
 
-html.dark .ctec-module-card { --c-on: #0b1120; }
-html.dark .ctec-module-card.is-indigo { --c: var(--color-accent); --c-ink: var(--color-accent); --c-soft: var(--color-accent-soft); --c-shadow: rgba(167, 139, 250, 0.5); }
-html.dark .ctec-module-card.is-emerald { --c: #34d399; --c-ink: #6ee7b7; --c-soft: rgba(52, 211, 153, 0.16); --c-shadow: rgba(52, 211, 153, 0.4); }
-html.dark .ctec-module-card.is-amber { --c: #fbbf24; --c-ink: #fcd34d; --c-soft: rgba(251, 191, 36, 0.16); --c-shadow: rgba(251, 191, 36, 0.4); }
-html.dark .ctec-module-card.is-sky { --c: #38bdf8; --c-ink: #7dd3fc; --c-soft: rgba(56, 189, 248, 0.16); --c-shadow: rgba(56, 189, 248, 0.4); }
-html.dark .ctec-module-card.is-violet { --c: #a78bfa; --c-ink: #c4b5fd; --c-soft: rgba(167, 139, 250, 0.18); --c-shadow: rgba(167, 139, 250, 0.45); }
-html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft: rgba(148, 163, 184, 0.16); --c-shadow: rgba(148, 163, 184, 0.35); }
+html.dark .ctec-module-card { --c-on: #000000; }
+html.dark .ctec-module-card.is-indigo { --c: #A5DFFE; --c-ink: #8ECAE6; --c-on: #000000; --c-soft: #B1CAF0; --c-shadow: #FFB703; }
+html.dark .ctec-module-card.is-emerald { --c: #96EABC; --c-ink: #96EABC; --c-on: #000000; --c-soft: #96EABC; --c-shadow: #FFB703; }
+html.dark .ctec-module-card.is-amber { --c: #FFB703; --c-ink: #FFB703; --c-on: #000000; --c-soft: #F1E3B8; --c-shadow: #FFB703; }
+html.dark .ctec-module-card.is-sky { --c: #8ECAE6; --c-ink: #8ECAE6; --c-on: #000000; --c-soft: #A5DFFE; --c-shadow: #FFB703; }
+html.dark .ctec-module-card.is-violet { --c: #FB8500; --c-ink: #FFC71F; --c-on: #000000; --c-soft: #F1E3B8; --c-shadow: #FFB703; }
+html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #000000; --c-soft: #E2F1F9; --c-shadow: #FFB703; }
 
 .ctec-module-card:hover,
 .ctec-module-card:focus-visible {
@@ -941,9 +948,10 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
 
 .ctec-module-pill {
   padding: 0.28rem 0.65rem;
-  border-radius: 8px;
+  border-radius: 4px;
+  border: 2px solid #000000;
   background: var(--c-soft);
-  color: var(--c-ink);
+  color: #000000;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1145,11 +1153,11 @@ html.dark .ctec-module-card.is-slate { --c: #94a3b8; --c-ink: #cbd5e1; --c-soft:
 
   /* Máy cũ: bỏ làm mờ nền (backdrop-filter) tốn GPU, bù bằng nền đặc hơn */
   :root {
-    --skin-card-bg: rgba(255, 255, 255, 0.96);
+    --skin-card-bg: #FFFFFF;
   }
 
   html.dark {
-    --skin-card-bg: rgba(15, 23, 42, 0.92);
+    --skin-card-bg: #002060;
   }
 
   .ctec-module-card,
@@ -1695,4 +1703,89 @@ html.dark .ctec-select:hover {
 html.dark .ctec-select option {
   background: #1e293b;
   color: #e2e8f0;
+}
+
+
+/* ===================================================================
+ * NEO-BRUTALISM BRAND OVERRIDES (60-30-10 · Light & Dark)
+ * =================================================================== */
+.ctec-header {
+  box-shadow: 0 3px 0 #000000;
+}
+html.dark .ctec-header {
+  border-bottom-color: #8ECAE6;
+  box-shadow: 0 3px 0 #000000;
+}
+html.dark .ctec-quick-btn,
+html.dark .ctec-back-btn,
+html.dark .ctec-settings-link {
+  border-color: #8ECAE6;
+  background: #023047;
+  color: #FAF9F6;
+  box-shadow: 2px 2px 0 #FFB703;
+}
+html.dark .ctec-quick-btn:hover,
+html.dark .ctec-back-btn:hover,
+html.dark .ctec-settings-link:hover {
+  background: #FFB703;
+  color: #000000;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.ctec-module-card:hover,
+.ctec-module-card:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--nb-shadow-color, #000000);
+}
+.ctec-module-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--nb-shadow-color, #000000);
+}
+
+/* Nút bấm Neo-Brutalism tái sử dụng */
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 4px;
+  border: 2.5px solid #000000;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 #000000;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+.nb-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #000000;
+}
+.nb-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000000;
+}
+.nb-btn-accent {
+  background: #FB8500;
+  color: #000000;
+}
+.nb-btn-gold {
+  background: #FFB703;
+  color: #000000;
+}
+.nb-btn-sky {
+  background: #8ECAE6;
+  color: #023047;
+}
+html.dark .ctec-footer {
+  background: #002060;
+  border-top: 2.5px solid #8ECAE6;
+}
+.ctec-footer {
+  border-top: 2.5px solid #000000;
+}
+.ctec-footer a {
+  color: #219EBC;
+}
+html.dark .ctec-footer a {
+  color: #FFB703;
 }
