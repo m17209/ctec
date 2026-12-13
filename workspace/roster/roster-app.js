@@ -8,8 +8,6 @@ const ROSTER_I18N = {
     quickSearchLabel: "Tìm kiếm nhanh",
     searchPlaceholder: "Tìm theo tên (gõ có dấu hoặc không dấu)...",
     filterDeptLabel: "Lọc theo ban:",
-    wheelHint: "Kéo hoặc cuộn",
-    wheelDone: "Xong",
     chartTitle: "Phân bổ nhân sự & Thống kê theo ban",
     headcountLabel: "Số thành viên",
     memberUnit: "thành viên",
@@ -30,7 +28,7 @@ const ROSTER_I18N = {
     errorDesc: "Vui lòng thử lại sau ít phút hoặc kiểm tra kết nối mạng.",
     noResultsText: "Không có thành viên nào khớp với từ khóa hoặc bộ lọc đã chọn.",
     footerText: "Báo cáo nhân sự chính thức CTEC | Thực hiện bởi Nhat Minh",
-    allDeptsOption: "Tất cả các ban",
+    allChip: "Tất cả",
     deptLabels: CTEC.getDeptLabelsMap("vi"),
     roleLabels: {
       "president": "Chủ tịch",
@@ -54,8 +52,6 @@ const ROSTER_I18N = {
     quickSearchLabel: "Quick Search",
     searchPlaceholder: "Search by name (accents optional)...",
     filterDeptLabel: "Filter by Department:",
-    wheelHint: "Drag or scroll",
-    wheelDone: "Done",
     chartTitle: "Personnel Distribution & Dept Stats",
     headcountLabel: "Headcount",
     memberUnit: "members",
@@ -76,7 +72,7 @@ const ROSTER_I18N = {
     errorDesc: "Please try again in a moment or check your network connection.",
     noResultsText: "No members match your search query or selected filter.",
     footerText: "Official CTEC Personnel Report | Crafted by Nhat Minh",
-    allDeptsOption: "All Departments",
+    allChip: "All",
     deptLabels: CTEC.getDeptLabelsMap("en"),
     roleLabels: {
       "president": "President",
@@ -96,7 +92,7 @@ const ROSTER_I18N = {
 function getRosterDeptOptions(lang) {
   const t = ROSTER_I18N[lang] || ROSTER_I18N.vi;
   return [
-    { value: "ALL", label: t.allDeptsOption },
+    { value: "ALL", label: t.allChip },
     ...CTEC.DEPARTMENTS.map(d => ({
       value: d.value,
       label: t.deptLabels[d.value] || CTEC.getDeptLabel(d.value, lang, false)
@@ -148,7 +144,7 @@ function applyRosterStaticI18n(lang) {
     if (t[key] !== undefined) el.title = t[key];
   });
 
-  CTEC.updateWheelOptions("deptWheelPicker", getRosterDeptOptions(lang), true);
+  CTEC.updateChipOptions("deptChips", getRosterDeptOptions(lang), t.filterDeptLabel);
 }
 
 async function loadMembers() {
@@ -287,7 +283,7 @@ function renderDeptChart(counts) {
 
 function setFilter(dept) {
   currentFilter = dept;
-  CTEC.setWheelValue("deptWheelPicker", dept);
+  CTEC.setChipValue("deptChips", dept);
   renderTable();
 }
 
@@ -336,11 +332,11 @@ function renderTable() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const initLang = CTEC.getSavedLang();
-  CTEC.createWheelPicker({
-    id: "deptWheelPicker",
-    listId: "deptDrumList",
-    labelId: "deptWheelLabel",
+  CTEC.createFilterChips({
+    id: "deptChips",
     options: getRosterDeptOptions(initLang),
+    value: currentFilter,
+    label: (ROSTER_I18N[initLang] || ROSTER_I18N.vi).filterDeptLabel,
     onSelect: val => { currentFilter = val; renderTable(); }
   });
 
