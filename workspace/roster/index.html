@@ -123,31 +123,16 @@
         </div>
       </div>
 
-      <!-- Thanh tìm kiếm & lọc ban -->
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+      <!-- Thanh tìm kiếm & lọc ban (Filter Chips) -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col gap-3">
         <div class="relative w-full sm:w-80">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
           <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên (gõ có dấu hoặc không dấu)..." autocomplete="off" spellcheck="false" enterkeyhint="search" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
         </div>
 
-        <div class="flex items-center justify-between sm:justify-end gap-2">
-          <span class="text-xs font-semibold text-slate-500 uppercase"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Lọc theo ban:</span></span>
-          <div class="wheel-picker-wrap" id="deptWheelPicker">
-            <button type="button" class="wheel-trigger min-w-[165px] sm:min-w-[180px]" onclick="CTEC.toggleWheel('deptWheelPicker', event)">
-              <span id="deptWheelLabel">Tất cả các ban</span>
-              <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
-            </button>
-            <div class="wheel-popover" onclick="event.stopPropagation()">
-              <div class="wheel-drum-viewport">
-                <div class="wheel-center-highlight"></div>
-                <div class="wheel-drum-list" id="deptDrumList"></div>
-              </div>
-              <div class="wheel-footer">
-                <span data-i18n="wheelHint">Kéo hoặc cuộn</span>
-                <button type="button" class="wheel-confirm-btn" onclick="CTEC.closeAllWheels()" data-i18n="wheelDone">Xong</button>
-              </div>
-            </div>
-          </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+          <span class="text-xs font-semibold text-slate-500 uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Lọc theo ban:</span></span>
+          <div id="deptChips" class="w-full sm:flex-1"></div>
         </div>
       </div>
 
