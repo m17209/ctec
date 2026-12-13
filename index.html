@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CTEC — Chọn không gian truy cập</title>
+  <link rel="icon" type="image/svg+xml" href="./workspace/assets/CTEC.svg">
   <meta name="description" content="Cổng vào CTEC: truy cập Workspace hoặc Workshop của CLB Tiếng Anh THPT Châu Thành." />
   <script>
     (function () {
@@ -19,7 +20,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Design tokens: khoảng cách 4px + bảng màu 60-30-10 (chỉ khai báo biến) -->
   <link rel="stylesheet" href="./workspace/assets/tokens.css" />
@@ -37,7 +38,7 @@
     <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <a id="homeLink" href="./index.html" class="ctec-brand-tab" title="Trang chủ CTEC" aria-label="CTEC">
         <span class="ctec-brand-logo">
-          <img src="./workspace/assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
+          <img src="./workspace/assets/CTEC.svg" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
         </span>
         <span class="ctec-brand-text-wrap">
           <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC</span>
@@ -70,7 +71,8 @@
 
       <section id="portalStage" class="portal-stage" role="group" data-i18n-aria="stageAria" aria-label="Chọn không gian truy cập">
         <!-- 1. Workspace -->
-        <a id="cardWorkspace" class="portal-card" data-portal="workspace" href="./workspace/index.html">
+        <a id="cardWorkspace" class="portal-card is-sky" data-portal="workspace" href="./workspace/index.html">
+          <i class="portal-card-mark fa-solid fa-briefcase" aria-hidden="true"></i>
           <span class="portal-card-glow" aria-hidden="true"></span>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-briefcase"></i></span>
@@ -95,7 +97,8 @@
         </a>
 
         <!-- 2. Workshop (href được gắn bằng JS khi WORKSHOP_READY = true trong portal-app.js) -->
-        <a id="cardWorkshop" class="portal-card" data-portal="workshop" role="link" tabindex="0" aria-disabled="true">
+        <a id="cardWorkshop" class="portal-card is-amber" data-portal="workshop" role="link" tabindex="0" aria-disabled="true">
+          <i class="portal-card-mark fa-solid fa-chalkboard-user" aria-hidden="true"></i>
           <span class="portal-card-glow" aria-hidden="true"></span>
           <div class="portal-card-top">
             <span class="portal-card-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
