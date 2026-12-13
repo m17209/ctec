@@ -146,26 +146,41 @@
             </div>
             <p id="tooltipPreview" class="wt-tooltip-body"></p>
           </div>
+
+          <!-- Nút nổi góc dưới phải: bật/tắt tự xoay · đặt lại góc xoay, độ cao, zoom -->
+          <div id="wtViewControls" class="wt-view-controls">
+            <button type="button" id="wtAutoRotateBtn" class="wt-view-btn" aria-pressed="false" aria-label="Tự xoay cây thông" title="Tự xoay: Tắt">
+              <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="wtResetViewBtn" class="wt-view-btn" aria-label="Đặt lại góc nhìn" title="Đặt lại góc nhìn">
+              <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Thanh chỉ dẫn cử chỉ & trạng thái đồng bộ phía dưới khung hình -->
         <div class="wt-stage-footer">
           <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
-            <span class="inline-flex items-center gap-1.5">
+            <span class="wt-hint-item inline-flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
               <span data-i18n="hintDrag">Kéo / vuốt ngang · phím ← → để xoay 360°</span>
             </span>
-            <span class="inline-flex items-center gap-1.5">
+            <span class="wt-hint-item inline-flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-up-down text-emerald-600"></i>
               <span data-i18n="hintHeight">Kéo / vuốt dọc · phím ↑ ↓ để lên cao · xuống thấp</span>
             </span>
-            <span class="inline-flex items-center gap-1.5">
+            <span class="wt-hint-item inline-flex items-center gap-1.5">
               <i class="fa-solid fa-magnifying-glass-plus text-sky-600"></i>
               <span data-i18n="hintZoom">Con lăn / chụm – kéo dãn để zoom bề mặt cây</span>
             </span>
-            <span class="inline-flex items-center gap-1.5">
+            <span class="wt-hint-item inline-flex items-center gap-1.5">
               <i class="fa-solid fa-hand-pointer text-amber-500"></i>
               <span data-i18n="hintClick">Bấm lên tán thông để chọn vị trí treo ornament</span>
+            </span>
+            <!-- Chỉ hiện trên màn hình < 640px (thay cho 4 dòng trên) -->
+            <span class="wt-hint-short">
+              <i class="fa-solid fa-hand-pointer text-amber-500"></i>
+              <span data-i18n="hintShort">Vuốt xoay · Chụm zoom · Chạm tán cây để treo</span>
             </span>
           </div>
 
