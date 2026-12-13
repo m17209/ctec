@@ -8,7 +8,6 @@
   --portal-shade-bottom: rgba(2, 6, 23, 0.78);
   --portal-font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --portal-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --portal-logo-frame: #FAF8EE;
 }
 html.dark {
   --portal-card-bg: rgba(15, 23, 42, 0.82);
@@ -69,20 +68,6 @@ html.dark {
   pointer-events: none;
 }
 .portal-main.is-leaving .portal-bg-img { transform: scale(1.08); }
-
-/* ----- Logo trên header tối: đặt trong khung bo góc 8px, nền #FAF8EE, vùng đệm 8px ----- */
-.ctec-header { --ctec-tab-drop: 21px; } /* tab cao hơn một chút để vừa khung logo (chỉ trang Portal) */
-.ctec-header .ctec-brand-logo {
-  box-sizing: border-box;
-  width: 46px;
-  height: 46px;
-  padding: 8px;
-  border-radius: 8px;
-  background: var(--portal-logo-frame);
-}
-@media (min-width: 640px) {
-  .ctec-header .ctec-brand-logo { width: 50px; height: 50px; }
-}
 
 /* ----- Intro ----- */
 .portal-intro {
