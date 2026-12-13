@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CTEC Administrator</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/CTEC.svg">
   <script>
     tailwind = window.tailwind || {};
     tailwind.config = {
@@ -12,7 +13,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
-            serif: ['"Cormorant Garamond"', 'Georgia', '"Times New Roman"', 'serif'],
+            serif: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
           }
         }
@@ -32,7 +33,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/tokens.css" />
   <link rel="stylesheet" href="../assets/ctec-core.css">
   <style>
@@ -87,15 +88,20 @@
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
     <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <a id="homeLink" href="../index.html" class="ctec-brand-tab" title="Về trang chủ CTEC" aria-label="CTEC Administrator">
-        <span class="ctec-brand-logo">
-          <img src="../assets/logoctec-192.png?v=2" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
-        </span>
-        <span class="ctec-brand-text-wrap">
-          <span class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC Administrator</span>
-          <span class="text-[10px] font-medium text-amber-300 tracking-wide leading-tight">Administrative Hub</span>
-        </span>
-      </a>
+      <div class="ctec-header-left">
+        <a href="../index.html" class="ctec-back-btn" data-ctec-back title="Quay lại Workspace" aria-label="Quay lại Workspace">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <a id="homeLink" href="../../index.html" class="ctec-brand-tab" title="Về Portal CTEC" aria-label="CTEC Administrator">
+          <span class="ctec-brand-logo">
+            <img src="../assets/CTEC.svg" alt="Logo CTEC" class="w-full h-full object-contain" loading="lazy">
+          </span>
+          <span class="ctec-brand-text-wrap">
+            <span class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white leading-tight">CTEC Administrator</span>
+            <span class="text-[10px] font-medium text-amber-300 tracking-wide leading-tight">Administrative Hub</span>
+          </span>
+        </a>
+      </div>
 
       <div class="ctec-nav-group flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5">
         <button id="adminLockBtn" type="button" onclick="openAdminAuthModal(true)"
