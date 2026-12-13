@@ -226,7 +226,7 @@ function renderDeptChart(counts) {
   const labels = meta.map(item => item.label);
   const colors = meta.map(item => item.color);
   const isDark = document.documentElement.classList.contains("dark");
-  const borderColor = isDark ? "#0f172a" : "#ffffff";
+  const borderColor = isDark ? "#023047" : "#000000";
 
   if (deptChartInstance) {
     deptChartInstance.data.labels = labels;
@@ -244,7 +244,7 @@ function renderDeptChart(counts) {
         data: dataValues,
         backgroundColor: colors,
         borderColor,
-        borderWidth: 2,
+        borderWidth: 2.5,
         hoverOffset: 6
       }]
     },
@@ -290,12 +290,12 @@ function setFilter(dept) {
 const getRoleHtml = (m, lang) => {
   const label = CTEC.escapeHtml(translateRole(m.role, lang));
   if (m.roleLower.includes("president") || m.roleLower.includes("chủ tịch")) {
-    return `<span class="font-bold text-indigo-700">${label}</span>`;
+    return `<span class="nb-role-exec">${label}</span>`;
   }
   if (CTEC.isDeptLeadTag(m.role)) {
-    return `<span class="font-semibold text-slate-900">${label}</span>`;
+    return `<span class="nb-role-lead">${label}</span>`;
   }
-  return `<span class="text-slate-600">${label}</span>`;
+  return `<span class="nb-role-member">${label}</span>`;
 };
 
 // Trạng thái: màu + icon + chữ (CTEC.renderStatusPill) để người khó phân biệt màu vẫn đọc được
