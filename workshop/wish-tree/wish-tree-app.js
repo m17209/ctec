@@ -102,6 +102,11 @@
       hintHeight: 'Kéo / vuốt dọc · phím ↑ ↓ để lên cao · xuống thấp',
       hintZoom: 'Con lăn / chụm – kéo dãn để zoom bề mặt cây',
       hintClick: 'Bấm lên tán thông để chọn vị trí treo ornament',
+      hintShort: 'Vuốt xoay · Chụm zoom · Chạm tán cây để treo',
+      viewAutoRotate: 'Tự xoay cây thông',
+      viewAutoRotateOn: 'Tự xoay: Bật',
+      viewAutoRotateOff: 'Tự xoay: Tắt',
+      viewReset: 'Đặt lại góc nhìn',
       dirTitle: 'Danh sách Lời chúc trên Cây',
       dirSubtitle: 'Bấm vào một thẻ lời chúc để xoay cây thông tới đúng vị trí ornament đó.',
       searchPlaceholder: 'Tìm theo tên người gửi hoặc nội dung lời chúc...',
@@ -161,6 +166,11 @@
       hintHeight: 'Drag / swipe vertically · ↑ ↓ keys to pan up · down',
       hintZoom: 'Scroll / pinch to zoom outer surface',
       hintClick: 'Click anywhere on the foliage to place an ornament',
+      hintShort: 'Swipe to rotate · Pinch to zoom · Tap the tree to hang',
+      viewAutoRotate: 'Auto-rotate the tree',
+      viewAutoRotateOn: 'Auto-rotate: On',
+      viewAutoRotateOff: 'Auto-rotate: Off',
+      viewReset: 'Reset view',
       dirTitle: 'Wishes Hanging on the Tree',
       dirSubtitle: 'Click any wish card to rotate the 3D tree directly to that ornament.',
       searchPlaceholder: 'Search by sender name or wish message...',
@@ -782,6 +792,8 @@
     targetZoom: 1.0,
     focal: 3.2
   };
+  // Góc xoay / độ cao / zoom mặc định (dùng cho nút "Đặt lại góc nhìn")
+  const DEFAULT_VIEW = { yaw: camera.yaw, panY: camera.panY, zoom: camera.zoom };
 
   // Khoảng cách camera tối thiểu so với trục cây để luôn nằm bên ngoài bề mặt tán lá & ornament
   function getMinCameraDistAt(camY) {
@@ -2149,6 +2161,76 @@
     }
     requestRedraw();
   });
+
+  /* --------------------------------------------------------------------------
+   * 5b. NÚT NỔI TRONG KHUNG CÂY: TỰ XOAY · ĐẶT LẠI GÓC NHÌN
+   *  Chỉ đọc/ghi các trường của `camera` (không đụng tới logic vẽ 3D).
+   *  Tự xoay = chưa tương tác + có vận tốc nền (đúng trạng thái ban đầu của camera);
+   *  kéo / vuốt / lăn chuột / phím sẽ tắt tự xoay như trước, nút phản ánh lại trạng thái đó.
+   * ------------------------------------------------------------------------ */
+  const AUTO_ROTATE_SPEED = 0.0022; // bằng yawVelocity ban đầu của camera
+  const autoRotateBtn = document.getElementById('wtAutoRotateBtn');
+  const resetViewBtn = document.getElementById('wtResetViewBtn');
+  const viewControls = document.getElementById('wtViewControls');
+
+  const isAutoRotating = () => !camera.userInteracted && camera.yawVelocity !== 0;
+
+  function setAutoRotate(on) {
+    if (on) {
+      camera.userInteracted = false;
+      camera.yawVelocity = AUTO_ROTATE_SPEED;
+    } else {
+      camera.userInteracted = true;
+      camera.yawVelocity = 0;
+    }
+    syncViewButtons();
+    requestRedraw();
+  }
+
+  function resetView() {
+    camera.targetYaw = normalizeAngle(DEFAULT_VIEW.yaw);
+    camera.targetPanY = DEFAULT_VIEW.panY;
+    camera.targetZoom = DEFAULT_VIEW.zoom;
+    // Đang tự xoay thì giữ vận tốc (tiếp tục xoay sau khi về góc mặc định); ngược lại dừng hẳn quán tính
+    if (!isAutoRotating()) camera.yawVelocity = 0;
+    hideTooltip();
+    requestRedraw();
+  }
+
+  function setAttrIfChanged(el, name, value) {
+    if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+  }
+
+  function syncViewButtons() {
+    if (!autoRotateBtn || !resetViewBtn) return;
+    const on = isAutoRotating();
+    setAttrIfChanged(autoRotateBtn, 'aria-pressed', String(on));
+    setAttrIfChanged(autoRotateBtn, 'title', t(on ? 'viewAutoRotateOn' : 'viewAutoRotateOff'));
+    setAttrIfChanged(autoRotateBtn, 'aria-label', t('viewAutoRotate'));
+    setAttrIfChanged(resetViewBtn, 'title', t('viewReset'));
+    setAttrIfChanged(resetViewBtn, 'aria-label', t('viewReset'));
+  }
+
+  if (viewControls && autoRotateBtn && resetViewBtn) {
+    // Không để cú bấm/kéo trên cụm nút lọt xuống khung cây (tránh xoay, treo hay mở ornament nhầm)
+    ['pointerdown', 'pointerup', 'pointercancel', 'pointermove', 'dblclick'].forEach((type) => {
+      viewControls.addEventListener(type, (e) => e.stopPropagation());
+    });
+    viewControls.addEventListener('pointerenter', () => hideTooltip());
+
+    autoRotateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAutoRotate(!isAutoRotating());
+    });
+    resetViewBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetView();
+    });
+
+    syncViewButtons();
+    // Trạng thái tự xoay có thể đổi do cử chỉ của người dùng hoặc đổi ngôn ngữ → đồng bộ nhẹ nhàng (chỉ ghi DOM khi có thay đổi)
+    setInterval(() => { if (!document.hidden) syncViewButtons(); }, 300);
+  }
 
   function setActiveOrnament(id) {
     const prev = activeOrnamentId;
