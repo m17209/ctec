@@ -236,6 +236,179 @@
       border-radius: 0.5rem;
       display: block;
     }
+
+    /* ===== Dạng thẻ trên điện thoại (< 768px) ===== */
+    .fund-view-toggle {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #DDD6C5;
+      background: #EDE6F5;
+    }
+    .fund-view-btn {
+      flex: 1 1 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 40px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: #5B3E7A;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .fund-view-btn.is-active {
+      background: #5B3E7A;
+      color: #ffffff;
+    }
+    .fund-view-btn:focus-visible {
+      outline: 2px solid #5B3E7A;
+      outline-offset: 2px;
+    }
+    html.dark .fund-view-toggle { background: #1e293b; border-color: #334155; }
+    html.dark .fund-view-btn { color: #cbd5e1; }
+    html.dark .fund-view-btn.is-active { background: #5B3E7A; color: #ffffff; }
+    html.dark .fund-view-btn:focus-visible { outline-color: #c4b5fd; }
+
+    .fund-legend {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .fund-legend.hidden { display: none; }
+    .fund-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 0.6875rem;
+      font-weight: 700;
+    }
+    .fund-legend-item i { font-size: 0.625rem; }
+
+    .fund-cards { display: none; }
+    .fund-card {
+      padding: 0.875rem;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    html.dark .fund-card { background: #131b2e; border-color: #1e293b; box-shadow: none; }
+
+    .fund-card-head { display: flex; align-items: flex-start; gap: 0.625rem; }
+    .fund-card-no {
+      flex: 0 0 auto;
+      width: 2rem;
+      height: 2rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #EDE6F5;
+      color: #5B3E7A;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    html.dark .fund-card-no { background: #2a2140; color: #cdb9e8; }
+    .fund-card-main { min-width: 0; flex: 1 1 auto; }
+    .fund-card-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #1e293b;
+      overflow-wrap: anywhere;
+    }
+    html.dark .fund-card-name { color: #f1f5f9; }
+    .fund-card-depts { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
+
+    .fund-month-grid {
+      list-style: none;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .fund-month {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 46px;
+      padding: 5px 2px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      text-align: center;
+      line-height: 1;
+    }
+    .fund-month-name { font-size: 0.625rem; font-weight: 700; white-space: nowrap; }
+    .fund-month-ico { font-size: 0.75rem; }
+    .fund-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* xanh = đã đóng · vàng = chưa đóng · đỏ = nợ quỹ */
+    .fund-month.is-paid, .fund-legend-item.is-paid { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .fund-month.is-unpaid, .fund-legend-item.is-unpaid { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+    .fund-month.is-debt, .fund-legend-item.is-debt { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    html.dark .fund-month.is-paid, html.dark .fund-legend-item.is-paid { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    html.dark .fund-month.is-unpaid, html.dark .fund-legend-item.is-unpaid { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    html.dark .fund-month.is-debt, html.dark .fund-legend-item.is-debt { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    /* Đang xem một tháng cụ thể: làm nổi ô của tháng đó */
+    .fund-month-grid.has-selected .fund-month:not(.is-selected) { opacity: 0.5; }
+    .fund-month.is-selected { box-shadow: 0 0 0 2px #5B3E7A; }
+    html.dark .fund-month.is-selected { box-shadow: 0 0 0 2px #c4b5fd; }
+
+    .fund-card-note {
+      display: flex;
+      gap: 0.4rem;
+      margin: 0.625rem 0 0;
+      padding: 0.5rem 0.625rem;
+      border-radius: 6px;
+      border: 1px solid #DDD6C5;
+      background: #FAF8EE;
+      color: #5b5368;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+    .fund-card-note i { margin-top: 0.15rem; color: #5B3E7A; }
+    .fund-card-note span { min-width: 0; overflow-wrap: anywhere; }
+    html.dark .fund-card-note { background: #1b2236; border-color: #334155; color: #94a3b8; }
+    html.dark .fund-card-note i { color: #cdb9e8; }
+
+    @media (max-width: 767.98px) {
+      #fundSurface[data-view="cards"] {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none;
+        overflow: visible;
+      }
+      #fundSurface[data-view="cards"] #fundTableWrap { display: none; }
+      #fundSurface[data-view="cards"] .fund-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -363,59 +536,25 @@
         </div>
       </div>
 
-      <div class="ctec-surface-card p-4 rounded-xl shadow-sm border mb-6 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+      <!-- Thanh tìm kiếm, lọc ban (Filter Chips), kỳ thu (<select>) và trạng thái -->
+      <div class="ctec-surface-card p-4 rounded-xl shadow-sm border mb-6 flex flex-col gap-3">
+        <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
         <div class="relative w-full lg:w-80 shrink-0">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
           <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên thành viên..." class="ctec-sub-surface w-full pl-10 pr-4 py-2 border rounded-lg text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto lg:justify-end">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Ban:</span></span>
-            <div class="wheel-picker-wrap" id="deptWheelPicker">
-              <button type="button" class="wheel-trigger min-w-[148px] sm:min-w-[165px]" onclick="CTEC.toggleWheel('deptWheelPicker', event)">
-                <span id="deptWheelLabel">Tất cả các ban</span>
-                <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-slate-400"></i>
-              </button>
-              <div class="wheel-popover" onclick="event.stopPropagation()">
-                <div class="wheel-drum-viewport">
-                  <div class="wheel-center-highlight"></div>
-                  <div class="wheel-drum-list" id="deptDrumList"></div>
-                </div>
-                <div class="wheel-footer">
-                  <span data-i18n="wheelHint">Kéo hoặc cuộn</span>
-                  <button type="button" class="wheel-confirm-btn" onclick="CTEC.closeAllWheels()" data-i18n="wheelDone">Xong</button>
-                </div>
-              </div>
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto lg:justify-end">
+            <div class="flex items-center gap-2">
+              <label for="monthSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase"><i class="fa-regular fa-calendar-check"></i> <span data-i18n="filterPeriodLabel">Kỳ thu:</span></label>
+              <select id="monthSelect" class="ctec-select">
+                <option value="ALL" selected>CẢ KỲ</option>
+                <option value="0">T10/26</option><option value="1">T11/26</option>
+                <option value="2">T12/26</option><option value="3">T1/27</option>
+                <option value="4">T2/27</option><option value="5">T3/27</option>
+                <option value="6">T4/27</option><option value="7">T5/27</option>
+              </select>
             </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase"><i class="fa-regular fa-calendar-check"></i> <span data-i18n="filterPeriodLabel">Kỳ thu:</span></span>
-            <div class="wheel-picker-wrap" id="monthWheelPicker">
-              <button type="button" class="wheel-trigger min-w-[105px] sm:min-w-[110px]" onclick="CTEC.toggleWheel('monthWheelPicker', event)">
-                <span id="monthWheelLabel">CẢ KỲ</span>
-                <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-slate-400"></i>
-              </button>
-              <div class="wheel-popover" onclick="event.stopPropagation()">
-                <div class="wheel-drum-viewport">
-                  <div class="wheel-center-highlight"></div>
-                  <div class="wheel-drum-list" id="monthDrumList"></div>
-                </div>
-                <div class="wheel-footer">
-                  <span data-i18n="wheelHint">Kéo hoặc cuộn</span>
-                  <button type="button" class="wheel-confirm-btn" onclick="CTEC.closeAllWheels()" data-i18n="wheelDone">Xong</button>
-                </div>
-              </div>
-            </div>
-            <select id="monthSelect" class="hidden">
-              <option value="ALL" selected>ALL</option>
-              <option value="0">0</option><option value="1">1</option>
-              <option value="2">2</option><option value="3">3</option>
-              <option value="4">4</option><option value="5">5</option>
-              <option value="6">6</option><option value="7">7</option>
-            </select>
-          </div>
 
           <div class="flex items-center gap-2">
             <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase"><i class="fa-solid fa-circle-check"></i> <span data-i18n="filterStatusLabel">Trạng thái:</span></span>
@@ -442,21 +581,49 @@
               <option value="DEBT">DEBT</option>
             </select>
           </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Ban:</span></span>
+          <div id="deptChips" class="w-full sm:flex-1"></div>
         </div>
       </div>
 
-      <div class="flex md:hidden items-center justify-end gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-2">
+      <!-- Chuyển Dạng thẻ | Dạng bảng (chỉ trên màn hình < 768px; mặc định Dạng thẻ) -->
+      <div id="fundViewToggle" class="fund-view-toggle md:hidden" role="group" aria-label="Chế độ hiển thị">
+        <button type="button" class="fund-view-btn is-active" data-view="cards" aria-pressed="true">
+          <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+          <span data-i18n="viewCards">Dạng thẻ</span>
+        </button>
+        <button type="button" class="fund-view-btn" data-view="table" aria-pressed="false">
+          <i class="fa-solid fa-table" aria-hidden="true"></i>
+          <span data-i18n="viewTable">Dạng bảng</span>
+        </button>
+      </div>
+
+      <!-- Chú giải màu ô trạng thái (Dạng thẻ) -->
+      <div id="fundLegend" class="fund-legend flex md:hidden" aria-hidden="true">
+        <span class="fund-legend-item is-paid"><i class="fa-solid fa-check"></i> <span data-i18n="statusPaid">Đã đóng</span></span>
+        <span class="fund-legend-item is-unpaid"><i class="fa-solid fa-hourglass-half"></i> <span data-i18n="statusUnpaid">Chưa đóng</span></span>
+        <span class="fund-legend-item is-debt"><i class="fa-solid fa-exclamation"></i> <span data-i18n="statusDebt">Nợ quỹ</span></span>
+      </div>
+
+      <div id="fundSwipeHint" class="flex md:hidden items-center justify-end gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-2">
         <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
         <span data-i18n="mobileSwipeHint">Vuốt ngang để xem từng tháng (cột Tên được ghim)</span>
       </div>
 
-      <div class="ctec-surface-card rounded-xl shadow-sm border overflow-hidden">
-        <div class="overflow-x-auto relative">
+      <div id="fundSurface" class="ctec-surface-card rounded-xl shadow-sm border overflow-hidden" data-view="table">
+        <div id="fundTableWrap" class="overflow-x-auto relative">
           <table class="w-full text-left border-collapse" id="fundTable">
             <thead id="tableHead"></thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm font-medium" id="tableBody"></tbody>
           </table>
         </div>
+
+        <!-- Dạng thẻ (điện thoại): mỗi thành viên một thẻ với 8 ô trạng thái T10–T5 -->
+        <div id="fundCardView" class="fund-cards" aria-live="polite"></div>
 
         <div id="loadingState" class="py-12 text-center text-slate-500 dark:text-slate-400">
           <i class="fa-solid fa-spinner fa-spin text-3xl text-indigo-600 dark:text-indigo-400 mb-3"></i>
