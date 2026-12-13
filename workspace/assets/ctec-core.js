@@ -65,7 +65,9 @@ window.CTEC = (() => {
     document.documentElement.lang = isVi ? 'vi' : 'en';
     document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(!isVi));
+      btn.dataset.current = lang;
       btn.title = isVi ? 'Switch interface to English' : 'Chuyển giao diện sang Tiếng Việt';
+      btn.setAttribute('aria-label', btn.title);
       const label = btn.querySelector('[data-lang-label]');
       const shortLabel = btn.querySelector('[data-lang-label-short]');
       const nextCode = isVi ? 'EN' : 'VI';
@@ -106,16 +108,18 @@ window.CTEC = (() => {
     const isVi = getSavedLang() === 'vi';
     document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(isDark));
+      btn.dataset.theme = theme;
       if (isVi) {
         btn.title = isDark ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối';
       } else {
         btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
       }
+      btn.setAttribute('aria-label', btn.title);
       const icon = btn.querySelector('[data-theme-icon]');
       const label = btn.querySelector('[data-theme-label]');
       const shortLabel = btn.querySelector('[data-theme-label-short]');
       if (icon) {
-        icon.className = isDark ? 'fa-solid fa-sun text-amber-300 text-xs' : 'fa-solid fa-moon text-indigo-300 text-xs';
+        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
       }
       const txt = isDark
         ? (isVi ? 'SÁNG' : 'LIGHT')
@@ -147,66 +151,60 @@ window.CTEC = (() => {
   applyTheme(getSavedTheme(), false);
   window.addEventListener('ctec:langchange', () => syncThemeButtons(getSavedTheme()));
 
-  /* ================= INTERACTIVE BRAND TAB (TOUCH & MOUSE) ================= */
-  function initBrandTabInteraction() {
-    const tabs = document.querySelectorAll('.ctec-brand-tab');
-    if (!tabs.length) return;
+  /* ================= GÓC TRÁI HEADER: MỘT NÚT QUAY LẠI ================= */
+  // Tên phân hệ trên tab thương hiệu luôn hiển thị nên không còn cơ chế mở rộng khi rê/chạm.
+  // Trang con có dải "Trang chủ › Workspace/Workshop" (2 liên kết quay về đứng sát nhau, mục thứ hai
+  // lại trùng đích với tab logo) → gộp thành MỘT nút "Quay lại" (mũi tên + chữ) cạnh tab thương hiệu:
+  //   • mở từ một trang CTEC khác → quay lại đúng trang đó (xem initBackButtons)
+  //   • mở trực tiếp → về trang cha (Workspace/Workshop) hoặc trang chủ
+  function initHeaderLeft() {
+    document.querySelectorAll('.ctec-header-left').forEach((left) => {
+      let back = left.querySelector('.ctec-back-btn');
+      const homeLink = left.querySelector('.ctec-home-link');
+      const parentCrumb = left.querySelector('.ctec-crumb');
 
-    tabs.forEach(tab => {
-      let collapseTimer = null;
-
-      const expand = () => {
-        clearTimeout(collapseTimer);
-        tab.classList.add('is-expanded');
-      };
-
-      const scheduleCollapse = (delay = 2200) => {
-        clearTimeout(collapseTimer);
-        collapseTimer = setTimeout(() => {
-          tab.classList.remove('is-expanded');
-        }, delay);
-      };
-
-      tab.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') {
-          expand();
+      if (!back && homeLink) {
+        back = homeLink;
+        back.classList.add('ctec-back-btn');
+        back.setAttribute('data-ctec-back', '');
+        if (parentCrumb && parentCrumb.getAttribute('href')) {
+          back.setAttribute('href', parentCrumb.getAttribute('href'));
         }
-      });
-
-      tab.addEventListener('pointerleave', (e) => {
-        if (e.pointerType === 'mouse') {
-          scheduleCollapse(180);
-        }
-      });
-
-      tab.addEventListener('touchstart', () => {
-        expand();
-        scheduleCollapse(2600);
-      }, { passive: true });
-
-      tab.addEventListener('touchmove', () => {
-        expand();
-        scheduleCollapse(2600);
-      }, { passive: true });
-
-      const header = tab.closest('.ctec-header');
-      if (header) {
-        header.addEventListener('touchmove', (e) => {
-          const touch = e.touches && e.touches[0];
-          if (!touch) return;
-          const rect = tab.getBoundingClientRect();
-          if (touch.clientX <= rect.right + 48 && touch.clientY <= rect.bottom + 24) {
-            expand();
-            scheduleCollapse(2600);
-          }
-        }, { passive: true });
       }
+      if (!back) return;
 
-      document.addEventListener('touchstart', (e) => {
-        if (!tab.contains(e.target)) {
-          tab.classList.remove('is-expanded');
-        }
-      }, { passive: true });
+      back.setAttribute('data-ctec-nav', 'back');
+      if (!back.querySelector('.ctec-home-label')) {
+        const label = document.createElement('span');
+        label.className = 'ctec-home-label';
+        back.appendChild(label);
+      }
+    });
+  }
+
+  /* ================= NÚT NHANH: SÁNG/TỐI + VI/EN ================= */
+  // Chèn 2 nút bên trái nút bánh răng trên mọi trang. Cookie + BroadcastChannel vẫn do
+  // applyTheme()/applyLang() xử lý nên các tab đang mở đồng bộ như khi đổi ở trang Cài đặt.
+  function initQuickToggles() {
+    document.querySelectorAll('.ctec-settings-link').forEach((gear) => {
+      const group = gear.parentElement;
+      if (!group || group.querySelector('[data-theme-toggle], [data-lang-toggle]')) return;
+
+      const themeBtn = document.createElement('button');
+      themeBtn.type = 'button';
+      themeBtn.className = 'ctec-quick-btn';
+      themeBtn.setAttribute('data-theme-toggle', '');
+      themeBtn.innerHTML = '<i data-theme-icon class="fa-solid fa-moon" aria-hidden="true"></i>';
+      themeBtn.addEventListener('click', () => window.CTEC.toggleTheme());
+
+      const langBtn = document.createElement('button');
+      langBtn.type = 'button';
+      langBtn.className = 'ctec-quick-btn ctec-quick-btn--lang';
+      langBtn.setAttribute('data-lang-toggle', '');
+      langBtn.innerHTML = '<span data-lang-opt="vi">VI</span><span class="ctec-quick-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span>';
+      langBtn.addEventListener('click', () => window.CTEC.toggleLang());
+
+      gear.before(themeBtn, langBtn);
     });
   }
 
@@ -233,6 +231,7 @@ window.CTEC = (() => {
 
   /* ================= NHÃN ĐIỀU HƯỚNG (Trang chủ › Workspace / Workshop) ================= */
   const NAV_LABELS = {
+    back: { vi: 'Quay lại', en: 'Back', titleVi: 'Quay lại trang trước', titleEn: 'Go back' },
     home: { vi: 'Trang chủ', en: 'Home', titleVi: 'Quay lại trang chủ', titleEn: 'Back to home' },
     workspace: { vi: 'Workspace', en: 'Workspace', titleVi: 'Về Workspace', titleEn: 'Back to Workspace' },
     workshop: { vi: 'Workshop', en: 'Workshop', titleVi: 'Về Workshop', titleEn: 'Back to Workshop' }
@@ -256,10 +255,11 @@ window.CTEC = (() => {
   });
 
   document.addEventListener('DOMContentLoaded', () => {
+    initHeaderLeft();
+    initQuickToggles();
     syncLangButtons(getSavedLang());
     syncNavLabels(getSavedLang());
     syncThemeButtons(getSavedTheme());
-    initBrandTabInteraction();
     initBackButtons();
   });
 
