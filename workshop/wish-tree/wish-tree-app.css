@@ -4,17 +4,17 @@
  * ========================================================================== */
 
 :root {
-  --wt-sky-top: #dceeff;
-  --wt-sky-mid: #eef6ff;
-  --wt-sky-bottom: #e2e8f0;
-  --wt-stage-border: #cbd5e1;
+  --wt-sky-top: #8ECAE6;
+  --wt-sky-mid: #E2F1F9;
+  --wt-sky-bottom: #FAF9F6;
+  --wt-stage-border: #000000;
 }
 
 html.dark {
-  --wt-sky-top: #060b19;
-  --wt-sky-mid: #0c1730;
-  --wt-sky-bottom: #132240;
-  --wt-stage-border: #334155;
+  --wt-sky-top: #002060;
+  --wt-sky-mid: #023047;
+  --wt-sky-bottom: #012436;
+  --wt-stage-border: #8ECAE6;
 }
 
 /* Nút & Badge điều khiển trên Hero / Toolbar */
@@ -23,9 +23,10 @@ html.dark {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.875rem;
-  border-radius: 0.75rem;
+  border-radius: 4px;
   background: var(--ctec-surface);
-  border: 1px solid var(--ctec-border);
+  border: 2px solid var(--nb-border-color, #000000);
+  box-shadow: 2px 2px 0 var(--nb-shadow-color, #000000);
   color: var(--ctec-text);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -38,9 +39,10 @@ html.dark {
   justify-content: center;
   gap: 0.45rem;
   padding: 0.5rem 0.875rem;
-  border-radius: 0.75rem;
+  border-radius: 4px;
   background: var(--ctec-surface);
-  border: 1px solid var(--ctec-border);
+  border: 2px solid var(--nb-border-color, #000000);
+  box-shadow: 2px 2px 0 var(--nb-shadow-color, #000000);
   color: var(--ctec-text);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -78,23 +80,27 @@ html.dark .wt-danger-btn:hover {
   justify-content: center;
   gap: 0.45rem;
   padding: 0.55rem 1rem;
-  border-radius: 0.75rem;
-  background: #4f46e5;
-  border: 1px solid #4338ca;
-  color: #ffffff;
+  border-radius: 4px;
+  background: #FB8500;
+  border: 2.5px solid #000000;
+  color: #000000;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.55);
-  transition: background-color 0.16s ease, transform 0.12s ease;
+  box-shadow: 4px 4px 0 #000000;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .wt-primary-btn:hover {
-  background: #4338ca;
+  background: #FFB703;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #000000;
 }
 
 .wt-primary-btn:active {
-  transform: scale(0.98);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000000;
 }
 
 /* Khung sân khấu Cây Thông 3D */
@@ -140,9 +146,10 @@ html.dark .wt-danger-btn:hover {
   pointer-events: none;
   max-width: 260px;
   padding: 0.625rem 0.75rem;
-  border-radius: 0.75rem;
+  border-radius: 4px;
   background: var(--ctec-surface);
-  border: 1px solid var(--ctec-border);
+  border: 2px solid var(--nb-border-color, #000000);
+  box-shadow: 2px 2px 0 var(--nb-shadow-color, #000000);
   box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.35);
   color: var(--ctec-text);
   font-size: 0.75rem;
