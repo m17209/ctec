@@ -23,184 +23,263 @@
   <link rel="stylesheet" href="../assets/tokens.css" />
   <link rel="stylesheet" href="../assets/ctec-core.css">
   <style>
-    /* Nền trang lấy từ ctec-core.css (--page-bg → --color-bg: #FAF8EE ở Light, #141218 ở Dark).
-       Không đặt background-color !important ở đây để không đè lên nền chung. */
     body {
       color: var(--color-text);
     }
 
-    /* Card surface đồng bộ Light & Dark mode */
+    /* ===== Neo-Brutalism Surface & Sub-surface ===== */
     .ctec-surface-card {
-      background-color: #ffffff !important;
-      border-color: #e2e8f0 !important;
+      background-color: #FFFFFF !important;
+      border: 2.5px solid #000000 !important;
+      border-radius: 3px !important;
+      box-shadow: 4px 4px 0 #000000 !important;
+      color: #023047;
     }
     html.dark .ctec-surface-card {
-      background-color: #131b2e !important;
-      border-color: #1e293b !important;
+      background-color: #002060 !important;
+      border-color: #8ECAE6 !important;
+      box-shadow: 4px 4px 0 #FFB703 !important;
+      color: #FAF9F6;
     }
 
-    /* Dòng chữ "THÔNG TIN CHUYỂN KHOẢN" màu xanh đậm ở Light mode */
-    html:not(.dark) #transferSubtitleText {
-      color: #1e3a8a !important;
-    }
-
-    /* Sub-surface (ô thông tin STK, input tìm kiếm, dropdown trigger) */
     .ctec-sub-surface {
-      background-color: #f8fafc !important;
-      border-color: #e2e8f0 !important;
+      background-color: #FAF9F6 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 3px !important;
+      box-shadow: 2px 2px 0 #000000;
+      color: #023047;
     }
     html.dark .ctec-sub-surface {
-      background-color: #1a2336 !important;
-      border-color: #2c384e !important;
-    }
-    html.dark .wheel-trigger {
-      background-color: #1a2336 !important;
-      border-color: #2c384e !important;
-      color: #f1f5f9 !important;
+      background-color: #012436 !important;
+      border-color: #8ECAE6 !important;
+      box-shadow: 2px 2px 0 #000000;
+      color: #FAF9F6;
     }
 
-    /* Thẻ thống kê - Light mode */
-    #statCardTotal {
-      background-color: #eef2ff !important;
-      border-color: #c7d2fe !important;
+    .nb-fund-muted { color: #002060 !important; }
+    html.dark .nb-fund-muted { color: #8ECAE6 !important; }
+    .nb-fund-ink { color: #023047 !important; }
+    html.dark .nb-fund-ink { color: #FAF9F6 !important; }
+
+    #transferSubtitleText { color: #023047 !important; }
+    html.dark #transferSubtitleText { color: #FAF9F6 !important; }
+
+    .nb-transfer-icon {
+      background-color: #FFB703 !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 2px !important;
     }
-    #statCardPaid {
-      background-color: #ecfdf5 !important;
-      border-color: #a7f3d0 !important;
+
+    .nb-qr-pill {
+      background-color: #FFB703 !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 2px !important;
+      box-shadow: 2px 2px 0 #000000;
     }
-    #statCardRate {
-      background-color: #f0f9ff !important;
-      border-color: #bae6fd !important;
+
+    .nb-copy-btn {
+      color: #0A6CFF !important;
+      font-weight: 800;
     }
+    html.dark .nb-copy-btn {
+      color: #FFB703 !important;
+    }
+
+    .nb-dept-note {
+      color: #002060 !important;
+      background-color: #F1E3B8;
+      border: 1.5px solid #000000;
+      border-radius: 2px;
+      padding: 3px 8px;
+    }
+    html.dark .nb-dept-note {
+      color: #000000 !important;
+      background-color: #F1E3B8;
+      border-color: #000000;
+    }
+
+    /* ===== 4 Thẻ thống kê Neo-Brutalism ===== */
+    #statCardTotal,
+    #statCardPaid,
+    #statCardRate,
     #statCardUnpaid {
-      background-color: #fffbeb !important;
-      border-color: #fde68a !important;
+      border: 2.5px solid #000000 !important;
+      border-radius: 3px !important;
+      box-shadow: 4px 4px 0 #000000 !important;
+    }
+    #statCardTotal { background-color: #B1CAF0 !important; }
+    #statCardPaid { background-color: #96EABC !important; }
+    #statCardRate { background-color: #A5DFFE !important; }
+    #statCardUnpaid { background-color: #F1E3B8 !important; }
+
+    .nb-stat-label,
+    .nb-stat-num {
+      color: #000000 !important;
+    }
+    .nb-stat-icon {
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 2px !important;
+    }
+    .nb-period-pill {
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 2px !important;
     }
 
-    /* Màu số liệu đậm ở 4 thẻ thống kê trong Light mode */
-    html:not(.dark) #totalCount {
-      color: #3730a3 !important;
-    }
-    html:not(.dark) #cntPaid {
-      color: #047857 !important;
-    }
-    html:not(.dark) #completionRate {
-      color: #0369a1 !important;
-    }
-    html:not(.dark) #cntUnpaid {
-      color: #b45309 !important;
-    }
-
-    /* Thẻ thống kê - Dark mode (giữ nguyên) */
-    html.dark #statCardTotal {
-      background-color: #1d2247 !important;
-      border-color: #373e75 !important;
-    }
-    html.dark #statCardPaid {
-      background-color: #103235 !important;
-      border-color: #1d5c5c !important;
-    }
-    html.dark #statCardRate {
-      background-color: #122c44 !important;
-      border-color: #1e4b73 !important;
-    }
+    html.dark #statCardTotal,
+    html.dark #statCardPaid,
+    html.dark #statCardRate,
     html.dark #statCardUnpaid {
-      background-color: #38291d !important;
-      border-color: #6b4c28 !important;
+      background-color: #002060 !important;
+      border-color: #8ECAE6 !important;
+      box-shadow: 4px 4px 0 #FFB703 !important;
     }
-
-    /* Nhãn CẢ KỲ trên thẻ thống kê - Dark mode (giữ nguyên) */
+    html.dark .nb-stat-num {
+      color: #FAF9F6 !important;
+    }
+    html.dark #statCardTotal .nb-stat-label { color: #B1CAF0 !important; }
+    html.dark #statCardPaid .nb-stat-label { color: #96EABC !important; }
+    html.dark #statCardRate .nb-stat-label { color: #A5DFFE !important; }
+    html.dark #statCardUnpaid .nb-stat-label { color: #FFB703 !important; }
     html.dark #selectedPeriodLabel1 {
-      background-color: rgba(16, 185, 129, 0.16) !important;
-      color: #34d399 !important;
-      border-color: rgba(52, 211, 153, 0.35) !important;
+      background-color: #96EABC !important;
+      color: #000000 !important;
+      border-color: #000000 !important;
     }
     html.dark #selectedPeriodLabel2 {
-      background-color: rgba(245, 158, 11, 0.16) !important;
-      color: #fbbf24 !important;
-      border-color: rgba(251, 191, 36, 0.35) !important;
+      background-color: #F1E3B8 !important;
+      color: #000000 !important;
+      border-color: #000000 !important;
     }
     html.dark #selectedPeriodLabel3 {
-      background-color: rgba(56, 189, 248, 0.16) !important;
-      color: #38bdf8 !important;
-      border-color: rgba(56, 189, 248, 0.35) !important;
+      background-color: #A5DFFE !important;
+      color: #000000 !important;
+      border-color: #000000 !important;
     }
 
-    /* Tag trạng thái (Đã đóng / Chưa đóng / Nợ quỹ) ở Light mode giống ảnh 2 */
-    html:not(.dark) .fund-badge-paid {
-      background-color: #ecfdf5 !important;
-      color: #047857 !important;
-      border-color: #a7f3d0 !important;
+    /* ===== Tag trạng thái (Paid / Unpaid / Debt) — Pastel + chữ đen + viền đen ===== */
+    .fund-badge-paid {
+      background-color: #96EABC !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 2px !important;
+      font-weight: 700 !important;
+      box-shadow: 1.5px 1.5px 0 #000000;
     }
-    html:not(.dark) .fund-badge-unpaid {
-      background-color: #fffbeb !important;
-      color: #92400e !important;
-      border-color: #fde68a !important;
+    .fund-badge-unpaid {
+      background-color: #F1E3B8 !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 2px !important;
+      font-weight: 700 !important;
+      box-shadow: 1.5px 1.5px 0 #000000;
     }
-    html:not(.dark) .fund-badge-debt {
-      background-color: #fff1f2 !important;
-      color: #be123c !important;
-      border-color: #fecdd3 !important;
+    .fund-badge-debt {
+      background-color: #EEA8AD !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      border-radius: 2px !important;
+      font-weight: 700 !important;
+      box-shadow: 1.5px 1.5px 0 #000000;
     }
 
-    /* Bảng dữ liệu - Light mode: Header xanh đen đậm chữ trắng, thân bảng nền trắng */
+    .nb-arrears-cleared { color: #023047 !important; font-weight: 700; }
+    .nb-arrears-pending { color: #002060 !important; font-weight: 700; }
+    html.dark .nb-arrears-cleared { color: #96EABC !important; }
+    html.dark .nb-arrears-pending { color: #FFB703 !important; }
+
+    /* ===== Bảng dữ liệu Neo-Brutalism ===== */
     html:not(.dark) #fundTable,
     html:not(.dark) #fundTable tbody {
-      background-color: #ffffff !important;
+      background-color: #FFFFFF !important;
     }
     html:not(.dark) #fundTable thead tr,
     html:not(.dark) #fundTable thead th {
-      background-color: #111827 !important;
-      color: #ffffff !important;
-      border-color: #1e293b !important;
+      background-color: #023047 !important;
+      color: #FAF9F6 !important;
+      border-color: #000000 !important;
+      font-family: var(--font-display, 'Space Grotesk', sans-serif);
+    }
+    html:not(.dark) #fundTable thead tr {
+      border-bottom: 2.5px solid #000000 !important;
     }
     html:not(.dark) #fundTable tbody tr {
-      background-color: #ffffff !important;
-      border-bottom: 1px solid #f1f5f9 !important;
+      background-color: #FFFFFF !important;
+      border-bottom: 1.5px solid #023047 !important;
+    }
+    html:not(.dark) #fundTable tbody tr:nth-child(even) {
+      background-color: #FAF9F6 !important;
     }
     html:not(.dark) #fundTable tbody tr:hover {
-      background-color: #f8fafc !important;
+      background-color: #E2F1F9 !important;
     }
     html:not(.dark) #fundTable tbody td {
       background-color: transparent !important;
-      border-color: #f1f5f9 !important;
-      color: #0f172a !important;
+      border-color: #023047 !important;
+      color: #023047 !important;
     }
     html:not(.dark) #fundTable tbody td:first-child {
-      color: #94a3b8 !important;
+      color: #023047 !important;
+      font-family: var(--font-mono, monospace);
+      font-weight: 700;
     }
     html:not(.dark) #fundTable tbody td.sticky-name-col {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
-      border-right: 1px solid #e2e8f0 !important;
+      background-color: #FFFFFF !important;
+      color: #023047 !important;
+      border-right: 2px solid #000000 !important;
+    }
+    html:not(.dark) #fundTable tbody tr:nth-child(even) td.sticky-name-col {
+      background-color: #FAF9F6 !important;
     }
     html:not(.dark) #fundTable tbody tr:hover td.sticky-name-col {
-      background-color: #f8fafc !important;
+      background-color: #E2F1F9 !important;
     }
 
-    /* Bảng dữ liệu - Dark mode (giữ nguyên) */
-    html.dark #fundTable thead tr {
-      background-color: #111827 !important;
-      color: #ffffff !important;
-      border-bottom-color: #1e293b !important;
-    }
+    /* Dark Mode Table */
+    html.dark #fundTable thead tr,
     html.dark #fundTable thead th {
-      background-color: #111827 !important;
-      color: #ffffff !important;
-      border-color: #1e293b !important;
+      background-color: #000000 !important;
+      color: #FFB703 !important;
+      border-color: #8ECAE6 !important;
+      font-family: var(--font-display, 'Space Grotesk', sans-serif);
+    }
+    html.dark #fundTable thead tr {
+      border-bottom: 2.5px solid #8ECAE6 !important;
     }
     html.dark #fundTable tbody tr {
-      background-color: #131b2e;
-      border-color: #1e293b !important;
+      background-color: #002060 !important;
+      border-bottom: 1.5px solid rgba(142, 202, 230, 0.45) !important;
+    }
+    html.dark #fundTable tbody tr:nth-child(even) {
+      background-color: #012436 !important;
     }
     html.dark #fundTable tbody tr:hover {
-      background-color: #1a243b !important;
+      background-color: #023047 !important;
+    }
+    html.dark #fundTable tbody td {
+      border-color: rgba(142, 202, 230, 0.35) !important;
+      color: #FAF9F6 !important;
+    }
+    html.dark #fundTable tbody td:first-child {
+      color: #8ECAE6 !important;
+      font-family: var(--font-mono, monospace);
+      font-weight: 700;
     }
     html.dark #fundTable tbody td.sticky-name-col {
-      background-color: #131b2e !important;
+      background-color: #002060 !important;
+      color: #FAF9F6 !important;
+      border-right: 2px solid #8ECAE6 !important;
+    }
+    html.dark #fundTable tbody tr:nth-child(even) td.sticky-name-col {
+      background-color: #012436 !important;
     }
     html.dark #fundTable tbody tr:hover td.sticky-name-col {
-      background-color: #1a243b !important;
+      background-color: #023047 !important;
     }
 
     .qr-render-box {
@@ -220,19 +299,20 @@
       max-width: 100% !important;
       max-height: 100% !important;
       object-fit: contain;
-      border-radius: 0.5rem;
+      border-radius: 2px;
       display: block;
     }
 
-    /* ===== Dạng thẻ trên điện thoại (< 768px) ===== */
+    /* ===== Dạng thẻ trên điện thoại (< 768px) — Neo-Brutalism ===== */
     .fund-view-toggle {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       padding: 4px;
       margin-bottom: 0.75rem;
-      border-radius: 8px;
-      border: 1px solid #DDD6C5;
-      background: #EDE6F5;
+      border-radius: 3px;
+      border: 2px solid #000000;
+      background: #F4F2E7;
+      box-shadow: 3px 3px 0 #000000;
     }
     .fund-view-btn {
       flex: 1 1 0;
@@ -241,28 +321,37 @@
       justify-content: center;
       gap: 0.45rem;
       min-height: 40px;
-      border-radius: 6px;
-      border: 0;
+      border-radius: 2px;
+      border: 2px solid transparent;
       background: transparent;
-      color: #5B3E7A;
+      color: #023047;
       font-family: inherit;
       font-size: 0.8125rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .fund-view-btn.is-active {
-      background: #5B3E7A;
-      color: #ffffff;
+      background: #FFB703;
+      border-color: #000000;
+      color: #000000;
     }
     .fund-view-btn:focus-visible {
-      outline: 2px solid #5B3E7A;
+      outline: 2.5px solid #0A6CFF;
       outline-offset: 2px;
     }
-    html.dark .fund-view-toggle { background: #1e293b; border-color: #334155; }
-    html.dark .fund-view-btn { color: #cbd5e1; }
-    html.dark .fund-view-btn.is-active { background: #5B3E7A; color: #ffffff; }
-    html.dark .fund-view-btn:focus-visible { outline-color: #c4b5fd; }
+    html.dark .fund-view-toggle {
+      background: #012436;
+      border-color: #8ECAE6;
+      box-shadow: 3px 3px 0 #FFB703;
+    }
+    html.dark .fund-view-btn { color: #FAF9F6; }
+    html.dark .fund-view-btn.is-active {
+      background: #FFB703;
+      border-color: #000000;
+      color: #000000;
+    }
+    html.dark .fund-view-btn:focus-visible { outline-color: #FFB703; }
 
     .fund-legend {
       flex-wrap: wrap;
@@ -275,23 +364,28 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      border: 1px solid transparent;
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+      border: 2px solid #000000;
       font-size: 0.6875rem;
       font-weight: 700;
+      box-shadow: 1.5px 1.5px 0 #000000;
     }
     .fund-legend-item i { font-size: 0.625rem; }
 
     .fund-cards { display: none; }
     .fund-card {
       padding: 0.875rem;
-      border-radius: 10px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      border-radius: 3px;
+      background: #FFFFFF;
+      border: 2.5px solid #000000;
+      box-shadow: 4px 4px 0 #000000;
     }
-    html.dark .fund-card { background: #131b2e; border-color: #1e293b; box-shadow: none; }
+    html.dark .fund-card {
+      background: #002060;
+      border-color: #8ECAE6;
+      box-shadow: 4px 4px 0 #FFB703;
+    }
 
     .fund-card-head { display: flex; align-items: flex-start; gap: 0.625rem; }
     .fund-card-no {
@@ -300,23 +394,24 @@
       height: 2rem;
       display: grid;
       place-items: center;
-      border-radius: 50%;
-      background: #EDE6F5;
-      color: #5B3E7A;
+      border-radius: 3px;
+      border: 2px solid #000000;
+      background: #FFB703;
+      color: #000000;
+      font-family: var(--font-mono, monospace);
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 800;
     }
-    html.dark .fund-card-no { background: #2a2140; color: #cdb9e8; }
     .fund-card-main { min-width: 0; flex: 1 1 auto; }
     .fund-card-name {
       margin: 0;
       font-size: 1rem;
       font-weight: 700;
       line-height: 1.35;
-      color: #1e293b;
+      color: #023047;
       overflow-wrap: anywhere;
     }
-    html.dark .fund-card-name { color: #f1f5f9; }
+    html.dark .fund-card-name { color: #FAF9F6; }
     .fund-card-depts { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
 
     .fund-month-grid {
@@ -336,12 +431,12 @@
       gap: 4px;
       min-height: 46px;
       padding: 5px 2px;
-      border-radius: 6px;
-      border: 1px solid transparent;
+      border-radius: 2px;
+      border: 2px solid #000000;
       text-align: center;
       line-height: 1;
     }
-    .fund-month-name { font-size: 0.625rem; font-weight: 700; white-space: nowrap; }
+    .fund-month-name { font-size: 0.625rem; font-weight: 800; white-space: nowrap; }
     .fund-month-ico { font-size: 0.75rem; }
     .fund-sr {
       position: absolute;
@@ -352,48 +447,54 @@
       white-space: nowrap;
     }
 
-    /* xanh = đã đóng · vàng = chưa đóng · đỏ = nợ quỹ */
-    .fund-month.is-paid, .fund-legend-item.is-paid { background: #dcfce7; border-color: #86efac; color: #166534; }
-    .fund-month.is-unpaid, .fund-legend-item.is-unpaid { background: #fef9c3; border-color: #fde047; color: #854d0e; }
-    .fund-month.is-debt, .fund-legend-item.is-debt { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
-    html.dark .fund-month.is-paid, html.dark .fund-legend-item.is-paid { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
-    html.dark .fund-month.is-unpaid, html.dark .fund-legend-item.is-unpaid { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
-    html.dark .fund-month.is-debt, html.dark .fund-legend-item.is-debt { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    /* Pastel sáng + chữ #000000 + viền #000000 ở cả Light & Dark */
+    .fund-month.is-paid, .fund-legend-item.is-paid { background: #96EABC; border-color: #000000; color: #000000; }
+    .fund-month.is-unpaid, .fund-legend-item.is-unpaid { background: #F1E3B8; border-color: #000000; color: #000000; }
+    .fund-month.is-debt, .fund-legend-item.is-debt { background: #EEA8AD; border-color: #000000; color: #000000; }
 
-    /* Đang xem một tháng cụ thể: làm nổi ô của tháng đó */
-    .fund-month-grid.has-selected .fund-month:not(.is-selected) { opacity: 0.5; }
-    .fund-month.is-selected { box-shadow: 0 0 0 2px #5B3E7A; }
-    html.dark .fund-month.is-selected { box-shadow: 0 0 0 2px #c4b5fd; }
+    .fund-month-grid.has-selected .fund-month:not(.is-selected) { opacity: 0.45; }
+    .fund-month.is-selected { box-shadow: 0 0 0 2.5px #0A6CFF; }
+    html.dark .fund-month.is-selected { box-shadow: 0 0 0 2.5px #FFB703; }
 
     .fund-card-note {
       display: flex;
       gap: 0.4rem;
       margin: 0.625rem 0 0;
       padding: 0.5rem 0.625rem;
-      border-radius: 6px;
-      border: 1px solid #DDD6C5;
-      background: #FAF8EE;
-      color: #5b5368;
+      border-radius: 2px;
+      border: 2px solid #000000;
+      background: #FAF9F6;
+      color: #023047;
       font-size: 0.75rem;
+      font-weight: 500;
       line-height: 1.45;
     }
-    .fund-card-note i { margin-top: 0.15rem; color: #5B3E7A; }
+    .fund-card-note i { margin-top: 0.15rem; color: #023047; }
     .fund-card-note span { min-width: 0; overflow-wrap: anywhere; }
-    html.dark .fund-card-note { background: #1b2236; border-color: #334155; color: #94a3b8; }
-    html.dark .fund-card-note i { color: #cdb9e8; }
+    html.dark .fund-card-note { background: #012436; border-color: #8ECAE6; color: #FAF9F6; }
+    html.dark .fund-card-note i { color: #FFB703; }
+
+    .nb-fund-footer {
+      border-top: 2.5px solid #000000 !important;
+      color: #023047 !important;
+    }
+    html.dark .nb-fund-footer {
+      border-top-color: #8ECAE6 !important;
+      color: #FAF9F6 !important;
+    }
 
     @media (max-width: 767.98px) {
       #fundSurface[data-view="cards"] {
         background-color: transparent !important;
         border-color: transparent !important;
-        box-shadow: none;
+        box-shadow: none !important;
         overflow: visible;
       }
       #fundSurface[data-view="cards"] #fundTableWrap { display: none; }
       #fundSurface[data-view="cards"] .fund-cards {
         display: flex;
         flex-direction: column;
-        gap: 0.625rem;
+        gap: 0.75rem;
       }
     }
   </style>
@@ -442,7 +543,7 @@
         <!-- Thẻ Thông tin chuyển khoản -->
         <div class="ctec-surface-card p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
           <div class="text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-slate-100 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-md bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-500/30 inline-flex items-center justify-center text-[11px] shrink-0">
+            <span class="nb-transfer-icon w-6 h-6 inline-flex items-center justify-center text-[11px] shrink-0">
               <i class="fa-solid fa-building-columns"></i>
             </span>
             <span id="transferSubtitleText" data-i18n="transferSubtitle">Thông tin chuyển khoản</span>
@@ -450,13 +551,13 @@
 
           <div class="flex flex-col min-[400px]:flex-row items-center min-[400px]:items-stretch justify-between gap-3.5 sm:gap-4 flex-1">
             <div class="flex flex-col items-center justify-between w-full min-[400px]:flex-1 min-w-0 gap-2.5">
-              <p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 text-center leading-snug max-w-[210px]" data-i18n="transferDeptNote">
+              <p class="nb-dept-note text-[11px] font-bold text-center leading-snug max-w-[220px]" data-i18n="transferDeptNote">
                 Lưu ý: thêm tên ban vào nội dung chuyển khoản!
               </p>
 
               <div class="flex flex-col items-center justify-center w-full min-w-0 my-auto">
                 <div id="qrContainer2" class="qr-render-box rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-1"></div>
-                <div class="mt-2 px-3 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-500/35 text-[11px] font-bold text-indigo-600 dark:text-indigo-300 tracking-wide text-center whitespace-nowrap" data-i18n="qr2AmountNote">
+                <div class="nb-qr-pill mt-2 px-3 py-0.5 text-[11px] font-bold tracking-wide text-center whitespace-nowrap" data-i18n="qr2AmountNote">
                   10 000 VND
                 </div>
               </div>
@@ -465,9 +566,9 @@
             <div class="w-full min-[400px]:w-40 sm:w-44 shrink-0 flex flex-col justify-between gap-2 text-sm">
               <div class="ctec-sub-surface p-2.5 rounded-lg border">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400" data-i18n="accountNumberLabel">Số tài khoản</span>
+                  <span class="text-[10px] font-bold uppercase nb-fund-muted" data-i18n="accountNumberLabel">Số tài khoản</span>
                   <button type="button" onclick="copyBankAccountNumber()" id="copyStkBtn"
-                          class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                          class="nb-copy-btn text-[10px] hover:underline inline-flex items-center gap-1 cursor-pointer"
                           data-i18n-title="copyStkTitle">
                     <i id="copyStkIcon" class="fa-regular fa-copy"></i>
                     <span id="copyStkText" data-i18n="copyStkLabel">Sao chép</span>
@@ -476,11 +577,11 @@
                 <div id="bankAccountNumber" class="font-bold text-slate-900 dark:text-white mt-0.5 min-h-[18px] text-xs sm:text-sm break-words select-all"></div>
               </div>
               <div class="ctec-sub-surface p-2.5 rounded-lg border">
-                <div class="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400" data-i18n="accountNameLabel">Tên tài khoản</div>
+                <div class="text-[10px] font-bold uppercase nb-fund-muted" data-i18n="accountNameLabel">Tên tài khoản</div>
                 <div id="bankAccountName" class="font-bold text-slate-900 dark:text-white mt-0.5 min-h-[18px] text-xs sm:text-sm break-words select-all"></div>
               </div>
               <div class="ctec-sub-surface p-2.5 rounded-lg border">
-                <div class="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400" data-i18n="bankNameLabel">Ngân hàng</div>
+                <div class="text-[10px] font-bold uppercase nb-fund-muted" data-i18n="bankNameLabel">Ngân hàng</div>
                 <div id="bankName" class="font-bold text-slate-900 dark:text-white mt-0.5 min-h-[18px] text-xs sm:text-sm break-words select-all"></div>
               </div>
             </div>
@@ -490,38 +591,38 @@
         <div class="flex flex-col gap-4">
           <div id="statCardTotal" class="flex-1 bg-indigo-50 border border-indigo-200 p-5 rounded-xl flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300" data-i18n="statTotalLabel">Tổng người đóng góp</span>
-              <span class="w-7 h-7 rounded-lg bg-indigo-100/80 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 inline-flex items-center justify-center text-xs shrink-0">
+              <span class="nb-stat-label text-xs font-bold uppercase tracking-wider" data-i18n="statTotalLabel">Tổng người đóng góp</span>
+              <span class="nb-stat-icon w-7 h-7 inline-flex items-center justify-center text-xs shrink-0">
                 <i class="fa-solid fa-users"></i>
               </span>
             </div>
-            <div class="ctec-num text-2xl font-extrabold text-indigo-800 dark:text-white mt-3 leading-none" id="totalCount">0</div>
+            <div class="nb-stat-num ctec-num text-2xl font-extrabold mt-3 leading-none" id="totalCount">0</div>
           </div>
 
           <div id="statCardPaid" class="flex-1 bg-emerald-50 border border-emerald-200 p-5 rounded-xl flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
-              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase" data-i18n="statPaidLabel">ĐÃ ĐÓNG</span>
-              <span id="selectedPeriodLabel1" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100/80 text-emerald-700 border border-emerald-200/80 shrink-0 leading-tight">CẢ KỲ</span>
+              <span class="nb-stat-label text-xs font-bold uppercase" data-i18n="statPaidLabel">ĐÃ ĐÓNG</span>
+              <span id="selectedPeriodLabel1" class="nb-period-pill text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 shrink-0 leading-tight">CẢ KỲ</span>
             </div>
-            <div class="ctec-num text-2xl font-extrabold text-emerald-700 dark:text-white mt-3 leading-none" id="cntPaid">0</div>
+            <div class="nb-stat-num ctec-num text-2xl font-extrabold mt-3 leading-none" id="cntPaid">0</div>
           </div>
         </div>
 
         <div class="flex flex-col gap-4">
           <div id="statCardRate" class="flex-1 bg-sky-50 border border-sky-200 p-5 rounded-xl flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
-              <span class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase" data-i18n="statRateLabel">Tỷ lệ hoàn thành</span>
-              <span id="selectedPeriodLabel3" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100/80 text-sky-700 border border-sky-200/80 shrink-0 leading-tight">CẢ KỲ</span>
+              <span class="nb-stat-label text-xs font-bold uppercase" data-i18n="statRateLabel">Tỷ lệ hoàn thành</span>
+              <span id="selectedPeriodLabel3" class="nb-period-pill text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 shrink-0 leading-tight">CẢ KỲ</span>
             </div>
-            <div class="ctec-num text-2xl font-extrabold text-sky-700 dark:text-white mt-3 leading-none" id="completionRate">0%</div>
+            <div class="nb-stat-num ctec-num text-2xl font-extrabold mt-3 leading-none" id="completionRate">0%</div>
           </div>
 
           <div id="statCardUnpaid" class="flex-1 bg-amber-50 border border-amber-200 p-5 rounded-xl flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
-              <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase" data-i18n="statUnpaidLabel">Chưa đóng / Quá hạn</span>
-              <span id="selectedPeriodLabel2" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100/80 text-amber-700 border border-amber-200/80 shrink-0 leading-tight">CẢ KỲ</span>
+              <span class="nb-stat-label text-xs font-bold uppercase" data-i18n="statUnpaidLabel">Chưa đóng / Quá hạn</span>
+              <span id="selectedPeriodLabel2" class="nb-period-pill text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 shrink-0 leading-tight">CẢ KỲ</span>
             </div>
-            <div class="ctec-num text-2xl font-extrabold text-amber-700 dark:text-white mt-3 leading-none" id="cntUnpaid">0</div>
+            <div class="nb-stat-num ctec-num text-2xl font-extrabold mt-3 leading-none" id="cntUnpaid">0</div>
           </div>
         </div>
       </div>
@@ -530,13 +631,13 @@
       <div class="ctec-surface-card p-4 rounded-xl shadow-sm border mb-6 flex flex-col gap-3">
         <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
         <div class="relative w-full lg:w-80 shrink-0">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên thành viên..." class="ctec-sub-surface w-full pl-10 pr-4 py-2 border rounded-lg text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 nb-fund-muted text-sm"></i>
+          <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên thành viên..." class="nb-input w-full pl-10 pr-4 py-2 text-sm transition">
         </div>
 
           <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto lg:justify-end">
             <div class="flex items-center gap-2">
-              <label for="monthSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase"><i class="fa-regular fa-calendar-check"></i> <span data-i18n="filterPeriodLabel">Kỳ thu:</span></label>
+              <label for="monthSelect" class="text-xs font-bold nb-fund-muted uppercase"><i class="fa-regular fa-calendar-check"></i> <span data-i18n="filterPeriodLabel">Kỳ thu:</span></label>
               <select id="monthSelect" class="ctec-select">
                 <option value="ALL" selected>CẢ KỲ</option>
                 <option value="0">T10/26</option><option value="1">T11/26</option>
@@ -547,7 +648,7 @@
             </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase"><i class="fa-solid fa-circle-check"></i> <span data-i18n="filterStatusLabel">Trạng thái:</span></span>
+            <span class="text-xs font-bold nb-fund-muted uppercase"><i class="fa-solid fa-circle-check"></i> <span data-i18n="filterStatusLabel">Trạng thái:</span></span>
             <div class="wheel-picker-wrap" id="statusWheelPicker">
               <button type="button" class="wheel-trigger min-w-[125px]" onclick="CTEC.toggleWheel('statusWheelPicker', event)">
                 <span id="statusWheelLabel">Tất cả trạng thái</span>
@@ -575,7 +676,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Ban:</span></span>
+          <span class="text-xs font-bold nb-fund-muted uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Ban:</span></span>
           <div id="deptChips" class="w-full sm:flex-1"></div>
         </div>
       </div>
@@ -632,8 +733,8 @@
         </div>
       </div>
 
-      <footer class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-        <p class="font-medium text-slate-700 dark:text-slate-300" data-i18n="footerText">Báo cáo quỹ &amp; tài chính chính thức CTEC | Thực hiện bởi Nhat Minh</p>
+      <footer class="nb-fund-footer mt-8 pt-6 text-center text-xs">
+        <p class="font-semibold nb-fund-ink" data-i18n="footerText">Báo cáo quỹ &amp; tài chính chính thức CTEC | Thực hiện bởi Nhat Minh</p>
       </footer>
     </main>
   </div>
