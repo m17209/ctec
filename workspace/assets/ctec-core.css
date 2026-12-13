@@ -218,12 +218,12 @@ textarea {
 }
 
 html.dark .sticky-name-col {
-  background-color: #162032 !important;
-  box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.55);
+  background-color: #002060 !important;
+  box-shadow: 2px 0 0 #8ECAE6;
 }
 
 html.dark tr.group:hover .sticky-name-col {
-  background-color: #1e293b !important;
+  background-color: #012436 !important;
 }
 
 /* Dark Mode Surface Layering */
@@ -423,13 +423,38 @@ html.dark textarea::placeholder {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 7px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--ctec-border);
-  background: var(--ctec-surface-muted);
+  border-radius: 3px;
+  border: 2px solid #000000;
+  background: #FFFFFF;
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ctec-text);
+  font-weight: 700;
+  color: #023047;
+  box-shadow: 2px 2px 0 #000000;
   cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.wheel-trigger:hover {
+  background: #E2F1F9;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.wheel-trigger:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+html.dark .wheel-trigger {
+  background: #012436;
+  border-color: #8ECAE6;
+  color: #FAF9F6;
+  box-shadow: 2px 2px 0 #FFB703;
+}
+
+html.dark .wheel-trigger:hover {
+  background: #023047;
+  box-shadow: 3px 3px 0 #FFB703;
 }
 
 .wheel-popover {
@@ -439,10 +464,10 @@ html.dark textarea::placeholder {
   z-index: 40;
   margin-top: 0.375rem;
   min-width: 14rem;
-  border-radius: 10px;
+  border-radius: 3px;
   background: var(--ctec-surface);
-  border: 1px solid var(--ctec-border);
-  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.25);
+  border: 2.5px solid var(--nb-border-color, #000000);
+  box-shadow: 4px 4px 0 var(--nb-shadow-color, #000000);
   overflow: hidden;
 }
 
@@ -1397,8 +1422,8 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
     align-items: start;
     padding: 0.875rem 1rem;
     background: var(--ctec-surface);
-    border: 1px solid var(--ctec-border);
-    border-radius: 10px;
+    border: 2.5px solid var(--nb-border-color, #000000);
+    border-radius: 3px;
     box-shadow: var(--ctec-shadow);
   }
 
@@ -1429,11 +1454,13 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
     height: 2rem;
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    background: var(--ctec-surface-subtle) !important;
-    color: var(--ctec-text-muted);
+    border-radius: 3px;
+    border: 2px solid #000000;
+    background: #FFB703 !important;
+    color: #000000 !important;
+    font-family: var(--font-mono, monospace);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 800;
   }
 
   html body .ctec-roster-table td.ctec-rc-name {
@@ -1593,57 +1620,70 @@ html body .ctec-header .ctec-nav-btn {
   justify-content: center;
   min-height: 2.25rem;
   padding: 0 0.85rem;
-  border-radius: 6px;
-  border: 1px solid #DDD6C5;
+  border-radius: 3px;
+  border: 2px solid #000000;
   background: #FFFFFF;
-  color: #3b2e50;
+  color: #023047;
   font-family: inherit;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+  box-shadow: 2px 2px 0 #000000;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .ctec-chip:hover {
-  background: #EDE6F5;
+  background: #E2F1F9;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.ctec-chip:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #000000;
 }
 
 .ctec-chip.is-active,
 .ctec-chip.is-active:hover {
-  background: #5B3E7A;
-  border-color: #5B3E7A;
-  color: #FFFFFF;
+  background: #FFB703;
+  border-color: #000000;
+  color: #000000;
+  box-shadow: 2px 2px 0 #000000;
+  transform: none;
 }
 
 .ctec-chip:focus-visible,
 .ctec-select:focus-visible {
-  outline: 2px solid #5B3E7A;
+  outline: 2.5px solid #0A6CFF;
   outline-offset: 2px;
 }
 
 html.dark .ctec-chip {
-  background: #1e293b;
-  border-color: #334155;
-  color: #cbd5e1;
+  background: #012436;
+  border-color: #8ECAE6;
+  color: #FAF9F6;
+  box-shadow: 2px 2px 0 #000000;
 }
 
 html.dark .ctec-chip:hover {
-  background: #2a3650;
+  background: #023047;
+  box-shadow: 3px 3px 0 #FFB703;
 }
 
 html.dark .ctec-chip.is-active,
 html.dark .ctec-chip.is-active:hover {
-  background: #5B3E7A;
-  border-color: #8d6bb0;
-  color: #FFFFFF;
+  background: #FFB703;
+  border-color: #000000;
+  color: #000000;
+  box-shadow: 2px 2px 0 #8ECAE6;
 }
 
 html.dark .ctec-chip:focus-visible,
 html.dark .ctec-select:focus-visible {
-  outline-color: #c4b5fd;
+  outline-color: #FFB703;
 }
 
 @media (min-width: 768px) {
@@ -1667,42 +1707,44 @@ html.dark .ctec-select:focus-visible {
   height: 2.25rem;
   min-width: 7rem;
   padding: 0 2rem 0 0.75rem;
-  border-radius: 6px;
-  border: 1px solid #DDD6C5;
+  border-radius: 3px;
+  border: 2px solid #000000;
   background-color: #FFFFFF;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23023047' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
   background-size: 0.65rem;
-  color: #1e293b;
+  color: #023047;
   font-family: inherit;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 #000000;
   cursor: pointer;
 }
 
 .ctec-select:hover {
-  border-color: #b9ad94;
+  background-color: #E2F1F9;
 }
 
 .ctec-select:focus {
-  border-color: #5B3E7A;
+  border-color: #0A6CFF;
 }
 
 html.dark .ctec-select {
-  border-color: #334155;
-  background-color: #1e293b;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
-  color: #e2e8f0;
+  border-color: #8ECAE6;
+  background-color: #012436;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238ECAE6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  color: #FAF9F6;
+  box-shadow: 2px 2px 0 #FFB703;
 }
 
 html.dark .ctec-select:hover {
-  border-color: #475569;
+  background-color: #023047;
 }
 
 html.dark .ctec-select option {
-  background: #1e293b;
-  color: #e2e8f0;
+  background: #023047;
+  color: #FAF9F6;
 }
 
 
@@ -1789,3 +1831,130 @@ html.dark .ctec-footer {
 html.dark .ctec-footer a {
   color: #FFB703;
 }
+
+
+/* ===================================================================
+ * NEO-BRUTALISM WORKSPACE COMPONENTS (Roster / Fund / Schedule)
+ * Chuẩn viền 2.5px, bóng cứng 4px 4px 0, tương phản WCAG AA/AAA (≥ 7:1)
+ * =================================================================== */
+.nb-card {
+  background-color: #FFFFFF !important;
+  border: 2.5px solid #000000 !important;
+  border-radius: 3px !important;
+  box-shadow: 4px 4px 0 #000000 !important;
+  color: #023047;
+}
+html.dark .nb-card {
+  background-color: #002060 !important;
+  border-color: #8ECAE6 !important;
+  box-shadow: 4px 4px 0 #FFB703 !important;
+  color: #FAF9F6;
+}
+
+.nb-sub-card {
+  background-color: #FAF9F6 !important;
+  border: 2px solid #000000 !important;
+  border-radius: 3px !important;
+  box-shadow: 2px 2px 0 #000000 !important;
+  color: #023047;
+}
+html.dark .nb-sub-card {
+  background-color: #012436 !important;
+  border-color: #8ECAE6 !important;
+  box-shadow: 2px 2px 0 #000000 !important;
+  color: #FAF9F6;
+}
+
+.nb-input {
+  background-color: #FAF9F6 !important;
+  border: 2px solid #000000 !important;
+  border-radius: 3px !important;
+  color: #023047 !important;
+  font-weight: 500;
+  box-shadow: 2px 2px 0 #000000;
+}
+.nb-input::placeholder {
+  color: #1E3A5F !important;
+  opacity: 0.78;
+}
+.nb-input:focus {
+  outline: none;
+  background-color: #FFFFFF !important;
+  box-shadow: 3px 3px 0 #0A6CFF;
+}
+html.dark .nb-input {
+  background-color: #012436 !important;
+  border-color: #8ECAE6 !important;
+  color: #FAF9F6 !important;
+  box-shadow: 2px 2px 0 #000000;
+}
+html.dark .nb-input::placeholder {
+  color: #8ECAE6 !important;
+  opacity: 0.85;
+}
+html.dark .nb-input:focus {
+  border-color: #FFB703 !important;
+  box-shadow: 3px 3px 0 #FFB703;
+}
+
+/* Nút làm mới dữ liệu trên header */
+.ctec-header .ctec-nav-btn {
+  border-radius: 3px !important;
+  border: 2px solid #000000 !important;
+  background: #FFB703 !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+  box-shadow: 2px 2px 0 #000000 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+.ctec-header .ctec-nav-btn:hover:not(:disabled) {
+  background: #FB8500 !important;
+  color: #000000 !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #000000 !important;
+}
+.ctec-header .ctec-nav-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #000000 !important;
+}
+
+/* Department & Status Badges — luôn nền pastel rõ + chữ đen + viền đen 2px */
+.ctec-dept-badge {
+  border-radius: 2px !important;
+  border: 2px solid #000000 !important;
+  font-weight: 700 !important;
+  box-shadow: 1.5px 1.5px 0 #000000;
+  color: #000000 !important;
+}
+html:not(.dark) .ctec-dept-badge.bg-indigo-50 { background-color: #B1CAF0 !important; }
+html:not(.dark) .ctec-dept-badge.bg-sky-50 { background-color: #A5DFFE !important; }
+html:not(.dark) .ctec-dept-badge.bg-red-50 { background-color: #EEA8AD !important; }
+html:not(.dark) .ctec-dept-badge.bg-amber-50 { background-color: #F1E3B8 !important; }
+html:not(.dark) .ctec-dept-badge.bg-emerald-50 { background-color: #96EABC !important; }
+html:not(.dark) .ctec-dept-badge.bg-pink-50 { background-color: #EEA8AD !important; }
+
+.ctec-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 2px;
+  border: 2px solid #000000;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: 1.5px 1.5px 0 #000000;
+  color: #000000 !important;
+}
+.ctec-status--official { background-color: #96EABC !important; }
+.ctec-status--probationary { background-color: #F1E3B8 !important; }
+.ctec-status--inactive { background-color: #EEA8AD !important; }
+.ctec-status--other { background-color: #A5DFFE !important; }
+
+/* Nhãn chức vụ tương phản cao trong bảng Roster */
+.nb-role-exec { color: #0A6CFF; font-weight: 800; }
+.nb-role-lead { color: #023047; font-weight: 700; }
+.nb-role-member { color: #002060; font-weight: 600; }
+html.dark .nb-role-exec { color: #FFB703 !important; }
+html.dark .nb-role-lead { color: #FAF9F6 !important; }
+html.dark .nb-role-member { color: #8ECAE6 !important; }
