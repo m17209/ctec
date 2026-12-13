@@ -185,6 +185,117 @@ html.dark .wt-danger-btn:hover {
   border-top: 1px solid var(--ctec-border);
 }
 
+/* Chú thích cử chỉ: Desktop giữ 4 dòng; < 640px rút gọn còn 1 dòng ngắn */
+.wt-hint-short {
+  display: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+@media (max-width: 639.98px) {
+  .wt-stage-footer .wt-hint-item {
+    display: none;
+  }
+
+  .wt-stage-footer .wt-hint-short {
+    display: inline-flex;
+  }
+}
+
+/* Cụm 2 nút nổi góc dưới phải khung cây thông (40×40px) */
+.wt-view-controls {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 15;
+  display: flex;
+  gap: 0.5rem;
+  cursor: default;
+}
+
+.wt-view-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #DDD6C5;
+  background: #FAF8EE;
+  color: #5B3E7A;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+/* Giữ đúng 40×40px trên điện thoại (quy tắc vùng chạm chung của ctec-core.css sẽ nâng nút lên 44px) */
+html body .wt-view-controls .wt-view-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.wt-view-btn:hover {
+  background: #EDE6F5;
+}
+
+.wt-view-btn:active {
+  transform: scale(0.94);
+}
+
+.wt-view-btn:focus-visible {
+  outline: 2px solid #5B3E7A;
+  outline-offset: 2px;
+}
+
+.wt-view-btn[aria-pressed="true"] {
+  background: #5B3E7A;
+  border-color: #5B3E7A;
+  color: #FAF8EE;
+}
+
+.wt-view-btn[aria-pressed="true"] i {
+  animation: wt-spin 6s linear infinite;
+}
+
+@keyframes wt-spin {
+  to { transform: rotate(360deg); }
+}
+
+html.dark .wt-view-btn {
+  background: rgba(19, 27, 46, 0.92);
+  border-color: #334155;
+  color: #cdb9e8;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+html.dark .wt-view-btn:hover {
+  background: #1e293b;
+}
+
+html.dark .wt-view-btn[aria-pressed="true"] {
+  background: #5B3E7A;
+  border-color: #8d6bb0;
+  color: #FAF8EE;
+}
+
+html.dark .wt-view-btn:focus-visible {
+  outline-color: #c4b5fd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-view-btn,
+  .wt-view-btn[aria-pressed="true"] i {
+    transition: none;
+    animation: none;
+  }
+}
+
 /* Khu vực danh sách lời chúc */
 .wt-toolbar-card,
 .wt-empty-card {
