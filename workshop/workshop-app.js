@@ -117,14 +117,6 @@
       </a>`;
     }).join('');
 
-    // Badge gọn: số booth đang chuẩn bị (ẩn khi không còn booth nào chờ)
-    const status = $('boothStatus');
-    if (status) {
-      const label = soon === 1 && t.statusOne ? t.statusOne : fill(t.status, { soon });
-      status.textContent = label;
-      const wrap = status.closest('p');
-      if (wrap) wrap.hidden = soon === 0;
-    }
   }
 
   function applyLanguage(nextLang) {
