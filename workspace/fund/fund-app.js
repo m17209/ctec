@@ -628,20 +628,20 @@ function renderTableHeader() {
   const ms = getMonths(lang);
 
   const base =
-    `<th class="py-3.5 px-3 sm:px-4 text-center w-14 bg-[#111827] text-white border-r border-slate-800">${CTEC.escapeHtml(t.colNo)}</th>` +
-    `<th class="sticky-name-col bg-[#111827] text-white py-3.5 px-4 sm:px-5 border-r border-slate-800 min-w-[165px] sm:min-w-[200px]">${CTEC.escapeHtml(t.colFullName)}</th>` +
-    `<th class="py-3.5 px-5 bg-[#111827] text-white border-r border-slate-800 min-w-[210px]">${CTEC.escapeHtml(t.colDept)}</th>`;
+    `<th class="py-3.5 px-3 sm:px-4 text-center w-14 border-r">${CTEC.escapeHtml(t.colNo)}</th>` +
+    `<th class="sticky-name-col py-3.5 px-4 sm:px-5 border-r border-slate-800 min-w-[165px] sm:min-w-[200px]">${CTEC.escapeHtml(t.colFullName)}</th>` +
+    `<th class="py-3.5 px-5 border-r min-w-[210px]">${CTEC.escapeHtml(t.colDept)}</th>`;
 
   if (selectedMonthIndex === "ALL") {
-    const mCols = ms.map((m, idx) => `<th class="py-3.5 px-3 text-center bg-[#111827] text-white ${idx < ms.length - 1 ? "border-r border-slate-800" : ""}">${CTEC.escapeHtml(m)}</th>`).join("");
-    document.getElementById("tableHead").innerHTML = `<tr class="bg-[#111827] text-white border-b border-slate-800 text-xs font-bold uppercase tracking-wider">${base}${mCols}</tr>`;
+    const mCols = ms.map((m, idx) => `<th class="py-3.5 px-3 text-center ${idx < ms.length - 1 ? "border-r" : ""}">${CTEC.escapeHtml(m)}</th>`).join("");
+    document.getElementById("tableHead").innerHTML = `<tr class="text-xs font-bold uppercase tracking-wider">${base}${mCols}</tr>`;
   } else {
     const mName = ms[selectedMonthIndex];
     document.getElementById("tableHead").innerHTML =
-      `<tr class="bg-[#111827] text-white border-b border-slate-800 text-xs font-bold uppercase tracking-wider">${base}` +
-        `<th class="py-3.5 px-4 text-center bg-[#111827] text-white border-r border-slate-800 min-w-[150px]">${CTEC.escapeHtml(t.colPayStatus)} (${CTEC.escapeHtml(mName)})</th>` +
-        `<th class="py-3.5 px-4 text-center bg-[#111827] text-white border-r border-slate-800 min-w-[150px]">${CTEC.escapeHtml(t.colArrears)} (${CTEC.escapeHtml(mName)})</th>` +
-        `<th class="py-3.5 px-5 bg-[#111827] text-white min-w-[160px]">${CTEC.escapeHtml(t.colNote)}</th>` +
+      `<tr class="text-xs font-bold uppercase tracking-wider">${base}` +
+        `<th class="py-3.5 px-4 text-center border-r min-w-[150px]">${CTEC.escapeHtml(t.colPayStatus)} (${CTEC.escapeHtml(mName)})</th>` +
+        `<th class="py-3.5 px-4 text-center border-r min-w-[150px]">${CTEC.escapeHtml(t.colArrears)} (${CTEC.escapeHtml(mName)})</th>` +
+        `<th class="py-3.5 px-5 min-w-[160px]">${CTEC.escapeHtml(t.colNote)}</th>` +
       `</tr>`;
   }
 }
@@ -675,14 +675,14 @@ function renderTable() {
       const debtHtml = key === "DEBT"
         ? renderArrearsBadge(deadlineDay, lang)
         : (key === "PAID"
-          ? `<span class="ctec-label text-xs font-semibold text-emerald-600 dark:text-emerald-400">${CTEC.escapeHtml(t.clearedText)}</span>`
-          : `<span class="ctec-label text-xs font-semibold text-amber-600 dark:text-amber-400">${CTEC.escapeHtml(t.pendingText)}</span>`);
+          ? `<span class="ctec-label text-xs nb-arrears-cleared">${CTEC.escapeHtml(t.clearedText)}</span>`
+          : `<span class="ctec-label text-xs nb-arrears-pending">${CTEC.escapeHtml(t.pendingText)}</span>`);
 
       rows.push(
         `${prefix}` +
-        `<td class="py-3 px-4 text-center border-r border-slate-100 dark:border-slate-800 bg-indigo-50/30 dark:bg-indigo-950/25">${getBadgeHtml(key, lang)}</td>` +
+        `<td class="py-3 px-4 text-center border-r border-slate-100 dark:border-slate-800 ">${getBadgeHtml(key, lang)}</td>` +
         `<td class="py-3 px-4 text-center border-r border-slate-100 dark:border-slate-800">${debtHtml}</td>` +
-        `<td class="py-3 px-5 text-xs text-slate-500 dark:text-slate-400"><span>${noteText}</span></td></tr>`
+        `<td class="py-3 px-5 text-xs nb-fund-ink"><span>${noteText}</span></td></tr>`
       );
     }
   });
