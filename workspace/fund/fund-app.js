@@ -329,20 +329,10 @@ function renderArrearsBadge(dayVal, lang) {
   return `<span class="fund-badge-debt inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700/60 whitespace-nowrap">${CTEC.escapeHtml(label)}</span>`;
 }
 
-// Ô chọn kỳ thu (<select> chuẩn) — lấy từ getMonthOptions để VI/EN luôn khớp
-function renderMonthSelect(lang) {
-  const sel = document.getElementById("monthSelect");
-  if (!sel) return;
-  sel.innerHTML = getMonthOptions(lang)
-    .map(o => `<option value="${CTEC.escapeHtml(o.value)}">${CTEC.escapeHtml(o.label)}</option>`)
-    .join("");
-  sel.value = String(selectedMonthIndex);
-}
-
-// Lọc theo ban: gọi từ chip hoặc từ nơi khác (đồng bộ với chip đang chọn)
+// Lọc theo ban: gọi từ WheelPicker hoặc từ nơi khác (đồng bộ với WheelPicker đang chọn)
 function setFilter(dept) {
   currentDept = dept;
-  CTEC.setChipValue("deptChips", dept);
+  CTEC.setWheelValue("deptWheelPicker", dept);
   updateStats();
   renderTable();
 }
@@ -423,10 +413,11 @@ function applyFundStaticI18n(lang) {
     if (t[key] !== undefined) el.title = t[key];
   });
 
-  CTEC.updateChipOptions("deptChips", getDeptOptions(lang), t.filterDeptLabel);
-  renderMonthSelect(lang);
+  CTEC.updateWheelOptions("deptWheelPicker", getDeptOptions(lang), true);
+  CTEC.updateWheelOptions("monthWheelPicker", getMonthOptions(lang), true);
   CTEC.updateWheelOptions("statusWheelPicker", getStatusOptions(lang), true);
   document.getElementById("fundViewToggle")?.setAttribute("aria-label", t.viewToggleLabel);
+  document.getElementById("deptSelect")?.setAttribute("aria-label", t.filterDeptLabel);
   document.getElementById("monthSelect")?.setAttribute("aria-label", t.filterPeriodLabel);
 }
 
@@ -698,19 +689,26 @@ function renderTable() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const initLang = CTEC.getSavedLang();
-  CTEC.createFilterChips({
-    id: "deptChips",
+  CTEC.createWheelPicker({
+    id: "deptWheelPicker",
+    listId: "deptDrumList",
+    labelId: "deptWheelLabel",
+    selectId: "deptSelect",
     options: getDeptOptions(initLang),
-    value: currentDept,
-    label: (FUND_I18N[initLang] || FUND_I18N.vi).filterDeptLabel,
     onSelect: val => { currentDept = val; updateStats(); renderTable(); }
   });
-  document.getElementById("monthSelect")?.addEventListener("change", e => {
-    const val = e.target.value;
-    selectedMonthIndex = val === "ALL" ? "ALL" : parseInt(val, 10);
-    updateStats();
-    renderTableHeader();
-    renderTable();
+  CTEC.createWheelPicker({
+    id: "monthWheelPicker",
+    listId: "monthDrumList",
+    labelId: "monthWheelLabel",
+    selectId: "monthSelect",
+    options: getMonthOptions(initLang),
+    onSelect: val => {
+      selectedMonthIndex = val === "ALL" ? "ALL" : parseInt(val, 10);
+      updateStats();
+      renderTableHeader();
+      renderTable();
+    }
   });
   CTEC.createWheelPicker({
     id: "statusWheelPicker",
