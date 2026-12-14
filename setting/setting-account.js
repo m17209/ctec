@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
       signedOut: 'Đăng nhập để đặt tên người dùng và kích hoạt thành viên.',
       offline: 'Không kết nối được máy chủ tài khoản. Kiểm tra mạng rồi thử lại.',
       google: 'Đăng nhập bằng Google', retry: 'Thử lại', logout: 'Đăng xuất',
-      member: 'Thành viên', guest: 'Khách', codeActive: 'Mã đã kích hoạt',
+      member: 'Thành viên', guest: 'Khách', dept: 'Ban', codeActive: 'Mã đã kích hoạt',
       username: 'Tên người dùng', save: 'Lưu',
       usernameRule: '3–20 ký tự: a–z, 0–9, dấu _ và dấu chấm.',
       usernameFirst: 'Lần đầu đặt được ngay. Sau đó phải chờ 30 ngày mới đổi tiếp.',
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
       signedOut: 'Sign in to choose a username and activate your membership.',
       offline: 'Cannot reach the account server. Check your connection and try again.',
       google: 'Sign in with Google', retry: 'Try again', logout: 'Sign out',
-      member: 'Member', guest: 'Guest', codeActive: 'Activated code',
+      member: 'Member', guest: 'Guest', dept: 'Department', codeActive: 'Activated code',
       username: 'Username', save: 'Save',
       usernameRule: '3–20 characters: a–z, 0–9, underscore and dot.',
       usernameFirst: 'Your first choice applies right away. After that you wait 30 days to change it.',
@@ -168,6 +168,12 @@ document.addEventListener('DOMContentLoaded', () => {
     $('acc-signed-in').hidden = !user;
     $('acc-member').hidden = !member;
     $('acc-member-code').textContent = user?.member?.memberCode || '';
+
+    // Huy hiệu Ban gắn với tài khoản (GUEST → nhãn Khách)
+    const dept = CTEC.auth.getDept();
+    $('acc-dept-badge').innerHTML = dept === CTEC.GUEST_DEPT
+      ? CTEC.renderDeptBadge(dept, t.guest)
+      : CTEC.renderDeptBadge(dept, CTEC.DEPT_KEYS.includes(dept) ? CTEC.getDeptLabel(dept, lang()) : dept);
     $('acc-guest').hidden = !user || member;
     $('acc-change-email').hidden = !member;
     $('acc-transfer-result').hidden = !member || !transfer;
