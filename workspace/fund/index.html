@@ -31,7 +31,7 @@
     .ctec-surface-card {
       background-color: #FFFFFF !important;
       border: 2.5px solid #000000 !important;
-      border-radius: 3px !important;
+      border-radius: 10px !important;
       box-shadow: 4px 4px 0 #000000 !important;
       color: #023047;
     }
@@ -45,7 +45,7 @@
     .ctec-sub-surface {
       background-color: #FAF9F6 !important;
       border: 2px solid #000000 !important;
-      border-radius: 3px !important;
+      border-radius: 10px !important;
       box-shadow: 2px 2px 0 #000000;
       color: #023047;
     }
@@ -68,14 +68,14 @@
       background-color: #FFB703 !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
     }
 
     .nb-qr-pill {
       background-color: #FFB703 !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
       box-shadow: 2px 2px 0 #000000;
     }
 
@@ -91,7 +91,7 @@
       color: #002060 !important;
       background-color: #F1E3B8;
       border: 1.5px solid #000000;
-      border-radius: 2px;
+      border-radius: 8px;
       padding: 3px 8px;
     }
     html.dark .nb-dept-note {
@@ -106,7 +106,7 @@
     #statCardRate,
     #statCardUnpaid {
       border: 2.5px solid #000000 !important;
-      border-radius: 3px !important;
+      border-radius: 10px !important;
       box-shadow: 4px 4px 0 #000000 !important;
     }
     #statCardTotal { background-color: #B1CAF0 !important; }
@@ -122,13 +122,13 @@
       background-color: #FFFFFF !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
     }
     .nb-period-pill {
       background-color: #FFFFFF !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
     }
 
     html.dark #statCardTotal,
@@ -167,7 +167,7 @@
       background-color: #96EABC !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
       font-weight: 700 !important;
       box-shadow: 1.5px 1.5px 0 #000000;
     }
@@ -175,7 +175,7 @@
       background-color: #F1E3B8 !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
       font-weight: 700 !important;
       box-shadow: 1.5px 1.5px 0 #000000;
     }
@@ -183,7 +183,7 @@
       background-color: #EEA8AD !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
       font-weight: 700 !important;
       box-shadow: 1.5px 1.5px 0 #000000;
     }
@@ -299,7 +299,7 @@
       max-width: 100% !important;
       max-height: 100% !important;
       object-fit: contain;
-      border-radius: 2px;
+      border-radius: 8px;
       display: block;
     }
 
@@ -309,7 +309,7 @@
       gap: 6px;
       padding: 4px;
       margin-bottom: 0.75rem;
-      border-radius: 3px;
+      border-radius: 10px;
       border: 2px solid #000000;
       background: #F4F2E7;
       box-shadow: 3px 3px 0 #000000;
@@ -321,7 +321,7 @@
       justify-content: center;
       gap: 0.45rem;
       min-height: 40px;
-      border-radius: 2px;
+      border-radius: 8px;
       border: 2px solid transparent;
       background: transparent;
       color: #023047;
@@ -365,7 +365,7 @@
       align-items: center;
       gap: 0.35rem;
       padding: 0.25rem 0.6rem;
-      border-radius: 2px;
+      border-radius: 8px;
       border: 2px solid #000000;
       font-size: 0.6875rem;
       font-weight: 700;
@@ -376,7 +376,7 @@
     .fund-cards { display: none; }
     .fund-card {
       padding: 0.875rem;
-      border-radius: 3px;
+      border-radius: 10px;
       background: #FFFFFF;
       border: 2.5px solid #000000;
       box-shadow: 4px 4px 0 #000000;
@@ -394,7 +394,7 @@
       height: 2rem;
       display: grid;
       place-items: center;
-      border-radius: 3px;
+      border-radius: 10px;
       border: 2px solid #000000;
       background: #FFB703;
       color: #000000;
@@ -440,7 +440,7 @@
       gap: 4px;
       min-height: 46px;
       padding: 5px 2px;
-      border-radius: 2px;
+      border-radius: 8px;
       border: 2px solid #000000;
       text-align: center;
       line-height: 1;
@@ -470,7 +470,7 @@
       gap: 0.4rem;
       margin: 0.625rem 0 0;
       padding: 0.5rem 0.625rem;
-      border-radius: 2px;
+      border-radius: 8px;
       border: 2px solid #000000;
       background: #FAF9F6;
       color: #023047;
@@ -510,6 +510,7 @@
   <!-- Tailwind đã build sẵn (thay cho cdn.tailwindcss.com). Đặt SAU mọi CSS khác để giữ nguyên thứ tự cascade như bản CDN cũ.
        Khi thêm / đổi class Tailwind: chạy tools/build-ctec-css.sh để build lại. -->
   <link rel="stylesheet" href="../assets/ctec-tw.css">
+  <link rel="stylesheet" href="../assets/squircle.css">
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
