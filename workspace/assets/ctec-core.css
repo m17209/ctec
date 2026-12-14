@@ -1446,7 +1446,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
     box-shadow: none;
   }
 
-  /* Dòng 1:  ① Họ tên ............ [Trạng thái] */
+  /* Dòng 1:  ① Họ tên ............ [Tag ban] */
   html body .ctec-roster-table td.ctec-rc-no {
     grid-column: 1;
     grid-row: 1;
@@ -1474,25 +1474,28 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
     overflow-wrap: anywhere;
   }
 
-  html body .ctec-roster-table td.ctec-rc-status {
+  /* Tag tên ban: góc trên bên phải của thẻ */
+  html body .ctec-roster-table td.ctec-rc-dept {
     grid-column: 3;
     grid-row: 1;
-    align-self: center;
+    align-self: start;
     justify-self: end;
   }
 
-  /* Dòng 2: chức vụ — Dòng 3: ban */
+  /* Dòng 2: chức vụ ............ [Trạng thái] */
   html body .ctec-roster-table td.ctec-rc-role {
-    grid-column: 2 / -1;
+    grid-column: 2;
     grid-row: 2;
+    align-self: center;
     font-size: 0.875rem;
     line-height: 1.4;
   }
 
-  html body .ctec-roster-table td.ctec-rc-dept {
-    grid-column: 2 / -1;
-    grid-row: 3;
-    margin-top: 0.25rem;
+  html body .ctec-roster-table td.ctec-rc-status {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
+    justify-self: end;
   }
 }
 
