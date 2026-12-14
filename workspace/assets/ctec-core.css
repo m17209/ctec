@@ -1961,3 +1961,59 @@ html:not(.dark) .ctec-dept-badge.bg-pink-50 { background-color: #EEA8AD !importa
 html.dark .nb-role-exec { color: #FFB703 !important; }
 html.dark .nb-role-lead { color: #FAF9F6 !important; }
 html.dark .nb-role-member { color: #8ECAE6 !important; }
+
+/* ===================================================================
+ * CỔNG WORKSPACE: che trang cho tới khi ctec-core.js xác nhận role 'member'
+ * Hai luật tách riêng để trình duyệt chưa có :has() vẫn hiểu luật thứ hai.
+ * Luật :has() che ngay từ đầu (không nháy nội dung): chỉ trang trong /workspace/
+ * mới nạp CSS này bằng "./assets/…" hoặc "../assets/…".
+ * ================================================================= */
+html:has(> head > link:is([href="./assets/ctec-core.css"], [href="../assets/ctec-core.css"])):not([data-ctec-member]) body {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html.ctec-gate:not([data-ctec-member]) body {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Nút Tài khoản trên header */
+html body .ctec-header .ctec-account-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 0.625rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  color: var(--ctec-header-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html body .ctec-header .ctec-account-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.ctec-account-btn span {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 559.98px) {
+  html body .ctec-header .ctec-account-btn {
+    padding: 0 0.375rem;
+    font-size: 0.6875rem;
+  }
+  .ctec-account-btn i { display: none; }
+  .ctec-account-btn span { max-width: 9ch; }
+}
+
+@media (max-width: 399.98px) {
+  .ctec-account-btn span { max-width: 7ch; }
+}
