@@ -14,7 +14,7 @@
   const BOOTHS = [
     { id: 1, color: 'amber',   icon: 'fa-tree',             url: './wish-tree/index.html', title: { vi: 'Cây Điều Ước', en: 'Wish Tree' }, desc: { vi: 'Thì thầm một điều ước nhỏ, để nó lấp lánh cùng muôn vì sao trong đêm hội.', en: 'Whisper a small wish and let it shimmer among the stars of the festive night.' } },
     { id: 2, color: 'sky',     icon: 'fa-tower-broadcast',           url: './radio/index.html', title: { vi: 'Radio CTEC', en: 'CTEC Radio' }, desc: { vi: 'Vặn nhẹ một núm xoay, lắng nghe giai điệu trôi qua và tìm tần số hợp với tâm trạng của bạn.', en: 'Turn a gentle dial, let the melodies drift by and find the frequency that suits your mood.' } },
-    { id: 3, color: 'violet',  icon: 'fa-pen-nib',          url: '', title: null, desc: null },
+    { id: 3, color: 'violet',  icon: 'fa-camera-retro',     url: './photobooth/index.html', title: { vi: 'CTEC Photobooth', en: 'CTEC Photobooth' }, desc: { vi: 'Chụp ảnh lấy ngay qua webcam hoặc camera điện thoại, ghép khung 2×6 và 4×6 đậm chất CTEC.', en: 'Snap instant photos via webcam or phone camera with custom 2×6 and 4×6 CTEC frames.' } },
     { id: 4, color: 'emerald', icon: 'fa-gamepad',          url: '', title: null, desc: null },
     { id: 5, color: 'indigo',  icon: 'fa-microphone-lines', url: '', title: null, desc: null },
     { id: 6, color: 'slate',   icon: 'fa-gift',             url: '', title: null, desc: null }
