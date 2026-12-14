@@ -241,16 +241,40 @@
         </div>
       </div>
 
-      <!-- Thanh tìm kiếm & lọc ban (Filter Chips) -->
+      <!-- Thanh tìm kiếm & lọc ban (WheelPicker) -->
       <div class="nb-card p-4 mb-6 flex flex-col gap-3">
         <div class="relative w-full sm:w-80">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 nb-roster-muted text-sm"></i>
           <input type="text" id="searchInput" oninput="renderTable()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm theo tên (gõ có dấu hoặc không dấu)..." autocomplete="off" spellcheck="false" enterkeyhint="search" class="nb-input w-full pl-10 pr-4 py-2 text-sm transition">
         </div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <span class="text-xs font-bold nb-roster-muted uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Lọc theo ban:</span></span>
-          <div id="deptChips" class="w-full sm:flex-1"></div>
+          <div class="wheel-picker-wrap" id="deptWheelPicker">
+            <button type="button" class="wheel-trigger" style="min-width: 220px;" onclick="CTEC.toggleWheel('deptWheelPicker', event)">
+              <span id="deptWheelLabel">Tất cả</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-slate-400"></i>
+            </button>
+            <div class="wheel-popover" style="left: 0; right: auto; min-width: 16rem;" onclick="event.stopPropagation()">
+              <div class="wheel-drum-viewport">
+                <div class="wheel-center-highlight"></div>
+                <div class="wheel-drum-list" id="deptDrumList"></div>
+              </div>
+              <div class="wheel-footer">
+                <span data-i18n="wheelHint">Kéo hoặc cuộn</span>
+                <button type="button" class="wheel-confirm-btn" onclick="CTEC.closeAllWheels()" data-i18n="wheelDone">Xong</button>
+              </div>
+            </div>
+          </div>
+          <select id="deptSelect" class="hidden">
+            <option value="ALL" selected>ALL</option>
+            <option value="EXCUTIVE BOARD">EXCUTIVE BOARD</option>
+            <option value="DESIGN">DESIGN</option>
+            <option value="CONTENT">CONTENT</option>
+            <option value="PUBLIC RELATIONS">PUBLIC RELATIONS</option>
+            <option value="EVENT &amp; EXTERNAL RELATIONS">EVENT &amp; EXTERNAL RELATIONS</option>
+            <option value="HUMAN RESOURCES">HUMAN RESOURCES</option>
+          </select>
         </div>
       </div>
 
