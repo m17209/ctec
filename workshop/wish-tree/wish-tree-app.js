@@ -117,8 +117,11 @@
       modalComposeTitle: 'Treo Ornament Lời Chúc',
       modalEditTitle: 'Chỉnh sửa Lời Chúc',
       labelStyle: 'Chọn mẫu ornament trang trí',
-      labelSender: 'Tên người gửi',
-      senderPlaceholder: 'VD: Minh Duy (hoặc để trống)',
+      postingAs: 'Người gửi:',
+      btnLoginAtSetting: 'Đăng nhập Google tại Cài đặt',
+      loginInvite: 'Đăng nhập để treo lời chúc. Tên gửi sẽ là @username của bạn.',
+      loginUnknown: 'Chưa kiểm tra được phiên đăng nhập. Hãy kiểm tra mạng hoặc đăng nhập lại.',
+      loginTitle: 'Đăng nhập để viết điều ước',
       labelDept: 'Ban / Nhóm',
       labelWish: 'Nội dung lời chúc',
       wishPlaceholder: 'Viết lời chúc Giáng Sinh & Năm Mới gửi tới CTEC (tối đa 500 ký tự)...',
@@ -181,8 +184,11 @@
       modalComposeTitle: 'Hang a Wish Ornament',
       modalEditTitle: 'Edit Wish Ornament',
       labelStyle: 'Choose ornament style',
-      labelSender: 'Sender name',
-      senderPlaceholder: 'e.g., Devlin Nguyen (optional)',
+      postingAs: 'Posting as',
+      btnLoginAtSetting: 'Sign in with Google in Settings',
+      loginInvite: 'Sign in to hang a wish. It will be posted under your @username.',
+      loginUnknown: 'Could not check your session. Check your connection or sign in again.',
+      loginTitle: 'Sign in to write a wish',
       labelDept: 'Department / Group',
       labelWish: 'Wish message',
       wishPlaceholder: 'Write your Christmas & New Year wish for CTEC (max 500 characters)...',
@@ -241,6 +247,18 @@
   const STYLE_INDEX = {};
   ORNAMENT_STYLES.forEach((s, i) => { STYLE_INDEX[s.id] = i; });
 
+  // Tên người gửi: bỏ hẳn nếu chứa địa chỉ email (không để lộ Gmail)
+  function cleanSender(raw) {
+    const name = String(raw || '').trim();
+    return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(name) ? '' : name.slice(0, 60);
+  }
+
+  // Tên dạng username thì thêm "@"; tên gõ tay của lời chúc cũ giữ nguyên
+  function senderLabel(sender) {
+    if (!sender) return t('anonymous');
+    return /^[a-z0-9_.]{3,20}$/.test(sender) ? `@${sender}` : sender;
+  }
+
   function normalizeOrnamentList(list) {
     if (!Array.isArray(list)) return [];
     return list
@@ -248,7 +266,7 @@
       .slice(0, MAX_ORNAMENTS)
       .map((item, idx) => ({
         id: String(item.id || `orn-${Date.now()}-${idx}`),
-        sender: String(item.sender || '').trim().slice(0, 60),
+        sender: cleanSender(item.sender),
         dept: String(item.dept || 'GUEST'),
         style: STYLE_INDEX[item.style] !== undefined ? item.style : 'ruby',
         y: clamp(Number(item.y) || 0.5, 0.06, 0.94),
@@ -383,7 +401,7 @@
     searchIndex.clear();
     for (let i = 0; i < ornaments.length; i++) {
       const o = ornaments[i];
-      searchIndex.set(o.id, CTEC.normText(`${o.sender} ${o.text}`));
+      searchIndex.set(o.id, CTEC.normText(`@${o.sender} ${o.text}`));
     }
     searchIndexDirty = false;
   }
@@ -491,6 +509,7 @@
   async function createOrnamentOnD1(payload) {
     const res = await fetch(`${CTEC.API_BASE_URL}/api/wish-tree`, {
       method: 'POST',
+      credentials: 'include', // Worker lấy tên người gửi từ phiên đăng nhập
       headers: { 'Content-Type': 'application/json', 'X-Device-Id': deviceId },
       body: JSON.stringify(payload),
       cache: 'no-store'
@@ -498,7 +517,9 @@
     let data = null;
     try { data = await res.json(); } catch (_) { /* bỏ qua */ }
     if (!res.ok || !data || !data.ok) {
-      throw new Error((data && data.error) || `HTTP ${res.status}`);
+      const err = new Error((data && data.error) || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
     }
     if (data.ornament && data.ornament.id) mineIds.add(data.ornament.id);
     return normalizeOrnamentList([data.ornament])[0];
@@ -2269,7 +2290,7 @@
     const key = `${orn.id}|${lang}`;
     if (key !== tooltipKey) {
       tooltipKey = key;
-      tooltipAuthorEl.textContent = orn.sender || t('anonymous');
+      tooltipAuthorEl.textContent = senderLabel(orn.sender);
       tooltipDeptEl.textContent = getDeptDisplay(orn.dept);
       tooltipPreviewEl.textContent = orn.text;
     }
@@ -2372,6 +2393,27 @@
     }
   }
 
+  /* Người gửi trong hộp soạn: tên tài khoản (hoặc tên gốc khi đang sửa); chưa đăng nhập thì mời đăng nhập */
+  function paintComposeAccount() {
+    const editId = document.getElementById('editingOrnamentId').value;
+    const state = CTEC.auth.getState();
+    const needLogin = !editId && !state.loading && !state.user;
+    document.getElementById('loginInvite').classList.toggle('hidden', !needLogin);
+    document.getElementById('ornamentForm').classList.toggle('hidden', needLogin);
+    document.getElementById('composeSpotCoords').classList.toggle('hidden', needLogin);
+    document.getElementById('composeModalTitle').textContent =
+      t(needLogin ? 'loginTitle' : editId ? 'modalEditTitle' : 'modalComposeTitle');
+    document.getElementById('loginInviteText').textContent = t(state.offline ? 'loginUnknown' : 'loginInvite');
+
+    const orn = editId ? ornaments.find((o) => o.id === editId) : null;
+    let name = '…';
+    if (editId) name = senderLabel(orn?.sender);
+    else if (state.user) name = `@${state.user.username}`;
+    document.getElementById('senderDisplay').textContent = name;
+    // Chưa biết đã đăng nhập hay chưa thì chưa cho gửi
+    if (!editId) document.getElementById('submitOrnamentBtn').disabled = state.loading;
+  }
+
   function openComposeModal(spot = null, existingOrn = null) {
     if (!existingOrn && ornaments.length >= MAX_ORNAMENTS) {
       showToast(t('errMaxReached'));
@@ -2384,16 +2426,12 @@
 
     if (existingOrn) {
       document.getElementById('editingOrnamentId').value = existingOrn.id;
-      document.getElementById('composeModalTitle').textContent = t('modalEditTitle');
-      document.getElementById('senderNameInput').value = existingOrn.sender;
       document.getElementById('senderDeptSelect').value = existingOrn.dept;
       document.getElementById('wishTextInput').value = existingOrn.text;
       selectedStyleId = existingOrn.style;
       pendingSpot = { y: existingOrn.y, theta: existingOrn.theta };
     } else {
       document.getElementById('editingOrnamentId').value = '';
-      document.getElementById('composeModalTitle').textContent = t('modalComposeTitle');
-      document.getElementById('senderNameInput').value = '';
       document.getElementById('wishTextInput').value = '';
       pendingSpot = spot || {
         y: Number((0.18 + Math.random() * 0.68).toFixed(3)),
@@ -2404,6 +2442,7 @@
     document.getElementById('composeSpotCoords').textContent = formatSpotDescription(pendingSpot);
     renderStylePicker();
     updateCharCounter();
+    paintComposeAccount();
     document.getElementById('composeModal').classList.remove('hidden');
     document.getElementById('wishTextInput').focus();
   }
@@ -2451,7 +2490,7 @@
     swatch.style.background = `radial-gradient(circle at 30% 30%, ${styleObj.highlight}, ${styleObj.primary} 60%, ${styleObj.shadow})`;
     swatch.innerHTML = `<i class="fa-solid ${styleObj.icon}"></i>`;
 
-    document.getElementById('viewModalAuthor').textContent = orn.sender || t('anonymous');
+    document.getElementById('viewModalAuthor').textContent = senderLabel(orn.sender);
     document.getElementById('viewModalText').textContent = orn.text;
     document.getElementById('viewModalMeta').textContent = formatSpotDescription(orn);
     refreshViewOwnership();
@@ -2504,7 +2543,7 @@
                   <i class="fa-solid ${styleObj.icon}"></i>
                 </span>
                 <div class="min-w-0">
-                  <h3 class="text-sm font-bold text-slate-900 truncate">${CTEC.escapeHtml(orn.sender || t('anonymous'))}</h3>
+                  <h3 class="text-sm font-bold text-slate-900 truncate">${CTEC.escapeHtml(senderLabel(orn.sender))}</h3>
                   <div class="mt-0.5">${deptBadgeHtml(orn.dept)}${isMine(orn.id) ? ` ${ownerPillHtml()}` : ''}</div>
                 </div>
               </div>
@@ -2652,9 +2691,13 @@
       errEl.classList.add('hidden');
 
       const editId = document.getElementById('editingOrnamentId').value;
-      const sender = document.getElementById('senderNameInput').value.trim().slice(0, 60);
       const dept = document.getElementById('senderDeptSelect').value || 'GUEST';
       const rawText = document.getElementById('wishTextInput').value.trim();
+
+      if (!editId) {
+        const { loading, user } = CTEC.auth.getState();
+        if (loading || !user) { paintComposeAccount(); return; }
+      }
 
       if (!rawText) {
         errEl.textContent = t('errEmptyWish');
@@ -2672,7 +2715,6 @@
       try {
         if (editId) {
           const res = await mutateOrnamentOnD1(editId, 'PUT', {
-            sender,
             dept,
             style: selectedStyleId,
             text: rawText
@@ -2697,7 +2739,6 @@
         }
 
         const created = await createOrnamentOnD1({
-          sender,
           dept,
           style: selectedStyleId,
           y: pendingSpot.y,
@@ -2714,6 +2755,8 @@
         closeComposeModal();
         showToast(t('toastAdded'));
       } catch (err) {
+        // Phiên hết hạn giữa chừng → đọc lại phiên, hộp soạn chuyển sang lời mời đăng nhập
+        if (err && err.status === 401 && !editId) await CTEC.auth.refresh();
         errEl.textContent = (err && err.message) || 'Error saving to D1';
         errEl.classList.remove('hidden');
       } finally {
@@ -2784,7 +2827,13 @@
       }
     });
 
-    window.addEventListener('ctec:langchange', (e) => applyLanguage(e.detail.lang));
+    window.addEventListener('ctec:langchange', (e) => {
+      applyLanguage(e.detail.lang);
+      if (!document.getElementById('composeModal').classList.contains('hidden')) paintComposeAccount();
+    });
+    window.addEventListener('ctec:authchange', () => {
+      if (!document.getElementById('composeModal').classList.contains('hidden')) paintComposeAccount();
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && Date.now() - lastSyncAt > 15000 && !anyModalOpen()) syncFromD1();
