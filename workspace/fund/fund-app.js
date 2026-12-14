@@ -396,8 +396,8 @@ function buildFundCard(item, no, lang, t) {
   return `<article class="fund-card">` +
     `<div class="fund-card-head">` +
       `<span class="fund-card-no">${no}</span>` +
-      `<div class="fund-card-main"><h3 class="fund-card-name">${CTEC.escapeHtml(item.name)}</h3>` +
-      `<div class="fund-card-depts">${deptBadges}</div></div>` +
+      `<div class="fund-card-main"><h3 class="fund-card-name">${CTEC.escapeHtml(item.name)}</h3></div>` +
+      `<div class="fund-card-depts">${deptBadges}</div>` +
     `</div>` +
     `<ul class="fund-month-grid${hasSel ? " has-selected" : ""}">${cells}</ul>` +
     note +
