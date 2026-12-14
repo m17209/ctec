@@ -170,7 +170,6 @@
     $('rdChNum').textContent = label;
     $('rdChText').textContent = st.ch;
     $('rdNeedle').style.left = (st.ch * 2 - 1) * (100 / (chCount * 2)) + '%';
-    document.querySelectorAll('.rd-station').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.ch) === st.ch));
     const k = $('knobCh');
     k.setAttribute('aria-valuemax', chCount);
     k.setAttribute('aria-valuenow', st.ch);
@@ -197,7 +196,6 @@
       const v = T(el.getAttribute('data-i18n'));
       if (v !== undefined) el.textContent = v;
     });
-    renderStations();
     renderChannelUi();
   }
 
@@ -242,7 +240,6 @@
     chCount = n;
     if (st.ch > n) { st.ch = n; lsSet(LS_CH, n); }
     drawChTicks();
-    renderStations();
     renderChannelUi();
     if (st.on && st.ch !== prev) { setTrack(''); startCurrent(); }
   }
@@ -613,28 +610,6 @@
     drawTicks('chTicks', Array.from({ length: chCount }, (_, i) => ({ a: chAngle(i + 1), major: true, label: String(i + 1) })));
   }
 
-  // Dựng lại hàng nút kênh theo số kênh hiện tại
-  function renderStations() {
-    const box = $('rdStations');
-    if (!box) return;
-    box.style.setProperty('--n', chCount);
-    box.classList.toggle('is-dense', chCount > 8);
-    box.innerHTML = '';
-    for (let i = 1; i <= chCount; i++) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rd-station';
-      b.dataset.ch = String(i);
-      const name = chName(i);
-      b.title = name ? `${T('chWord')} ${i} · ${name}` : `${T('chWord')} ${i}`;
-      b.innerHTML = '<span class="rd-st-word"></span><b></b>';
-      b.firstChild.textContent = T('chWord');
-      b.lastChild.textContent = String(i);
-      b.addEventListener('click', () => tune(i, true));
-      box.appendChild(b);
-    }
-  }
-
   /* ----------------------------- khởi tạo ----------------------------- */
   function init() {
     const sv = parseFloat(lsGet(LS_VOL));
@@ -643,7 +618,6 @@
     if (sc >= 1 && sc <= MAX_CH) { st.ch = sc; chCount = Math.max(DEF_CH, sc); }   // chCount thật sẽ do cấu hình quyết định
     audio.volume = st.vol;
 
-    renderStations();
     initKnobs();
     setStatus('idle');
     renderAllText();
