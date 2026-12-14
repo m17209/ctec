@@ -8,6 +8,8 @@ const ROSTER_I18N = {
     quickSearchLabel: "Tìm kiếm nhanh",
     searchPlaceholder: "Tìm theo tên (gõ có dấu hoặc không dấu)...",
     filterDeptLabel: "Lọc theo ban:",
+    wheelHint: "Kéo hoặc cuộn",
+    wheelDone: "Xong",
     chartTitle: "Phân bổ nhân sự & Thống kê theo ban",
     headcountLabel: "Số thành viên",
     memberUnit: "thành viên",
@@ -52,6 +54,8 @@ const ROSTER_I18N = {
     quickSearchLabel: "Quick Search",
     searchPlaceholder: "Search by name (accents optional)...",
     filterDeptLabel: "Filter by Department:",
+    wheelHint: "Drag or scroll",
+    wheelDone: "Done",
     chartTitle: "Personnel Distribution & Dept Stats",
     headcountLabel: "Headcount",
     memberUnit: "members",
@@ -144,7 +148,8 @@ function applyRosterStaticI18n(lang) {
     if (t[key] !== undefined) el.title = t[key];
   });
 
-  CTEC.updateChipOptions("deptChips", getRosterDeptOptions(lang), t.filterDeptLabel);
+  CTEC.updateWheelOptions("deptWheelPicker", getRosterDeptOptions(lang), true);
+  document.getElementById("deptSelect")?.setAttribute("aria-label", t.filterDeptLabel);
 }
 
 async function loadMembers() {
@@ -283,7 +288,7 @@ function renderDeptChart(counts) {
 
 function setFilter(dept) {
   currentFilter = dept;
-  CTEC.setChipValue("deptChips", dept);
+  CTEC.setWheelValue("deptWheelPicker", dept);
   renderTable();
 }
 
@@ -332,11 +337,12 @@ function renderTable() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const initLang = CTEC.getSavedLang();
-  CTEC.createFilterChips({
-    id: "deptChips",
+  CTEC.createWheelPicker({
+    id: "deptWheelPicker",
+    listId: "deptDrumList",
+    labelId: "deptWheelLabel",
+    selectId: "deptSelect",
     options: getRosterDeptOptions(initLang),
-    value: currentFilter,
-    label: (ROSTER_I18N[initLang] || ROSTER_I18N.vi).filterDeptLabel,
     onSelect: val => { currentFilter = val; renderTable(); }
   });
 
