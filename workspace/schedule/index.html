@@ -33,12 +33,12 @@
       background-color: #FFB703 !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
-      border-radius: 2px !important;
+      border-radius: 8px !important;
       box-shadow: 2px 2px 0 #000000;
     }
 
     .nb-cal-nav-btn {
-      border-radius: 3px !important;
+      border-radius: 10px !important;
       border: 2px solid #000000 !important;
       background-color: #FAF9F6 !important;
       color: #023047 !important;
@@ -61,7 +61,7 @@
     }
 
     .nb-today-btn {
-      border-radius: 3px !important;
+      border-radius: 10px !important;
       border: 2px solid #000000 !important;
       background-color: #FFB703 !important;
       color: #000000 !important;
@@ -75,7 +75,7 @@
     }
 
     .nb-jump-btn {
-      border-radius: 3px !important;
+      border-radius: 10px !important;
       border: 2px solid #000000 !important;
       background-color: #FB8500 !important;
       color: #000000 !important;
@@ -89,7 +89,7 @@
     }
 
     .nb-cd-box {
-      border-radius: 3px !important;
+      border-radius: 10px !important;
       border: 2px solid #000000 !important;
       background-color: #E2F1F9 !important;
       box-shadow: 2px 2px 0 #000000;
@@ -107,14 +107,14 @@
     html.dark .nb-cd-unit { color: #8ECAE6 !important; }
 
     .nb-pill-badge {
-      border-radius: 2px !important;
+      border-radius: 8px !important;
       border: 2px solid #000000 !important;
       background-color: #A5DFFE !important;
       color: #000000 !important;
       box-shadow: 1.5px 1.5px 0 #000000;
     }
     .nb-pill-gold {
-      border-radius: 2px !important;
+      border-radius: 8px !important;
       border: 2px solid #000000 !important;
       background-color: #FFB703 !important;
       color: #000000 !important;
@@ -157,7 +157,7 @@
       min-width: 0;
       min-height: 0;
       aspect-ratio: 1 / 1;
-      border-radius: 2px;
+      border-radius: 8px;
       border: 2px solid #000000;
       background-color: #FFFFFF;
       color: #023047;
@@ -269,7 +269,7 @@
     .ctec-event-card {
       background-color: #FAF9F6;
       border: 2px solid #000000;
-      border-radius: 3px;
+      border-radius: 10px;
       box-shadow: 3px 3px 0 #000000;
       transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.12s ease;
     }
@@ -297,7 +297,7 @@
     .ctec-event-date-pill {
       background-color: #FFB703;
       border: 2px solid #000000;
-      border-radius: 2px;
+      border-radius: 8px;
       color: #000000;
     }
 
@@ -370,12 +370,12 @@
 
     .ctec-event-desc-scroll::-webkit-scrollbar-track {
       background: #E2F1F9;
-      border-radius: 2px;
+      border-radius: 8px;
     }
 
     .ctec-event-desc-scroll::-webkit-scrollbar-thumb {
       background: #023047;
-      border-radius: 2px;
+      border-radius: 8px;
     }
 
     .ctec-event-desc-scroll::-webkit-scrollbar-thumb:hover {
@@ -401,6 +401,7 @@
   <!-- Tailwind đã build sẵn (thay cho cdn.tailwindcss.com). Đặt SAU mọi CSS khác để giữ nguyên thứ tự cascade như bản CDN cũ.
        Khi thêm / đổi class Tailwind: chạy tools/build-ctec-css.sh để build lại. -->
   <link rel="stylesheet" href="../assets/ctec-tw.css">
+  <link rel="stylesheet" href="../assets/squircle.css">
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="ctec-header shadow-md">
