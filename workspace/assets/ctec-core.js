@@ -44,6 +44,7 @@ window.CTEC = (() => {
         if (!data || typeof data !== 'object') return;
         if (data.lang) applyLang(data.lang, false);
         if (data.theme) applyTheme(data.theme, false);
+        if (data.auth) refreshAuth();
       };
     }
   } catch (_) {
@@ -608,6 +609,110 @@ window.CTEC = (() => {
     return token;
   }
 
+  /* ================= TÀI KHOẢN & QUYỀN VÀO WORKSPACE ================= */
+  // Đường dẫn tính từ vị trí của chính file này (<gốc web>/workspace/assets/) nên đúng cả khi
+  // web nằm trong thư mục con. currentScript chỉ đọc được lúc file đang chạy.
+  const SITE_ROOT = new URL('../../', document.currentScript.src);
+  const PORTAL_URL = new URL('index.html', SITE_ROOT).href;
+  const SETTING_URL = new URL('setting/index.html', SITE_ROOT).href;
+  const IN_WORKSPACE = window.location.pathname.startsWith(new URL('workspace/', SITE_ROOT).pathname);
+
+  let authState = { loading: true, user: null, offline: false };
+  let authRequest = null;
+
+  const isMember = () => authState.user?.role === 'member';
+
+  // Che trang Workspace (CSS) cho tới khi xác nhận được role 'member'
+  if (IN_WORKSPACE) document.documentElement.classList.add('ctec-gate');
+
+  function applyGate() {
+    if (!isMember()) setAdminToken('');
+    if (!IN_WORKSPACE) return;
+    if (!isMember()) {
+      document.documentElement.removeAttribute('data-ctec-member');
+      window.location.replace(PORTAL_URL);
+      return;
+    }
+    document.documentElement.setAttribute('data-ctec-member', '');
+    // Ô ADMIN_TOKEN không nhận được focus khi trang còn bị che → focus lại sau khi mở
+    document.querySelector('#adminAuthModal:not(.hidden) #adminTokenInput')?.focus();
+  }
+
+  async function loadAuth() {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 10000);
+    try {
+      const sentAt = Date.now();
+      const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+        credentials: 'include',
+        cache: 'no-store',
+        signal: abort.signal
+      });
+      noteServerTime(res, sentAt, Date.now());
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      authState = { loading: false, user: data.authenticated ? data.user : null, offline: false };
+    } catch (_) {
+      // Không xác minh được thì coi như chưa đăng nhập
+      authState = { loading: false, user: null, offline: true };
+    } finally {
+      clearTimeout(timer);
+    }
+    if (document.readyState === 'loading') {
+      await new Promise((done) => document.addEventListener('DOMContentLoaded', done, { once: true }));
+    }
+    applyGate();
+    renderAuthUI();
+    window.dispatchEvent(new CustomEvent('ctec:authchange', { detail: { user: authState.user } }));
+    return authState.user;
+  }
+
+  function refreshAuth() {
+    authRequest = loadAuth();
+    return authRequest;
+  }
+
+  const ACCOUNT_TEXT = {
+    vi: { title: 'Tài khoản', login: 'Đăng nhập' },
+    en: { title: 'Account', login: 'Sign in' }
+  };
+
+  function renderHeaderAccount(tx) {
+    const inner = document.querySelector('.ctec-header-inner');
+    if (!inner) return;
+    let link = inner.querySelector('.ctec-account-btn');
+    if (!link) {
+      link = document.createElement('a');
+      link.className = 'ctec-account-btn';
+      link.href = SETTING_URL;
+      link.innerHTML = '<i class="fa-solid fa-user" aria-hidden="true"></i><span></span>';
+      const gear = inner.querySelector('.ctec-settings-link');
+      if (gear) gear.before(link);
+      else inner.appendChild(link);
+    }
+    const username = authState.user?.username;
+    const text = authState.loading ? '…' : (authState.user ? `@${username || ''}` : tx.login);
+    link.querySelector('span').textContent = text;
+    link.classList.toggle('is-signed-in', Boolean(authState.user));
+    link.title = authState.user ? `${tx.title}: ${text}` : tx.login;
+    link.setAttribute('aria-label', link.title);
+  }
+
+  function renderAuthUI() {
+    const tx = ACCOUNT_TEXT[getSavedLang()] || ACCOUNT_TEXT.vi;
+    renderHeaderAccount(tx);
+  }
+
+  document.addEventListener('DOMContentLoaded', renderAuthUI);
+  window.addEventListener('ctec:langchange', renderAuthUI);
+  // Bấm "Quay lại" có thể khôi phục trang từ bộ nhớ đệm → kiểm tra lại phiên
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    if (IN_WORKSPACE) document.documentElement.removeAttribute('data-ctec-member');
+    refreshAuth();
+  });
+  refreshAuth();
+
   /* ================= GỌI WORKER ================= */
   // options: { method, body, admin }
   //   admin = true  → gửi Authorization: Bearer <token>; thiếu/sai token thì hỏi lại 1 lần
@@ -616,6 +721,14 @@ window.CTEC = (() => {
     const isGet = method === 'GET';
     const sep = endpoint.includes('?') ? '&' : '?';
     const target = `${API_BASE_URL}${endpoint}${isGet ? `${sep}_t=${Date.now()}` : ''}`;
+
+    // Quản trị: phải là 'member' thì mới được hỏi ADMIN_TOKEN
+    const memberOnlyError = () => new Error(getSavedLang() === 'en'
+      ? 'A member account is required.' : 'Cần đăng nhập bằng tài khoản thành viên.');
+    if (admin) {
+      await authRequest;
+      if (!isMember()) throw memberOnlyError();
+    }
 
     let token = admin ? (getAdminToken() || askAdminToken(false)) : '';
 
@@ -629,9 +742,17 @@ window.CTEC = (() => {
         method,
         headers,
         body: body !== undefined ? JSON.stringify(body) : undefined,
-        cache: 'no-store'
+        cache: 'no-store',
+        // Worker yêu cầu cookie phiên 'member' cho /api/admin/*
+        credentials: admin ? 'include' : 'same-origin'
       });
       noteServerTime(res, sentAt, Date.now());
+
+      // 401 có thể do hết phiên chứ không phải sai mã → kiểm tra lại trước khi hỏi mã
+      if (admin && res.status === 401) {
+        await refreshAuth();
+        if (!isMember()) throw memberOnlyError();
+      }
 
       if (admin && res.status === 401 && attempt === 0) {
         setAdminToken('');
@@ -1286,6 +1407,14 @@ window.CTEC = (() => {
 
   return {
     API_BASE_URL,
+    auth: {
+      ready: () => authRequest,
+      getUser: () => authState.user,
+      getState: () => ({ ...authState }),
+      notifyTabs: () => broadcastSettings({ auth: true }),
+      isMember,
+      refresh: refreshAuth
+    },
     DEPARTMENTS,
     ROLES,
     MEMBER_STATUSES,
