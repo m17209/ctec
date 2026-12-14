@@ -56,6 +56,84 @@
     </div>
 
     <div class="ctec-setting-grid">
+      <section id="account-card" class="ctec-setting-card acc" aria-labelledby="acc-title">
+        <div class="acc-head">
+          <h2 id="acc-title"><i class="fa-solid fa-user"></i><span data-acc="title">Tài khoản</span></h2>
+          <span id="acc-badge" class="acc-badge" hidden></span>
+        </div>
+        <p id="acc-status" data-acc="checking">Đang kiểm tra phiên đăng nhập…</p>
+
+        <div id="acc-signed-out" class="acc-stack" hidden>
+          <button type="button" id="acc-google" class="acc-btn acc-btn--google">
+            <i class="fa-brands fa-google" aria-hidden="true"></i><span data-acc="google">Đăng nhập bằng Google</span>
+          </button>
+        </div>
+
+        <button type="button" id="acc-retry" class="acc-btn" data-acc="retry" hidden>Thử lại</button>
+
+        <div id="acc-signed-in" class="acc-stack" hidden>
+          <div id="acc-member" class="acc-ticket" hidden>
+            <span data-acc="codeActive">Mã đã kích hoạt</span>
+            <strong id="acc-member-code"></strong>
+          </div>
+
+          <form id="acc-form-username" class="acc-field" novalidate>
+            <label for="acc-username" data-acc="username">Tên người dùng</label>
+            <div class="acc-row">
+              <span class="acc-input-wrap"><span aria-hidden="true">@</span><input id="acc-username" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"></span>
+              <button type="submit" class="acc-btn acc-btn--primary" data-acc="save">Lưu</button>
+            </div>
+            <small id="acc-username-hint"></small>
+            <small class="acc-msg" role="status"></small>
+          </form>
+
+          <div id="acc-guest" class="acc-guest" hidden>
+            <form id="acc-form-verify" class="acc-field" novalidate>
+              <label for="acc-code" data-acc="activation">Mã kích hoạt</label>
+              <div class="acc-row">
+                <span class="acc-input-wrap"><input id="acc-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" data-acc-ph="activationPh"></span>
+                <button type="submit" class="acc-btn acc-btn--primary" data-acc="activate">Kích hoạt</button>
+              </div>
+              <small class="acc-msg" role="status"></small>
+            </form>
+
+            <form id="acc-form-transfer" class="acc-field" novalidate>
+              <label for="acc-transfer" data-acc="transfer">Mã chuyển từ Gmail cũ</label>
+              <div class="acc-row">
+                <span class="acc-input-wrap"><input id="acc-transfer" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-23456"></span>
+                <button type="submit" class="acc-btn" data-acc="claim">Nhận lại</button>
+              </div>
+              <small class="acc-msg" role="status"></small>
+            </form>
+          </div>
+
+          <div class="acc-actions">
+            <button type="button" id="acc-change-email" class="acc-btn" aria-expanded="false" aria-controls="acc-email-panel" data-acc="changeEmail" hidden>Đổi Gmail</button>
+            <button type="button" id="acc-logout" class="acc-btn" data-acc="logout">Đăng xuất</button>
+          </div>
+          <small id="acc-logout-msg" class="acc-msg" role="status"></small>
+
+          <div id="acc-email-panel" class="acc-panel" hidden>
+            <form id="acc-form-email" class="acc-field" novalidate>
+              <label for="acc-new-email" data-acc="newEmail">Gmail mới</label>
+              <div class="acc-row">
+                <span class="acc-input-wrap"><input id="acc-new-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ten.moi@gmail.com"></span>
+                <button type="submit" class="acc-btn acc-btn--primary" data-acc="getCode">Lấy mã chuyển</button>
+              </div>
+              <small class="acc-msg" role="status"></small>
+            </form>
+            <div id="acc-transfer-result" class="acc-field" hidden>
+              <div class="acc-row">
+                <output id="acc-transfer-code" class="acc-code"></output>
+                <button type="button" id="acc-copy" class="acc-btn" data-acc="copy">Sao chép</button>
+              </div>
+              <small id="acc-transfer-help"></small>
+              <small id="acc-transfer-left"></small>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="ctec-setting-card">
         <div>
           <h2><i class="fa-solid fa-language"></i><span data-i18n="langLabel">Ngôn ngữ hiển thị</span></h2>
@@ -105,5 +183,6 @@
 
   <script src="../workspace/assets/ctec-core.js"></script>
   <script src="./setting-app.js"></script>
+  <script src="./setting-account.js"></script>
 </body>
 </html>
