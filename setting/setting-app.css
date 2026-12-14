@@ -300,6 +300,10 @@ html body .acc .acc-input-wrap input {
 }
 .acc-badge.is-member { background: var(--badge-mint); }
 
+/* Dòng "Ban": nhãn + huy hiệu Ban của tài khoản */
+.acc-dept { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); min-width: 0; }
+.acc-dept > span:first-child { font-size: 0.9rem; font-weight: 700; }
+
 /* "Cuống vé" thành viên: điểm nhấn duy nhất của thẻ */
 .acc-ticket {
   display: flex;
