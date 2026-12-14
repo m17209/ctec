@@ -812,7 +812,9 @@
   /* ======================================================================
    * 9. TAB 1 — ROSTER
    * ==================================================================== */
-  /* Mã thành viên = <mã ban 2 ký tự> + <chữ cái đầu từng từ trong họ tên>, trùng thì thêm 2, 3, …
+  /* Mã thành viên = <mã ban 2 ký tự> + <chữ cái đầu từng từ trong họ tên> + <lớp trong [...]>,
+   * trùng hoàn toàn thì thêm 2, 3, …  VD: "Lê Anh Thư [11A1]" (ban PR) → PRLAT11A1,
+   * "Lê Anh Thư [10A1]" → PRLAT10A1.
    * PHẢI khớp withMemberCodes() trong worker.js. Tính trên bảng nháp nên đổi tên/ban là thấy ngay. */
   const DEPT_CODE_PREFIX = {
     'EXCUTIVE BOARD': 'EB',
@@ -823,17 +825,30 @@
     'HUMAN RESOURCES': 'HR'
   };
 
+  // Tách "Lê Anh Thư [11A1]" → { person: 'Lê Anh Thư', cls: '11A1' }.
+  // Phần trong [...] chỉ dùng làm hậu tố lớp, KHÔNG tham gia lấy chữ cái đầu.
+  function splitNameAndClass(rawName) {
+    const name = String(rawName ?? '');
+    const cls = [];
+    const person = name.replace(/\[([^\]]*)\]/g, (_, inner) => {
+      cls.push(CTEC.normText(inner).replace(/[^a-z0-9]/g, '').toUpperCase());
+      return ' ';
+    });
+    return { person, cls: cls.join('') };
+  }
+
   function memberCodeMap() {
     const used = new Set();
     const codes = new Map();
     for (const r of S.roster) {
       if (!r.name.trim()) continue; // dòng chưa có tên không được lưu nên chưa có mã
-      const initials = CTEC.normText(r.name)
+      const { person, cls } = splitNameAndClass(r.name);
+      const initials = CTEC.normText(person)
         .split(' ')
         .map((w) => (w.match(/[a-z0-9]/) || [''])[0])
         .join('')
         .toUpperCase();
-      const base = (DEPT_CODE_PREFIX[r.dept] || '') + initials;
+      const base = (DEPT_CODE_PREFIX[r.dept] || '') + initials + cls;
       let code = base;
       for (let k = 2; used.has(code); k++) code = base + k;
       used.add(code);
