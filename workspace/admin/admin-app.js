@@ -80,7 +80,7 @@
       selectAllTitle: 'Chọn tất cả dòng đang hiển thị',
       colNo: 'STT',
       colFullName: 'Họ và tên',
-      colMemberCode: 'Mã thành viên',
+      colMemberCode: 'Mã kích hoạt',
       colDeptFull: 'Ban (Department)',
       colRoleFull: 'Chức vụ (Role)',
       colStatus: 'Trạng thái',
@@ -214,7 +214,7 @@
       selectAllTitle: 'Select all visible rows',
       colNo: 'No.',
       colFullName: 'Full name',
-      colMemberCode: 'Member code',
+      colMemberCode: 'Activation code',
       colDeptFull: 'Department',
       colRoleFull: 'Role',
       colStatus: 'Status',
@@ -492,6 +492,7 @@
     S.authed = Boolean(value);
     window.__ctecAdminAuthenticated = S.authed;
     paintLock();
+    window.dispatchEvent(new Event('ctec:adminauth'));
   }
 
   function showAuthError(message) {
@@ -528,7 +529,8 @@
     const res = await fetch(`${CTEC.API_BASE_URL}/api/admin/verify?_t=${Date.now()}`, {
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store'
+      cache: 'no-store',
+      credentials: 'include'
     });
     let payload = null;
     try { payload = await res.json(); } catch (_) { /* không phải JSON */ }
