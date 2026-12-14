@@ -1,6 +1,20 @@
 /* CTEC — góc Squircle (superellipse) kết hợp viền & bóng cứng Neo-Brutalism.
- * Nạp SAU các file CSS của trang.
- * Fallback được tính sẵn cho bán kính 28px (thẻ) và 14px (icon). */
+ * Nạp SAU các file CSS của trang (có mặt ở MỌI trang).
+ *
+ * 1) TOÀN TRANG: mọi phần tử có border-radius đều được vát góc squircle bằng
+ *    `corner-shape` (Chrome / Edge / Opera / Samsung Internet; Firefox khi hỗ trợ).
+ *    Trình duyệt chưa hỗ trợ sẽ bỏ qua dòng này và vẫn thấy bo góc mềm với
+ *    bán kính đã được tăng lên trong từng file CSS.
+ *    Hình tròn (50%) và viên thuốc (999px / rounded-full) được đặt riêng
+ *    `corner-shape: round` ngay tại quy tắc của chúng để không bị méo thành vuông.
+ * 2) Thẻ lớn & icon (danh sách bên dưới): bán kính 28px / 14px, có fallback
+ *    clip-path squircle cho trình duyệt chưa hỗ trợ corner-shape (vd. Safari iOS). */
+*,
+*::before,
+*::after {
+  corner-shape: squircle;
+}
+
 html .portal-card,
 html .ctec-module-card,
 html .ctec-banner,
