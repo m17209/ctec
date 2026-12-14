@@ -694,6 +694,7 @@
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', url);
+      xhr.withCredentials = true;
       xhr.setRequestHeader('Authorization', `Bearer ${CTEC.getAdminToken()}`);
       xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
       xhr.upload.onprogress = (e) => {
