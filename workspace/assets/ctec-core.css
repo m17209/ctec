@@ -115,7 +115,7 @@ textarea {
   background-color: var(--ctec-tab-bg);
   color: #ffffff;
   text-decoration: none;
-  border-radius: 0 0 12px 12px;
+  border-radius: 0 0 18px 18px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -127,7 +127,7 @@ textarea {
   left: 0;
   right: 0;
   bottom: 0;
-  border-radius: 0 0 12px 12px;
+  border-radius: 0 0 18px 18px;
   box-shadow: 0 6px 8px -3px rgba(2, 6, 23, 0.34);
   pointer-events: none;
   z-index: -1;
@@ -145,7 +145,7 @@ textarea {
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 12px;
   border: 2px solid #000000;
   background: #FAF9F6;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -423,7 +423,7 @@ html.dark textarea::placeholder {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 7px 12px;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 2px solid #000000;
   background: #FFFFFF;
   font-size: 0.8125rem;
@@ -464,7 +464,7 @@ html.dark .wheel-trigger:hover {
   z-index: 40;
   margin-top: 0.375rem;
   min-width: 14rem;
-  border-radius: 3px;
+  border-radius: 10px;
   background: var(--ctec-surface);
   border: 2.5px solid var(--nb-border-color, #000000);
   box-shadow: 4px 4px 0 var(--nb-shadow-color, #000000);
@@ -536,7 +536,7 @@ html.dark .wheel-trigger:hover {
 
 .wheel-confirm-btn {
   padding: 7px 12px;
-  border-radius: 6px;
+  border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 700;
   background: var(--color-accent);
@@ -627,7 +627,7 @@ html.dark #badgeRosterCount {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: 10px;
   border: 2px solid #000000;
   background: #FAF9F6;
   color: #023047;
@@ -876,7 +876,7 @@ body.ctec-skin--workshop {
   gap: 1.25rem;
   min-width: 0;
   padding: 1.5rem;
-  border-radius: 10px;
+  border-radius: 16px;
   border: 1px solid var(--ctec-border);
   background: var(--skin-card-bg);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
@@ -956,7 +956,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 14px;
   font-size: 1.2rem;
   color: var(--c);
   background: var(--c-soft);
@@ -973,7 +973,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
 
 .ctec-module-pill {
   padding: 0.28rem 0.65rem;
-  border-radius: 4px;
+  border-radius: 10px;
   border: 2px solid #000000;
   background: var(--c-soft);
   color: #000000;
@@ -1016,7 +1016,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
   background: var(--c-soft);
   font-size: 0.8rem;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
@@ -1059,7 +1059,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
   align-items: stretch;
   gap: 1rem;
   padding: 1.25rem;
-  border-radius: 10px;
+  border-radius: 16px;
   border: 1px solid var(--ctec-border);
   background: var(--skin-card-bg);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
@@ -1199,7 +1199,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
   .ctec-module-card {
     padding: 1.15rem;
     gap: 1rem;
-    border-radius: 10px;
+    border-radius: 16px;
   }
 
   .ctec-module-icon {
@@ -1228,7 +1228,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
   .ctec-banner {
     padding: 1rem;
     gap: 0.875rem;
-    border-radius: 10px;
+    border-radius: 16px;
   }
 
   /* Bộ chọn dạng bánh xe: mở thành "bảng trượt" ở đáy màn hình.
@@ -1247,7 +1247,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
     min-width: 0;
     margin: 0 auto;
     z-index: 70;
-    border-radius: 10px;
+    border-radius: 16px;
     box-shadow: 0 -10px 36px -8px rgba(2, 6, 23, 0.5), 0 0 0 1px rgba(2, 6, 23, 0.08);
   }
 
@@ -1423,7 +1423,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
     padding: 0.875rem 1rem;
     background: var(--ctec-surface);
     border: 2.5px solid var(--nb-border-color, #000000);
-    border-radius: 3px;
+    border-radius: 10px;
     box-shadow: var(--ctec-shadow);
   }
 
@@ -1454,7 +1454,7 @@ html.dark .ctec-module-card.is-slate { --c: #8ECAE6; --c-ink: #FAF9F6; --c-on: #
     height: 2rem;
     display: grid;
     place-items: center;
-    border-radius: 3px;
+    border-radius: 10px;
     border: 2px solid #000000;
     background: #FFB703 !important;
     color: #000000 !important;
@@ -1623,7 +1623,7 @@ html body .ctec-header .ctec-nav-btn {
   justify-content: center;
   min-height: 2.25rem;
   padding: 0 0.85rem;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 2px solid #000000;
   background: #FFFFFF;
   color: #023047;
@@ -1710,7 +1710,7 @@ html.dark .ctec-select:focus-visible {
   height: 2.25rem;
   min-width: 7rem;
   padding: 0 2rem 0 0.75rem;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 2px solid #000000;
   background-color: #FFFFFF;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23023047' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
@@ -1794,7 +1794,7 @@ html.dark .ctec-settings-link:hover {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.5rem 0.9rem;
-  border-radius: 4px;
+  border-radius: 10px;
   border: 2.5px solid #000000;
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-weight: 700;
@@ -1843,7 +1843,7 @@ html.dark .ctec-footer a {
 .nb-card {
   background-color: #FFFFFF !important;
   border: 2.5px solid #000000 !important;
-  border-radius: 3px !important;
+  border-radius: 10px !important;
   box-shadow: 4px 4px 0 #000000 !important;
   color: #023047;
 }
@@ -1857,7 +1857,7 @@ html.dark .nb-card {
 .nb-sub-card {
   background-color: #FAF9F6 !important;
   border: 2px solid #000000 !important;
-  border-radius: 3px !important;
+  border-radius: 10px !important;
   box-shadow: 2px 2px 0 #000000 !important;
   color: #023047;
 }
@@ -1871,7 +1871,7 @@ html.dark .nb-sub-card {
 .nb-input {
   background-color: #FAF9F6 !important;
   border: 2px solid #000000 !important;
-  border-radius: 3px !important;
+  border-radius: 10px !important;
   color: #023047 !important;
   font-weight: 500;
   box-shadow: 2px 2px 0 #000000;
@@ -1902,7 +1902,7 @@ html.dark .nb-input:focus {
 
 /* Nút làm mới dữ liệu trên header */
 .ctec-header .ctec-nav-btn {
-  border-radius: 3px !important;
+  border-radius: 10px !important;
   border: 2px solid #000000 !important;
   background: #FFB703 !important;
   color: #000000 !important;
@@ -1923,7 +1923,7 @@ html.dark .nb-input:focus {
 
 /* Department & Status Badges — luôn nền pastel rõ + chữ đen + viền đen 2px */
 .ctec-dept-badge {
-  border-radius: 2px !important;
+  border-radius: 8px !important;
   border: 2px solid #000000 !important;
   font-weight: 700 !important;
   box-shadow: 1.5px 1.5px 0 #000000;
@@ -1941,7 +1941,7 @@ html:not(.dark) .ctec-dept-badge.bg-pink-50 { background-color: #EEA8AD !importa
   align-items: center;
   gap: 0.375rem;
   padding: 0.2rem 0.6rem;
-  border-radius: 2px;
+  border-radius: 8px;
   border: 2px solid #000000;
   font-size: 0.75rem;
   font-weight: 700;
