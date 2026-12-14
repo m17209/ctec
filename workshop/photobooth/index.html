@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="pageTitle">CTEC Photobooth - Chau Thanh High School English Club (CTEC)</title>
+  <link rel="icon" type="image/svg+xml" href="../../workspace/assets/CTEC.svg">
+  <script>
+    (function () {
+      const m = document.cookie.match(/(?:^|;\s*)ctec_theme=(dark|light)(?:;|$)/);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if ((m && m[1] === 'dark') || (!m && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+      const l = document.cookie.match(/(?:^|;\s*)ctec_lang=(vi|en)(?:;|$)/);
+      document.documentElement.lang = l ? l[1] : 'vi';
+    })();
+  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../workspace/assets/tokens.css" />
+  <link rel="stylesheet" href="../../workspace/assets/ctec-core.css">
+  <link rel="stylesheet" href="./photobooth-app.css">
+  <link rel="stylesheet" href="../../workspace/assets/squircle.css" />
+  <link rel="stylesheet" href="../../workspace/assets/ctec-tw.css">
+</head>
+<body class="ctec-skin ctec-skin--workshop min-h-screen flex flex-col">
+  <header class="ctec-header shadow-md">
+    <div class="ctec-header-inner max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="ctec-header-left">
+        <nav class="ctec-crumbs" aria-label="Breadcrumb">
+          <a href="../../index.html" class="ctec-home-link" data-ctec-nav="home" title="Quay lại trang chủ" aria-label="Quay lại trang chủ">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="ctec-home-label" data-i18n="navHome">Trang chủ</span>
+          </a>
+          <span class="ctec-crumb-sep" aria-hidden="true">›</span>
+          <a href="../index.html" class="ctec-crumb" data-ctec-nav="workshop" title="Về Workshop" data-i18n="navWorkshop">Workshop</a>
+        </nav>
+        <a id="homeLink" href="../../index.html" class="ctec-brand-tab" title="Về Portal CTEC" aria-label="CTEC Photobooth">
+          <span class="ctec-brand-logo">
+            <img src="../../workspace/assets/CTEC.svg" alt="Logo CTEC" class="w-full h-full object-contain" decoding="async">
+          </span>
+          <span class="ctec-brand-text-wrap">
+            <span id="brandTitle" class="ctec-brand-title text-sm sm:text-base font-bold tracking-tight text-white">CTEC Photobooth</span>
+          </span>
+        </a>
+      </div>
+      <nav aria-label="Liên kết nhanh chính" class="ctec-nav-group flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="../../setting/index.html" class="ctec-settings-link" title="Cài đặt / Settings" aria-label="Cài đặt / Settings">
+          <i class="fa-solid fa-gear"></i>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="ctec-page-shell flex-grow flex flex-col">
+    <main class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 pb-10 sm:pb-12">
+      <section class="ctec-intro is-center">
+        <p class="mb-3">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/25 bg-white/15 text-xs sm:text-sm font-semibold text-white backdrop-blur-md">
+            <i class="fa-solid fa-camera-retro text-amber-300"></i>
+            <span data-i18n="heroBadge">Booth 03 · CTEC Photobooth</span>
+          </span>
+        </p>
+        <h1 class="ctec-intro-title" data-i18n="heroTitle">CTEC Photobooth</h1>
+        <p class="ctec-intro-sub" data-i18n="heroDesc">Chọn khổ ảnh yêu thích, chụp qua webcam hoặc camera điện thoại và ghép lớp trang trí PNG lấy ngay.</p>
+      </section>
+
+      <!-- Chọn Format -->
+      <section class="pb-format-bar mt-6" aria-label="Format photobooth">
+        <div class="pb-format-list" id="formatSelector" role="tablist">
+          <button type="button" class="pb-format-btn is-active" data-format="strip-2x6" role="tab" aria-selected="true">
+            <span class="pb-format-icon pb-icon-2x6" aria-hidden="true"></span>
+            <span class="pb-format-meta">
+              <strong data-i18n="fmt2x6">Strip 2×6 Dọc</strong>
+              <small>600 × 1800 px · 4 ô</small>
+            </span>
+          </button>
+          <button type="button" class="pb-format-btn" data-format="strip-6x2" role="tab" aria-selected="false">
+            <span class="pb-format-icon pb-icon-6x2" aria-hidden="true"></span>
+            <span class="pb-format-meta">
+              <strong data-i18n="fmt6x2">Strip 6×2 Ngang</strong>
+              <small>1800 × 600 px · 3 ô</small>
+            </span>
+          </button>
+          <button type="button" class="pb-format-btn" data-format="print-4x6" role="tab" aria-selected="false">
+            <span class="pb-format-icon pb-icon-4x6" aria-hidden="true"></span>
+            <span class="pb-format-meta">
+              <strong data-i18n="fmt4x6">Khổ 4×6 Dọc</strong>
+              <small>1200 × 1800 px · 4 ô</small>
+            </span>
+          </button>
+          <button type="button" class="pb-format-btn" data-format="print-6x4" role="tab" aria-selected="false">
+            <span class="pb-format-icon pb-icon-6x4" aria-hidden="true"></span>
+            <span class="pb-format-meta">
+              <strong data-i18n="fmt6x4">Khổ 6×4 Ngang</strong>
+              <small>1800 × 1200 px · 4 ô</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Khu vực chính: Camera (Trái) + Khung thành phẩm (Phải) -->
+      <section class="pb-workspace mt-6">
+        <!-- Cột trái: Camera & Điều khiển -->
+        <div class="pb-card pb-stage-card">
+          <div class="pb-toolbar">
+            <div class="pb-toolbar-group">
+              <label for="cameraSelect" class="sr-only">Camera</label>
+              <select id="cameraSelect" class="pb-select" title="Chọn nguồn Camera">
+                <option value="" data-i18n="camLoading">Đang dò camera...</option>
+              </select>
+              <button type="button" id="flipCamBtn" class="pb-tool-btn" title="Đổi cam trước/sau (điện thoại)" aria-label="Đổi camera">
+                <i class="fa-solid fa-camera-rotate"></i>
+              </button>
+            </div>
+            <div class="pb-toolbar-group">
+              <button type="button" id="mirrorBtn" class="pb-tool-btn is-on" title="Lật gương xem trước">
+                <i class="fa-solid fa-left-right"></i>
+                <span data-i18n="btnMirror">Gương</span>
+              </button>
+              <select id="timerSelect" class="pb-select pb-select-sm" title="Thời gian đếm ngược">
+                <option value="3">3s</option>
+                <option value="5">5s</option>
+                <option value="0" data-i18n="timerInstant">0s</option>
+              </select>
+              <button type="button" id="soundBtn" class="pb-tool-btn is-on" title="Âm thanh chụp">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="pb-viewport" id="cameraViewport">
+            <video id="cameraVideo" autoplay playsinline muted class="is-mirrored"></video>
+            <div class="pb-guide-overlay" aria-hidden="true">
+              <div id="guideFrame" class="pb-guide-frame"></div>
+            </div>
+            <div id="countdownOverlay" class="pb-countdown hidden" aria-live="assertive">3</div>
+            <div id="flashOverlay" class="pb-flash" aria-hidden="true"></div>
+            <div id="cameraPlaceholder" class="pb-cam-placeholder">
+              <i class="fa-solid fa-video text-3xl mb-2"></i>
+              <p id="cameraStatusText" class="text-sm font-semibold" data-i18n="camInit">Nhấn "Bật Camera" để cấp quyền truy cập webcam hoặc camera điện thoại.</p>
+              <button type="button" id="startCamBtn" class="nb-btn nb-btn-accent mt-3">
+                <i class="fa-solid fa-power-off"></i>
+                <span data-i18n="btnStartCam">Bật Camera</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bộ lọc màu -->
+          <div class="pb-filter-row" id="filterRow" role="group" aria-label="Bộ lọc màu">
+            <button type="button" class="pb-filter-chip is-active" data-filter="none" data-i18n="fltNone">Gốc</button>
+            <button type="button" class="pb-filter-chip" data-filter="bw" data-i18n="fltBw">Đen trắng</button>
+            <button type="button" class="pb-filter-chip" data-filter="warm" data-i18n="fltWarm">Film ấm</button>
+            <button type="button" class="pb-filter-chip" data-filter="soft" data-i18n="fltSoft">Seoul Soft</button>
+            <button type="button" class="pb-filter-chip" data-filter="vivid" data-i18n="fltVivid">Rực rỡ</button>
+          </div>
+
+          <!-- Nút chụp -->
+          <div class="pb-capture-actions">
+            <button type="button" id="autoShootBtn" class="nb-btn nb-btn-accent flex-1">
+              <i class="fa-solid fa-camera"></i>
+              <span id="autoShootLabel">Chụp tự động (4 tấm)</span>
+            </button>
+            <button type="button" id="singleShootBtn" class="nb-btn nb-btn-sky" title="Chụp từng tấm vào ô trống tiếp theo">
+              <i class="fa-solid fa-plus"></i>
+              <span data-i18n="btnSingle">1 tấm</span>
+            </button>
+            <button type="button" id="resetBtn" class="nb-btn" title="Xóa chụp lại từ đầu">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+
+          <!-- Danh sách ô ảnh đã chụp (bấm vào từng ô để chụp lại riêng ô đó) -->
+          <div class="pb-slots-strip">
+            <div class="pb-slots-head">
+              <span class="text-xs font-bold uppercase tracking-wider opacity-80" data-i18n="slotsTitle">Ảnh đã chụp (bấm vào ô để chụp lại)</span>
+              <span id="shotProgress" class="pb-progress-pill">0 / 4</span>
+            </div>
+            <div id="slotThumbs" class="pb-thumbs-grid"></div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Lớp trang trí PNG & Kết quả ghép -->
+        <div class="pb-card pb-result-card">
+          <div class="pb-result-head">
+            <div>
+              <h2 class="pb-section-title" data-i18n="previewTitle">Khung thành phẩm</h2>
+              <p id="formatDimNote" class="text-xs font-mono opacity-75">600 × 1800 px · 300 DPI · PNG Overlay</p>
+            </div>
+            <span id="overlayStatusBadge" class="pb-badge" data-i18n="badgeDefaultFrame">Khung mẫu CTEC</span>
+          </div>
+
+          <!-- Thử nghiệm lớp trang trí PNG tự thiết kế -->
+          <div class="pb-overlay-box">
+            <label for="customOverlayInput" class="pb-upload-label">
+              <i class="fa-solid fa-layer-group"></i>
+              <span data-i18n="btnUploadPng">Nạp lớp trang trí PNG của bạn</span>
+            </label>
+            <input type="file" id="customOverlayInput" accept="image/png" class="hidden">
+            <button type="button" id="clearOverlayBtn" class="pb-clear-overlay hidden" title="Quay về khung mặc định">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="pb-canvas-wrap">
+            <canvas id="resultCanvas" width="600" height="1800"></canvas>
+          </div>
+
+          <div class="pb-export-actions">
+            <button type="button" id="downloadBtn" class="nb-btn nb-btn-gold flex-1" disabled>
+              <i class="fa-solid fa-download"></i>
+              <span data-i18n="btnDownload">Tải ảnh PNG</span>
+            </button>
+            <button type="button" id="printBtn" class="nb-btn nb-btn-sky" disabled>
+              <i class="fa-solid fa-print"></i>
+              <span data-i18n="btnPrint">In ảnh</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ctec-footer">
+      <p data-i18n="footerText">Workshop chính thức CTEC | Thực hiện bởi Nhat Minh</p>
+      <p>
+        <a href="https://www.facebook.com/CTEC.CTEnglishclub" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5">
+          <i class="fa-brands fa-facebook"></i>
+          <span>facebook.com/CTEC.CTEnglishclub</span>
+        </a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="../../workspace/assets/ctec-core.js"></script>
+  <script src="./photobooth-app.js"></script>
+</body>
+</html>
