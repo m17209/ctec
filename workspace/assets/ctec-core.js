@@ -549,8 +549,8 @@ window.CTEC = (() => {
   };
 
   const renderDeptBadge = (dept, displayText = null) => {
-    const key = normalizeDeptKey(dept);
-    const cls = DEPT_STYLES[key] || DEFAULT_DEPT_STYLE;
+    const isGuest = String(dept ?? '').trim().toUpperCase() === GUEST_DEPT;
+    const cls = isGuest ? DEFAULT_DEPT_STYLE : (DEPT_STYLES[normalizeDeptKey(dept)] || DEFAULT_DEPT_STYLE);
     const text = displayText ?? dept;
     return `<span class="ctec-dept-badge inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${cls}">${escapeHtml(text)}</span>`;
   };
@@ -619,6 +619,30 @@ window.CTEC = (() => {
 
   let authState = { loading: true, user: null, offline: false };
   let authRequest = null;
+
+  // Tag Ban gắn với tài khoản: 2 ký tự đầu của mã thành viên (memberCode) cho biết ban.
+  // Trả về key ban chuẩn (khớp DEPARTMENTS) hoặc 'GUEST' khi chưa có mã/mã không nhận ra.
+  const GUEST_DEPT = 'GUEST';
+  const DEPT_CODE_PREFIX = {
+    DE: 'DESIGN',
+    HR: 'HUMAN RESOURCES',
+    PR: 'PUBLIC RELATIONS',
+    CT: 'CONTENT',
+    ER: 'EVENT & EXTERNAL RELATIONS',
+    EB: 'EXCUTIVE BOARD'
+  };
+
+  const deptFromCode = (code) =>
+    DEPT_CODE_PREFIX[String(code ?? '').trim().slice(0, 2).toUpperCase()] || GUEST_DEPT;
+
+  // Ban của tài khoản đang đăng nhập: department do Worker trả về → mã thành viên → 'GUEST'
+  const getDept = () => {
+    const user = authState.user;
+    const raw = String(user?.department ?? '').trim();
+    // department lạ (không thuộc 6 ban) giữ nguyên; tên VN/EN được chuẩn hóa về key chuẩn
+    const fromAccount = raw ? canonDept(raw, raw) : '';
+    return fromAccount || deptFromCode(user?.member?.memberCode) || GUEST_DEPT;
+  };
 
   const isMember = () => authState.user?.role === 'member';
 
@@ -1413,6 +1437,7 @@ window.CTEC = (() => {
       getState: () => ({ ...authState }),
       notifyTabs: () => broadcastSettings({ auth: true }),
       isMember,
+      getDept,
       refresh: refreshAuth
     },
     DEPARTMENTS,
@@ -1450,6 +1475,8 @@ window.CTEC = (() => {
     normalizeFundStatus,
     sanitizeQrHtml,
     renderDeptBadge,
+    deptFromCode,
+    GUEST_DEPT,
     getServerNowMs,
     getAdminToken,
     setAdminToken,
