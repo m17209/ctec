@@ -26,7 +26,7 @@
 
 .rd-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
 .rd-grille {
-  flex: 1; height: 14px; border-radius: 999px;
+  flex: 1; height: 14px; border-radius: 999px; corner-shape: round;
   background: repeating-linear-gradient(90deg, rgba(148,163,184,.35) 0 3px, transparent 3px 9px);
   opacity: .55;
 }
@@ -35,7 +35,7 @@
   font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .14em; color: #64748b;
   transition: color .2s;
 }
-.rd-led { width: 9px; height: 9px; border-radius: 50%; background: #475569; box-shadow: 0 0 0 2px rgba(255,255,255,.06); transition: background .2s, box-shadow .2s; }
+.rd-led { width: 9px; height: 9px; border-radius: 50%; corner-shape: round; background: #475569; box-shadow: 0 0 0 2px rgba(255,255,255,.06); transition: background .2s, box-shadow .2s; }
 .rd-device[data-state="playing"] .rd-onair { color: #fca5a5; }
 .rd-device[data-state="playing"] .rd-led { background: #ef4444; box-shadow: 0 0 10px 2px rgba(239,68,68,.75); }
 .rd-device[data-state="loading"] .rd-led { background: var(--rd-amber); box-shadow: 0 0 8px 2px rgba(251,191,36,.6); animation: rd-blink 1s infinite; }
@@ -45,7 +45,7 @@
 /* ---- Màn hình ---- */
 .rd-display {
   padding: 1rem 1.1rem;
-  border-radius: 1rem;
+  border-radius: 1.375rem;
   background: #023047;
   border: 2px solid #8ECAE6;
   box-shadow: inset 0 2px 14px rgba(0,0,0,.55);
@@ -53,7 +53,7 @@
 }
 .rd-display-row { display: flex; align-items: center; gap: .7rem; }
 .rd-chnum {
-  padding: .15rem .55rem; border-radius: .45rem;
+  padding: .15rem .55rem; border-radius: 0.825rem;
   font-family: var(--font-mono); font-size: .78rem; font-weight: 700; letter-spacing: .04em;
   color: #0b1324; background: var(--rd-amber);
 }
@@ -62,7 +62,7 @@
 /* ---- Thang dò đài ---- */
 .rd-tuner { margin-top: 1rem; }
 .rd-scale {
-  position: relative; height: 26px; border-radius: .6rem;
+  position: relative; height: 26px; border-radius: 0.975rem;
   background:
     repeating-linear-gradient(90deg, rgba(148,163,184,.5) 0 1px, transparent 1px 12px) bottom/100% 8px no-repeat,
     linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
@@ -70,7 +70,7 @@
 }
 .rd-needle {
   position: absolute; top: -3px; bottom: -3px; left: 6.25%; width: 3px; margin-left: -1.5px;
-  border-radius: 2px; background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,.8);
+  border-radius: 8px; background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,.8);
   transition: left .45s cubic-bezier(.34,1.3,.5,1);
 }
 /* ---- Núm vặn ---- */
@@ -81,7 +81,7 @@
 .rd-knob-box { display: flex; flex-direction: column; align-items: center; gap: 1.15rem; }
 .rd-knob {
   --a: 0deg;
-  position: relative; width: clamp(92px, 24vw, 120px); aspect-ratio: 1; border-radius: 50%;
+  position: relative; width: clamp(92px, 24vw, 120px); aspect-ratio: 1; border-radius: 50%; corner-shape: round;
   touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
 }
 .rd-knob.is-drag { cursor: grabbing; }
@@ -91,7 +91,7 @@
 .rd-ticks line.is-major { stroke: rgba(226,232,240,.85); stroke-width: 3; }
 .rd-ticks text { fill: #94a3b8; font: 700 11px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .rd-knob-cap {
-  position: absolute; inset: 0; border-radius: 50%;
+  position: absolute; inset: 0; border-radius: 50%; corner-shape: round;
   background:
     radial-gradient(circle at 35% 28%, rgba(255,255,255,.35), rgba(255,255,255,0) 42%),
     conic-gradient(from 0deg, #3b4a66, #1e293b, #475569, #1e293b, #3b4a66);
@@ -100,7 +100,7 @@
   transition: transform .35s cubic-bezier(.34,1.3,.5,1);
 }
 .rd-knob.is-drag .rd-knob-cap { transition: none; }
-.rd-knob-mark { position: absolute; left: 50%; top: 9%; width: 5px; height: 22%; margin-left: -2.5px; border-radius: 3px; background: var(--rd-amber); box-shadow: 0 0 8px rgba(251,191,36,.7); }
+.rd-knob-mark { position: absolute; left: 50%; top: 9%; width: 5px; height: 22%; margin-left: -2.5px; border-radius: 10px; background: var(--rd-amber); box-shadow: 0 0 8px rgba(251,191,36,.7); }
 .rd-knob-label { display: inline-flex; align-items: center; gap: .4rem; font-size: .76rem; font-weight: 700; color: #94a3b8; letter-spacing: .03em; }
 .rd-knob-label b { font-family: var(--font-mono); color: #f8fafc; min-width: 1.6ch; text-align: right; }
 
