@@ -35,7 +35,7 @@
 .ctec-setting-card {
   background: var(--ctec-surface);
   border: 1px solid var(--ctec-border);
-  border-radius: 16px;
+  border-radius: 22px;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -71,7 +71,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 4px;
-  border-radius: 4px;
+  border-radius: 10px;
   background: var(--ctec-surface-subtle);
   border: 2px solid var(--nb-border-color, #000000);
   user-select: none;
@@ -86,7 +86,7 @@
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px) / 2);
-  border-radius: 2px;
+  border-radius: 8px;
   background: #FFB703;
   border: 2px solid #000000;
   box-shadow: 2px 2px 0 #000000;
@@ -111,7 +111,7 @@
   gap: 0.15rem 0.5rem;
   padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: 16px;
   background: transparent;
   color: var(--ctec-text-secondary);
   font: inherit;
