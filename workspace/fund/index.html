@@ -637,7 +637,7 @@
         </div>
       </div>
 
-      <!-- Thanh tìm kiếm, lọc ban (Filter Chips), kỳ thu (<select>) và trạng thái -->
+      <!-- Thanh tìm kiếm, lọc ban (WheelPicker), kỳ thu (WheelPicker) và trạng thái (WheelPicker) -->
       <div class="ctec-surface-card p-4 rounded-xl shadow-sm border mb-6 flex flex-col gap-3">
         <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
         <div class="relative w-full lg:w-80 shrink-0">
@@ -647,13 +647,29 @@
 
           <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto lg:justify-end">
             <div class="flex items-center gap-2">
-              <label for="monthSelect" class="text-xs font-bold nb-fund-muted uppercase"><i class="fa-regular fa-calendar-check"></i> <span data-i18n="filterPeriodLabel">Kỳ thu:</span></label>
-              <select id="monthSelect" class="ctec-select">
-                <option value="ALL" selected>CẢ KỲ</option>
-                <option value="0">T10/26</option><option value="1">T11/26</option>
-                <option value="2">T12/26</option><option value="3">T1/27</option>
-                <option value="4">T2/27</option><option value="5">T3/27</option>
-                <option value="6">T4/27</option><option value="7">T5/27</option>
+              <span class="text-xs font-bold nb-fund-muted uppercase"><i class="fa-regular fa-calendar-check"></i> <span data-i18n="filterPeriodLabel">Kỳ thu:</span></span>
+              <div class="wheel-picker-wrap" id="monthWheelPicker">
+                <button type="button" class="wheel-trigger" style="min-width: 125px;" onclick="CTEC.toggleWheel('monthWheelPicker', event)">
+                  <span id="monthWheelLabel">CẢ KỲ</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-slate-400"></i>
+                </button>
+                <div class="wheel-popover" style="left: 0; right: auto;" onclick="event.stopPropagation()">
+                  <div class="wheel-drum-viewport">
+                    <div class="wheel-center-highlight"></div>
+                    <div class="wheel-drum-list" id="monthDrumList"></div>
+                  </div>
+                  <div class="wheel-footer">
+                    <span data-i18n="wheelHint">Kéo hoặc cuộn</span>
+                    <button type="button" class="wheel-confirm-btn" onclick="CTEC.closeAllWheels()" data-i18n="wheelDone">Xong</button>
+                  </div>
+                </div>
+              </div>
+              <select id="monthSelect" class="hidden">
+                <option value="ALL" selected>ALL</option>
+                <option value="0">0</option><option value="1">1</option>
+                <option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option>
+                <option value="6">6</option><option value="7">7</option>
               </select>
             </div>
 
@@ -685,9 +701,33 @@
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <span class="text-xs font-bold nb-fund-muted uppercase shrink-0"><i class="fa-solid fa-filter"></i> <span data-i18n="filterDeptLabel">Ban:</span></span>
-          <div id="deptChips" class="w-full sm:flex-1"></div>
+          <div class="wheel-picker-wrap" id="deptWheelPicker">
+            <button type="button" class="wheel-trigger" style="min-width: 220px;" onclick="CTEC.toggleWheel('deptWheelPicker', event)">
+              <span id="deptWheelLabel">Tất cả</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-slate-400"></i>
+            </button>
+            <div class="wheel-popover" style="left: 0; right: auto; min-width: 16rem;" onclick="event.stopPropagation()">
+              <div class="wheel-drum-viewport">
+                <div class="wheel-center-highlight"></div>
+                <div class="wheel-drum-list" id="deptDrumList"></div>
+              </div>
+              <div class="wheel-footer">
+                <span data-i18n="wheelHint">Kéo hoặc cuộn</span>
+                <button type="button" class="wheel-confirm-btn" onclick="CTEC.closeAllWheels()" data-i18n="wheelDone">Xong</button>
+              </div>
+            </div>
+          </div>
+          <select id="deptSelect" class="hidden">
+            <option value="ALL" selected>ALL</option>
+            <option value="EXCUTIVE BOARD">EXCUTIVE BOARD</option>
+            <option value="DESIGN">DESIGN</option>
+            <option value="CONTENT">CONTENT</option>
+            <option value="PUBLIC RELATIONS">PUBLIC RELATIONS</option>
+            <option value="EVENT &amp; EXTERNAL RELATIONS">EVENT &amp; EXTERNAL RELATIONS</option>
+            <option value="HUMAN RESOURCES">HUMAN RESOURCES</option>
+          </select>
         </div>
       </div>
 
