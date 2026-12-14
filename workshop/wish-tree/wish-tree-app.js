@@ -2328,11 +2328,10 @@
     return CTEC.getDeptLabel(deptKey, lang, false);
   }
 
+  /* Chỉ nạp danh sách ban cho bộ lọc; ban của người gửi lấy từ tài khoản (xem paintComposeAccount) */
   function populateDeptSelects() {
     const filterSel = document.getElementById('deptFilterSelect');
-    const senderSel = document.getElementById('senderDeptSelect');
     const prevFilter = filterSel.value || 'ALL';
-    const prevSender = senderSel.value || 'EXCUTIVE BOARD';
 
     const deptOptionsHtml = CTEC.DEPARTMENTS.map(
       (d) => `<option value="${CTEC.escapeHtml(d.value)}">${CTEC.escapeHtml(CTEC.getDeptLabel(d.value, lang, false))}</option>`
@@ -2343,11 +2342,6 @@
       deptOptionsHtml +
       `<option value="GUEST">${CTEC.escapeHtml(t('guestDept'))}</option>`;
     filterSel.value = prevFilter;
-
-    senderSel.innerHTML =
-      deptOptionsHtml +
-      `<option value="GUEST">${CTEC.escapeHtml(t('guestDept'))}</option>`;
-    senderSel.value = prevSender;
   }
 
   function renderStylePicker() {
@@ -2393,6 +2387,19 @@
     }
   }
 
+  /* Ban của tài khoản đang đăng nhập (do server cấp qua CTEC.auth); không có thì coi là khách */
+  function getAccountDept() {
+    const auth = CTEC.auth;
+    let dept = '';
+    if (auth && typeof auth.getDept === 'function') {
+      dept = auth.getDept();
+    } else if (auth && typeof auth.getUser === 'function') {
+      const u = auth.getUser();
+      dept = (u && (u.deptKey || u.dept || u.department)) || '';
+    }
+    return String(dept || '').trim() || 'GUEST';
+  }
+
   /* Người gửi trong hộp soạn: tên tài khoản (hoặc tên gốc khi đang sửa); chưa đăng nhập thì mời đăng nhập */
   function paintComposeAccount() {
     const editId = document.getElementById('editingOrnamentId').value;
@@ -2410,6 +2417,11 @@
     if (editId) name = senderLabel(orn?.sender);
     else if (state.user) name = `@${state.user.username}`;
     document.getElementById('senderDisplay').textContent = name;
+
+    // Ban chỉ đọc: khi sửa dùng ban đã lưu của lời chúc, khi soạn mới lấy từ tài khoản đăng nhập
+    const deptKey = editId ? String(orn?.dept || 'GUEST') : getAccountDept();
+    document.getElementById('senderDeptDisplay').innerHTML = deptBadgeHtml(deptKey);
+
     // Chưa biết đã đăng nhập hay chưa thì chưa cho gửi
     if (!editId) document.getElementById('submitOrnamentBtn').disabled = state.loading;
   }
@@ -2426,7 +2438,6 @@
 
     if (existingOrn) {
       document.getElementById('editingOrnamentId').value = existingOrn.id;
-      document.getElementById('senderDeptSelect').value = existingOrn.dept;
       document.getElementById('wishTextInput').value = existingOrn.text;
       selectedStyleId = existingOrn.style;
       pendingSpot = { y: existingOrn.y, theta: existingOrn.theta };
@@ -2691,7 +2702,6 @@
       errEl.classList.add('hidden');
 
       const editId = document.getElementById('editingOrnamentId').value;
-      const dept = document.getElementById('senderDeptSelect').value || 'GUEST';
       const rawText = document.getElementById('wishTextInput').value.trim();
 
       if (!editId) {
@@ -2715,7 +2725,6 @@
       try {
         if (editId) {
           const res = await mutateOrnamentOnD1(editId, 'PUT', {
-            dept,
             style: selectedStyleId,
             text: rawText
           });
@@ -2739,7 +2748,6 @@
         }
 
         const created = await createOrnamentOnD1({
-          dept,
           style: selectedStyleId,
           y: pendingSpot.y,
           theta: pendingSpot.theta,
