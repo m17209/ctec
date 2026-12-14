@@ -208,3 +208,130 @@
     text-align: center;
   }
 }
+
+/* ===== THẺ TÀI KHOẢN (Neo-Brutalism + Squircle) ===== */
+.ctec-setting-grid > .acc { grid-column: 1 / -1; justify-content: flex-start; min-width: 0; }
+.acc [hidden] { display: none !important; }
+.acc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.acc-head h2 { margin: 0; }
+.ctec-setting-card #acc-status { margin-top: calc(-1 * var(--space-3)); overflow-wrap: anywhere; }
+
+.acc-stack, .acc-field, .acc-panel { display: flex; flex-direction: column; min-width: 0; }
+.acc-stack { gap: var(--space-4); }
+.acc-field { gap: var(--space-2); }
+.acc-guest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); }
+.acc-row, .acc-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.acc-field label { font-size: 0.9rem; font-weight: 700; }
+.acc small { font-size: 0.8rem; line-height: 1.45; color: var(--ctec-text-secondary); }
+.acc small:empty { display: none; }
+.acc .acc-msg.is-error { color: #b3000f; font-weight: 600; }
+.acc .acc-msg.is-ok { color: #11694a; font-weight: 600; }
+html.dark .acc .acc-msg.is-error { color: #ffb4b9; }
+html.dark .acc .acc-msg.is-ok { color: #96eabc; }
+
+.acc-btn, .acc-input-wrap {
+  min-height: 48px;
+  border: var(--nb-border-w) solid var(--nb-border-color);
+  border-radius: 14px;
+  corner-shape: squircle;
+  font: inherit;
+}
+.acc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--nb-shadow-sm);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.acc-btn:hover:not(:disabled) { background: var(--color-accent-soft); }
+.acc-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.acc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.acc-btn--primary, .acc-btn--primary:hover:not(:disabled) { background: var(--color-accent); color: var(--color-on-accent); }
+.acc-btn--google { align-self: flex-start; padding: 0 var(--space-6); }
+
+.acc-input-wrap {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.acc-input-wrap input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 1rem var(--font-mono);
+}
+/* Chặn kiểu input chung của dark mode vẽ thêm một nền bên trong khung */
+html body .acc .acc-input-wrap input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0;
+}
+.acc-input-wrap input::placeholder { color: var(--ctec-text-secondary); opacity: 0.7; }
+.acc-input-wrap:focus-within, .acc-btn:focus-visible { outline: 3px solid var(--color-accent-blue); outline-offset: 2px; }
+.acc-input-wrap:has(input:disabled) { opacity: 0.6; border-style: dashed; }
+
+.acc-badge {
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid #000000;
+  border-radius: 12px;
+  corner-shape: squircle;
+  background: var(--badge-sand);
+  color: var(--badge-ink);
+  box-shadow: 2px 2px 0 #000000;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.acc-badge.is-member { background: var(--badge-mint); }
+
+/* "Cuống vé" thành viên: điểm nhấn duy nhất của thẻ */
+.acc-ticket {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border: var(--nb-border-w) solid #000000;
+  border-radius: 24px;
+  corner-shape: squircle;
+  background: var(--color-brand-gold);
+  color: #000000;
+  box-shadow: var(--nb-shadow);
+  font-weight: 700;
+}
+.acc-ticket strong { font: 700 clamp(1.5rem, 7vw, 2.25rem) / 1.1 var(--font-mono); letter-spacing: 0.06em; overflow-wrap: anywhere; }
+
+.acc-panel { gap: var(--space-4); padding-top: var(--space-4); border-top: 2px dashed var(--nb-border-color); }
+.acc-code {
+  flex: 1 1 12rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: var(--nb-border-w) dashed var(--nb-border-color);
+  border-radius: 14px;
+  corner-shape: squircle;
+  font: 700 1.35rem var(--font-mono);
+  letter-spacing: 0.1em;
+  user-select: all;
+}
+@media (max-width: 479.98px) {
+  .acc-row > .acc-btn, .acc-actions > .acc-btn, .acc-btn--google { flex: 1 1 100%; align-self: stretch; }
+}
