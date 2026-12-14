@@ -46,7 +46,6 @@
        Đặt SAU các CSS trên để giữ nguyên thứ tự cascade như bản CDN cũ.
        Khi thêm class Tailwind mới vào trang này: chạy tools/build-wish-tree-css.sh để build lại. -->
   <link rel="stylesheet" href="./wish-tree-tw.css">
-  <link rel="stylesheet" href="../../workspace/assets/squircle.css">
 
   <!-- Font Awesome & Google Fonts: tải không chặn render (icon / chữ đổi font ngay khi về tới) -->
   <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/webfonts/fa-solid-900.woff2">
@@ -278,6 +277,15 @@
         </button>
       </div>
 
+      <!-- Chưa đăng nhập: mời đăng nhập Google tại trang Cài đặt -->
+      <div id="loginInvite" class="hidden mt-4 space-y-4 text-center">
+        <p id="loginInviteText" class="text-sm text-slate-600"></p>
+        <a href="../../setting/index.html" class="wt-primary-btn" style="text-decoration:none">
+          <i class="fa-brands fa-google" aria-hidden="true"></i>
+          <span data-i18n="btnLoginAtSetting">Đăng nhập Google tại Cài đặt</span>
+        </a>
+      </div>
+
       <form id="ornamentForm" class="mt-4 space-y-4">
         <input type="hidden" id="editingOrnamentId" value="">
 
@@ -289,28 +297,13 @@
           <div id="stylePickerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
         </div>
 
-        <!-- Người gửi & Ban -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="senderNameInput" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelSender">
-              Tên người gửi
-            </label>
-            <input
-              type="text"
-              id="senderNameInput"
-              maxlength="60"
-              class="wt-input"
-              placeholder="VD: Minh Duy (hoặc để trống)"
-              data-i18n-placeholder="senderPlaceholder"
-            >
-          </div>
-
-          <div>
-            <label for="senderDeptSelect" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelDept">
-              Ban / Nhóm
-            </label>
-            <select id="senderDeptSelect" class="wt-select"></select>
-          </div>
+        <!-- Người gửi (lấy từ tài khoản) & Ban -->
+        <p class="text-sm text-slate-600"><span data-i18n="postingAs">Người gửi:</span> <strong id="senderDisplay" class="text-slate-900"></strong></p>
+        <div>
+          <label for="senderDeptSelect" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelDept">
+            Ban / Nhóm
+          </label>
+          <select id="senderDeptSelect" class="wt-select"></select>
         </div>
 
         <!-- Nội dung lời chúc (Tối đa 500 ký tự) -->
